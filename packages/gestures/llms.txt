@@ -3,7 +3,7 @@
 
 > Platforms: iOS, Android, and web. Web uses the web support of react-native-gesture-handler. macOS, Windows, and Electron are not tested.
 
-> Full docs:    https://rootnative.github.io/inertia/
+> Full docs:    https://rootnative.org/inertia/
 > Core overview: see @rootnative/inertia/llms.txt (or docs/static/llms.txt in the repo)
 > Source:        https://github.com/rootnative/inertia
 

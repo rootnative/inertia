@@ -91,7 +91,7 @@ Pass `initial` to override the values of the mount frame, so the component start
 
 ## Documentation
 
-- Full docs: [https://rootnative.github.io/inertia/docs/gradients](https://rootnative.github.io/inertia/docs/gradients)
+- Full docs: [https://rootnative.org/inertia/docs/gradients](https://rootnative.org/inertia/docs/gradients)
 - Core library: [`@rootnative/inertia`](../core)
 
 AI agents: this package ships its own copy of the reference. Read `node_modules/@rootnative/inertia-gradients/llms.txt` for the full API. You need no network.

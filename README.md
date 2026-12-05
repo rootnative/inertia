@@ -1,5 +1,5 @@
 <p align="center">
-  <a href="https://rootnative.github.io/inertia/">
+  <a href="https://rootnative.org/inertia/">
     <picture>
       <source media="(prefers-color-scheme: dark)" srcset="assets/brand/inertia-mark-dark.svg" />
       <img src="assets/brand/inertia-mark.png" alt="Inertia logo" width="112" height="112" />
@@ -26,15 +26,15 @@
 </p>
 
 <p align="center">
-  <a href="https://rootnative.github.io/inertia/example/"><b>Open the live demo</b></a>
+  <a href="https://rootnative.org/inertia/example/"><b>Open the live demo</b></a>
   ·
   <a href="#-try-it">Try it</a>
   ·
   <a href="#-quick-start">Quick start</a>
   ·
-  <a href="https://rootnative.github.io/inertia/introduction/">Documentation</a>
+  <a href="https://rootnative.org/inertia/introduction/">Documentation</a>
   ·
-  <a href="https://rootnative.github.io/inertia/llms-full.txt">LLM docs</a>
+  <a href="https://rootnative.org/inertia/llms-full.txt">LLM docs</a>
 </p>
 
 <p align="center">
@@ -81,7 +81,7 @@
   </tr>
   <tr>
     <td align="center">
-      <a href="https://rootnative.github.io/inertia/example/"><b>rootnative.github.io/inertia/example</b></a>
+      <a href="https://rootnative.org/inertia/example/"><b>rootnative.org/inertia/example</b></a>
       <br /><br />
       One screen for each primitive, transition, and hook.<br />
       You don't need an install or an account.
@@ -141,7 +141,7 @@ npx expo install @rootnative/inertia-svg react-native-svg                   # Mo
 > For the web, run `npx expo install react-dom react-native-web`. A bundler
 > without Metro (Vite, webpack, Electron) must run the worklets plugin on
 > `node_modules` too. The
-> [installation guide](https://rootnative.github.io/inertia/installation/)
+> [installation guide](https://rootnative.org/inertia/installation/)
 > shows the config.
 
 ### Transition shapes
@@ -161,7 +161,7 @@ key except `opacity`.
 
 The animatable properties are opacity, transforms, size, border radius,
 shadows, and colors. The full list is in
-[Transitions](https://rootnative.github.io/inertia/transitions/).
+[Transitions](https://rootnative.org/inertia/transitions/).
 
 ## 🧭 How it works
 
@@ -205,7 +205,7 @@ Inertia is a declarative layer. Some patterns work better one layer down:
 
 The hooks layer has the same shape as Reanimated, so the change of layer is
 small. Read the
-[migration guide](https://rootnative.github.io/inertia/migrations/from-reanimated/).
+[migration guide](https://rootnative.org/inertia/migrations/from-reanimated/).
 
 ## 📦 Packages
 
@@ -235,33 +235,33 @@ SDK of the app.
 Each published package ships an [llms.txt](https://llmstxt.org/) file with the
 exact API of its version, for example
 `node_modules/@rootnative/inertia/llms.txt`. The docs site serves
-[llms.txt](https://rootnative.github.io/inertia/llms.txt), an overview, and
-[llms-full.txt](https://rootnative.github.io/inertia/llms-full.txt), the full
-API reference. The [AI agents guide](https://rootnative.github.io/inertia/ai/)
+[llms.txt](https://rootnative.org/inertia/llms.txt), an overview, and
+[llms-full.txt](https://rootnative.org/inertia/llms-full.txt), the full
+API reference. The [AI agents guide](https://rootnative.org/inertia/ai/)
 has a `CLAUDE.md` snippet to copy.
 
 ## 📚 Documentation
 
 | Page                                                                                              | Read it to                                                                     |
 | ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [Introduction](https://rootnative.github.io/inertia/introduction/)                                | Get an overview of the library and make a first animation                      |
-| [Installation](https://rootnative.github.io/inertia/installation/)                                | Install the peers, set up the Babel plugin, and learn the platform differences |
-| [Primitives](https://rootnative.github.io/inertia/primitives/)                                    | Learn each `Motion.*` component and the styles that it animates                |
-| [Transitions](https://rootnative.github.io/inertia/transitions/)                                  | Choose a spring, a timing, or a decay, and see each animatable property        |
-| [Variants](https://rootnative.github.io/inertia/variants/)                                        | Name the states of a component and move between them                           |
-| [Sequences and repeat](https://rootnative.github.io/inertia/sequences/)                           | Run steps one after the other, and repeat an animation                         |
-| [Presence](https://rootnative.github.io/inertia/presence/)                                        | Animate a child out before it unmounts                                         |
-| [Stagger](https://rootnative.github.io/inertia/stagger/)                                          | Delay each child by its position                                               |
-| [Layout](https://rootnative.github.io/inertia/layout/)                                            | Animate a change of layout, and move a shared element                          |
-| [Gestures](https://rootnative.github.io/inertia/gestures/)                                        | Animate the pressed, focused, and hovered states                               |
-| [Gestures adapter](https://rootnative.github.io/inertia/gestures-adapter/)                        | Drag, swipe, and pan with Gesture Handler                                      |
-| [Gradients](https://rootnative.github.io/inertia/gradients/)                                      | Animate a linear gradient                                                      |
-| [SVG](https://rootnative.github.io/inertia/svg/)                                                  | Morph an SVG path, and animate its fill and stroke                             |
-| [MotionConfig](https://rootnative.github.io/inertia/motion-config/)                               | Follow the reduce-motion setting, and name your transitions                    |
-| [Static export & SSR](https://rootnative.github.io/inertia/static-export/)                        | Keep a pre-rendered page visible when the bundle doesn't run                   |
-| [Testing](https://rootnative.github.io/inertia/testing/)                                          | Test animations in Jest with the preset                                        |
-| [Hooks](https://rootnative.github.io/inertia/api/hooks/)                                          | Use the value layer: `useMotionValue`, `useSpring`, `useTransform`, and more   |
-| [Migrating from raw Reanimated](https://rootnative.github.io/inertia/migrations/from-reanimated/) | Move Reanimated code to Inertia                                                |
+| [Introduction](https://rootnative.org/inertia/introduction/)                                | Get an overview of the library and make a first animation                      |
+| [Installation](https://rootnative.org/inertia/installation/)                                | Install the peers, set up the Babel plugin, and learn the platform differences |
+| [Primitives](https://rootnative.org/inertia/primitives/)                                    | Learn each `Motion.*` component and the styles that it animates                |
+| [Transitions](https://rootnative.org/inertia/transitions/)                                  | Choose a spring, a timing, or a decay, and see each animatable property        |
+| [Variants](https://rootnative.org/inertia/variants/)                                        | Name the states of a component and move between them                           |
+| [Sequences and repeat](https://rootnative.org/inertia/sequences/)                           | Run steps one after the other, and repeat an animation                         |
+| [Presence](https://rootnative.org/inertia/presence/)                                        | Animate a child out before it unmounts                                         |
+| [Stagger](https://rootnative.org/inertia/stagger/)                                          | Delay each child by its position                                               |
+| [Layout](https://rootnative.org/inertia/layout/)                                            | Animate a change of layout, and move a shared element                          |
+| [Gestures](https://rootnative.org/inertia/gestures/)                                        | Animate the pressed, focused, and hovered states                               |
+| [Gestures adapter](https://rootnative.org/inertia/gestures-adapter/)                        | Drag, swipe, and pan with Gesture Handler                                      |
+| [Gradients](https://rootnative.org/inertia/gradients/)                                      | Animate a linear gradient                                                      |
+| [SVG](https://rootnative.org/inertia/svg/)                                                  | Morph an SVG path, and animate its fill and stroke                             |
+| [MotionConfig](https://rootnative.org/inertia/motion-config/)                               | Follow the reduce-motion setting, and name your transitions                    |
+| [Static export & SSR](https://rootnative.org/inertia/static-export/)                        | Keep a pre-rendered page visible when the bundle doesn't run                   |
+| [Testing](https://rootnative.org/inertia/testing/)                                          | Test animations in Jest with the preset                                        |
+| [Hooks](https://rootnative.org/inertia/api/hooks/)                                          | Use the value layer: `useMotionValue`, `useSpring`, `useTransform`, and more   |
+| [Migrating from raw Reanimated](https://rootnative.org/inertia/migrations/from-reanimated/) | Move Reanimated code to Inertia                                                |
 
 ## 🧰 Tech stack
 
@@ -323,7 +323,7 @@ expect(getByTestId('card').props.style).toMatchObject({ opacity: 1 })
 The tests of each package are in its `src/__tests__/` folder. The Reanimated
 mock ends each animation at once, so a test asserts the **final** state, not a
 frame between. The example app is where each frame is checked. Read
-[Testing](https://rootnative.github.io/inertia/testing/) for the full contract.
+[Testing](https://rootnative.org/inertia/testing/) for the full contract.
 
 <details>
 <summary>Repository layout</summary>

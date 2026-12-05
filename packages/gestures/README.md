@@ -49,7 +49,7 @@ function DraggableBox() {
 
 ## Documentation
 
-- Full docs: [https://rootnative.github.io/inertia/docs/gestures-adapter](https://rootnative.github.io/inertia/docs/gestures-adapter)
+- Full docs: [https://rootnative.org/inertia/docs/gestures-adapter](https://rootnative.org/inertia/docs/gestures-adapter)
 - Core library: [`@rootnative/inertia`](../core)
 
 AI agents: this package ships its own copy of the reference. Read `node_modules/@rootnative/inertia-gestures/llms.txt` for the full API. You need no network.

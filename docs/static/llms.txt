@@ -16,7 +16,7 @@ Platforms: iOS and Android are supported. Web (react-native-web 0.21, through Ex
 
 Runtime: Expo SDK 58 (React Native 0.88.x, React 19.3.0), or a bare React Native app with no Expo on the same versions, `react-native-reanimated` `>=4.7.0 <4.8.0`, `react-native-worklets` `>=0.13.0 <0.14.0`. `@rootnative/inertia-gradients` needs the Expo modules runtime. One release line supports one Expo SDK band. SDK 58 takes `0.0.20` and later. SDK 57 takes `0.0.11` to `0.0.19` (`npm install @rootnative/inertia@0.0.19`). SDK 54 takes `0.0.10` and earlier, with a lockfile that already resolved. On SDK 57, install Reanimated 4.5.3 or later in a native build. Reanimated 4.5.0 to 4.5.2 can write the `initial` value back after a JS stall of more than 1 s, so an entrance from `opacity: 0` goes blank (software-mansion/react-native-reanimated#9987). Expo Go 57 runs 4.5.1 and keeps the defect. The SDK 58 band starts at 4.7, which has the fix.
 
-Web differences: `gesture.hovered` works on web only. `layoutId` reads `getBoundingClientRect()` on web. A static web export needs the entrance guard from `@rootnative/inertia/static-export`. Details: https://rootnative.github.io/inertia/installation#platforms
+Web differences: `gesture.hovered` works on web only. `layoutId` reads `getBoundingClientRect()` on web. A static web export needs the entrance guard from `@rootnative/inertia/static-export`. Details: https://rootnative.org/inertia/installation#platforms
 
 ## Which package has what
 
@@ -111,7 +111,7 @@ import { MotionFlatList } from '@rootnative/inertia/flat-list'
 
 ## Types
 
-Import every type from the root entry with `import type`. The primitive subpaths export only the component. Full page: https://rootnative.github.io/inertia/api/types
+Import every type from the root entry with `import type`. The primitive subpaths export only the component. Full page: https://rootnative.org/inertia/api/types
 
 - `MotionProps<C, V>` — the animation props on every primitive. `C` is the component's props, `V` the variants map inferred from `variants`. `MotionComponentProps<C, V>` — the full props of a primitive (`C` is the component type): `C`'s props without `style`, plus `MotionProps`, an animated `style`, and `ref`.
 - `AnimateStyle<C>` — the value of `initial` / `animate` / `exit` / each `gesture` sub-state: only keys Inertia animates and `C`'s style has. `VariantsMap<C>` = `Record<string, AnimateStyle<C>>`. `VariantController<K>` — `{ current, transitionTo }` from `useVariants`. `GestureSubStates<C>` — the `gesture` prop value. `AnimationCallbackInfo<S>` — the `onAnimationEnd` argument. `BoxShadowInput` — CSS string or `BoxShadowValue[]`.
@@ -201,6 +201,6 @@ Layout transitions ship through the `layout` prop (`true` / `TransitionConfig`) 
 
 ## Docs
 
-- Full docs: https://rootnative.github.io/inertia/
-- Per-page LLM reference: https://rootnative.github.io/inertia/llms-full.txt
+- Full docs: https://rootnative.org/inertia/
+- Per-page LLM reference: https://rootnative.org/inertia/llms-full.txt
 - Source: https://github.com/rootnative/inertia

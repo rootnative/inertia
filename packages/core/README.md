@@ -95,9 +95,9 @@ Every transition also takes `delay` and `repeat`. A per-property map can also ca
 
 ## Caveats
 
-- **`Motion.Pressable` doesn't support the function form of `style`.** The `Pressable` of React Native accepts `style={({ pressed }) => ...}` and runs it on each state change. Inertia uses the `createAnimatedComponent` wrapper of Reanimated, which drops that form with no error and no warning. Drive the press, focus, and hover styles through `gesture` instead, or compute a conditional style once in render. See [primitives/pressable](https://rootnative.github.io/inertia/docs/primitives/pressable#style-must-be-a-value-not-a-function).
+- **`Motion.Pressable` doesn't support the function form of `style`.** The `Pressable` of React Native accepts `style={({ pressed }) => ...}` and runs it on each state change. Inertia uses the `createAnimatedComponent` wrapper of Reanimated, which drops that form with no error and no warning. Drive the press, focus, and hover styles through `gesture` instead, or compute a conditional style once in render. See [primitives/pressable](https://rootnative.org/inertia/docs/primitives/pressable#style-must-be-a-value-not-a-function).
 - **Inertia reads `initial` once, on mount.** A change of `initial` after the first render does nothing. Change the component `key`, remount through `<Presence>`, or drive the value through a controller. Pass `initial={false}` to skip the mount animation.
-- **Reanimated 4.5.0 to 4.5.2 could show a view at its `initial` value after its animation ends.** The SDK 58 band starts at Reanimated 4.7, which has the fix ([software-mansion/react-native-reanimated#9987](https://github.com/software-mansion/react-native-reanimated/pull/9987)). On SDK 57 with `0.0.19`, install Reanimated 4.5.3 or later in a development build or a store build. Expo Go 57 runs 4.5.1 and keeps the defect. See [installation](https://rootnative.github.io/inertia/installation#prerequisites).
+- **Reanimated 4.5.0 to 4.5.2 could show a view at its `initial` value after its animation ends.** The SDK 58 band starts at Reanimated 4.7, which has the fix ([software-mansion/react-native-reanimated#9987](https://github.com/software-mansion/react-native-reanimated/pull/9987)). On SDK 57 with `0.0.19`, install Reanimated 4.5.3 or later in a development build or a store build. Expo Go 57 runs 4.5.1 and keeps the defect. See [installation](https://rootnative.org/inertia/installation#prerequisites).
 
 ## Animatable properties
 
@@ -143,9 +143,9 @@ pnpm add @rootnative/inertia-svg react-native-svg
 
 The full docs, the example screen of every primitive, and the `llms-full.txt` reference live at:
 
-- [https://rootnative.github.io/inertia/](https://rootnative.github.io/inertia/)
-- [llms.txt](https://rootnative.github.io/inertia/llms.txt): a concise overview
-- [llms-full.txt](https://rootnative.github.io/inertia/llms-full.txt): the full API reference
+- [https://rootnative.org/inertia/](https://rootnative.org/inertia/)
+- [llms.txt](https://rootnative.org/inertia/llms.txt): a concise overview
+- [llms-full.txt](https://rootnative.org/inertia/llms-full.txt): the full API reference
 
 AI agents: this package ships its own copy of the reference. Read `node_modules/@rootnative/inertia/llms.txt` for the full API. You need no network.
 

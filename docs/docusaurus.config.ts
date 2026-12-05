@@ -11,7 +11,7 @@ const config: Config = {
   title: 'Inertia',
   tagline:
     'Declarative animation primitives for React Native on iOS, Android, and web',
-  url: 'https://rootnative.github.io',
+  url: 'https://rootnative.org',
   baseUrl,
   onBrokenLinks: 'throw',
   onBrokenAnchors: 'throw',
@@ -147,7 +147,7 @@ const config: Config = {
           position: 'left',
         },
         {
-          href: 'https://rootnative.github.io/inertia/example/',
+          href: 'https://rootnative.org/inertia/example/',
           label: 'Example',
           position: 'right',
         },
@@ -184,7 +184,7 @@ const config: Config = {
           items: [
             {
               label: 'Example app',
-              href: 'https://rootnative.github.io/inertia/example/',
+              href: 'https://rootnative.org/inertia/example/',
             },
             {
               label: 'GitHub',

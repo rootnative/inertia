@@ -137,7 +137,7 @@ All primitives follow `<MotionConfig reducedMotion>` the same as the core primit
 
 ## Documentation
 
-- Full docs: [https://rootnative.github.io/inertia/docs/svg](https://rootnative.github.io/inertia/docs/svg)
+- Full docs: [https://rootnative.org/inertia/docs/svg](https://rootnative.org/inertia/docs/svg)
 - Core library: [`@rootnative/inertia`](../core)
 
 AI agents: this package ships its own copy of the reference. Read `node_modules/@rootnative/inertia-svg/llms.txt` for the full API. You need no network.

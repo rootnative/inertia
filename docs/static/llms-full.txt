@@ -3,7 +3,7 @@
 > This file holds every documentation page, in source order. scripts/build-llms.mjs builds it from docs/docs/*.md. Don't edit it by hand.
 
 > Source: https://github.com/rootnative/inertia
-> Site:   https://rootnative.github.io/inertia/
+> Site:   https://rootnative.org/inertia/
 
 ---
 Inertia (`@rootnative/inertia`) is a thin wrapper around `react-native-reanimated`. You write an animation as props on a component: no shared values, no worklets, no `useAnimatedStyle` boilerplate. The vocabulary takes ideas from **Framer Motion** (web) and **react-spring** (cross-platform).
