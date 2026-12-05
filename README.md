@@ -242,8 +242,8 @@ has a `CLAUDE.md` snippet to copy.
 
 ## 📚 Documentation
 
-| Page                                                                                              | Read it to                                                                     |
-| ------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Page                                                                                        | Read it to                                                                     |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
 | [Introduction](https://rootnative.org/inertia/introduction/)                                | Get an overview of the library and make a first animation                      |
 | [Installation](https://rootnative.org/inertia/installation/)                                | Install the peers, set up the Babel plugin, and learn the platform differences |
 | [Primitives](https://rootnative.org/inertia/primitives/)                                    | Learn each `Motion.*` component and the styles that it animates                |
