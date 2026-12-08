@@ -4,7 +4,7 @@
   "description": "Gesture-handler-driven drag / pan / swipe adapters for @rootnative/inertia.",
   "license": "MIT",
   "author": "Root Native",
-  "homepage": "https://github.com/rootnative/inertia",
+  "homepage": "https://rootnative.org/inertia/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rootnative/inertia.git",

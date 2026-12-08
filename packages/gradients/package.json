@@ -4,7 +4,7 @@
   "description": "Animated linear gradient primitive for @rootnative/inertia, built on expo-linear-gradient.",
   "license": "MIT",
   "author": "Root Native",
-  "homepage": "https://github.com/rootnative/inertia",
+  "homepage": "https://rootnative.org/inertia/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/rootnative/inertia.git",
