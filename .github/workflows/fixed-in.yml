@@ -1,0 +1,29 @@
+name: Fixed in
+
+on:
+  workflow_run:
+    workflows: [Release, Release (Manual)]
+    types: [completed]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: The release tag. Empty takes the release with the highest version.
+        type: string
+      dry-run:
+        description: Log each comment in place of a post.
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  fixed-in:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    uses: rootnative/.github/.github/workflows/fixed-in.yml@main
+    with:
+      client-id: ${{ vars.BOT_CLIENT_ID }}
+      tag: ${{ inputs.tag }}
+      dry-run: ${{ inputs.dry-run == true }}
+    secrets:
+      private-key: ${{ secrets.BOT_PRIVATE_KEY }}
