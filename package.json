@@ -5,7 +5,7 @@
   "description": "Workspace root for @rootnative/inertia — a wrapper around react-native-reanimated that makes the animation system easier.",
   "packageManager": "pnpm@10.33.0",
   "engines": {
-    "node": ">=20",
+    "node": "^22.18.0 || ^24.11.0 || >=26.0.0",
     "pnpm": ">=10"
   },
   "scripts": {

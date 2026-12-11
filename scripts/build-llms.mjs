@@ -62,9 +62,9 @@ const SIBLING_PACKAGES = [
 ]
 
 // Doc page order — derived from docs/sidebars.ts so the two lists cannot
-// drift. The sidebar is TypeScript, and the repo supports Node 20, so we read
-// it as text instead of importing it. Every quoted string that is not a
-// `type`, `label`, or import specifier is a doc ID.
+// drift. We read the TypeScript sidebar as text, not as an import. Every
+// quoted string that is not a `type`, `label`, or import specifier is a doc
+// ID.
 const sidebarsPath = join(docsDir, 'sidebars.ts')
 
 function readSidebarDocIds(source) {
