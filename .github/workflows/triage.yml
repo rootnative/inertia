@@ -1,0 +1,18 @@
+name: Triage
+
+on:
+  issues:
+    types: [opened, edited, reopened, closed]
+  pull_request_target:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  triage:
+    uses: rootnative/.github/.github/workflows/triage.yml@main
+    with:
+      client-id: ${{ vars.BOT_CLIENT_ID }}
+    secrets:
+      private-key: ${{ secrets.BOT_PRIVATE_KEY }}
