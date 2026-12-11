@@ -18,9 +18,7 @@ export type SequenceStep<V> = V | ({ to: V; delay?: number } & TransitionConfig)
  * steps (keyframes), or a single step object.
  */
 export type AnimatableValue<V> =
-  | V
-  | SequenceStep<V>
-  | ReadonlyArray<SequenceStep<V>>
+  V | SequenceStep<V> | ReadonlyArray<SequenceStep<V>>
 
 /**
  * Spring transition — public surface uses react-spring vocabulary
@@ -71,10 +69,7 @@ export interface NoAnimationTransition {
 }
 
 export type TransitionConfig =
-  | SpringTransition
-  | TimingTransition
-  | DecayTransition
-  | NoAnimationTransition
+  SpringTransition | TimingTransition | DecayTransition | NoAnimationTransition
 
 /**
  * Augmentation point for typed named transitions. Empty by default — the
@@ -140,9 +135,7 @@ export type TransitionInput = TransitionConfig | TransitionName
  * steps to the sequence to alternate.
  */
 export type RepeatConfig =
-  | number
-  | 'infinite'
-  | { count: number | 'infinite'; alternate?: boolean }
+  number | 'infinite' | { count: number | 'infinite'; alternate?: boolean }
 
 /**
  * Per-property transition map. Keys must match keys present on `animate`.
@@ -170,8 +163,7 @@ export interface GestureLayerTransitions {
 }
 
 export type Transition<S> =
-  | TransitionInput
-  | (PerPropertyTransition<S> & GestureLayerTransitions)
+  TransitionInput | (PerPropertyTransition<S> & GestureLayerTransitions)
 
 /**
  * Transform shorthands that Inertia exposes on `animate` but that don't
@@ -346,8 +338,7 @@ export type AnimateStyle<C> = C extends { style?: infer Raw }
   ? _StyleValue<Raw> extends StyleProp<infer S>
     ? {
         [K in keyof S as K extends AnimatableStyleKey ? K : never]?: K extends
-          | 'boxShadow'
-          | 'transform'
+          'boxShadow' | 'transform'
           ? never
           : AnimatableValue<S[K]>
       } & AnimatableTransformExtras &

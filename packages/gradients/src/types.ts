@@ -50,5 +50,4 @@ export type LinearGradientPerPropertyTransition = {
  * map.
  */
 export type LinearGradientTransition =
-  | TransitionConfig
-  | LinearGradientPerPropertyTransition
+  TransitionConfig | LinearGradientPerPropertyTransition

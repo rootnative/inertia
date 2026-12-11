@@ -68,9 +68,7 @@ export interface ReleaseResult {
  * config dev-warns and falls back to the default spring.
  */
 export type SnapBackTransition =
-  | SpringTransition
-  | TimingTransition
-  | NoAnimationTransition
+  SpringTransition | TimingTransition | NoAnimationTransition
 
 /**
  * Configuration for `useDrag`. All fields are optional; the defaults give an

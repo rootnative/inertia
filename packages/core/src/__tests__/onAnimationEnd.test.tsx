@@ -35,8 +35,7 @@ function settleAll(spy: SpringSpy) {
 
 function settle(spy: SpringSpy, callIndex: number) {
   const cb = spy.mock.calls[callIndex]![2] as
-    | ((finished?: boolean) => void)
-    | undefined
+    ((finished?: boolean) => void) | undefined
   cb?.(true)
 }
 

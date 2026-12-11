@@ -409,8 +409,7 @@ function transitionFor<S>(
   // honest).
   if (GESTURE_LAYER_NAME_SET.has(prop as string)) return undefined
   return transitionForKey(transition, prop as string) as
-    | TransitionConfig
-    | undefined
+    TransitionConfig | undefined
 }
 
 function gestureLayerTransitionFor<S>(
@@ -658,8 +657,7 @@ export function createMotionComponent<C extends ComponentType<any>>(
         if (!flatStyleRead) {
           flatStyleRead = true
           flatStyle = StyleSheet.flatten(style as never) as
-            | Record<string, unknown>
-            | undefined
+            Record<string, unknown> | undefined
         }
         return flatStyle
       }
@@ -864,8 +862,7 @@ export function createMotionComponent<C extends ComponentType<any>>(
           return (
             shadowOffsetAxisValue(
               initialRecord?.shadowOffset as
-                | { width?: number; height?: number }
-                | undefined,
+                { width?: number; height?: number } | undefined,
               axis,
             ) ??
             shadowOffsetAxisValue(animateRecord.shadowOffset, axis) ??
@@ -1242,8 +1239,7 @@ export function createMotionComponent<C extends ComponentType<any>>(
         userRef: ref,
         // No map has a `layout` key, so a map gives the FLIP its default.
         transition: transitionForKey(transition, 'layout') as
-          | TransitionConfig
-          | undefined,
+          TransitionConfig | undefined,
         shouldReduceMotion,
         userOnLayout,
         readStyles: readSharedStyles,

@@ -146,7 +146,5 @@ export function useTransform<T>(
   }
 
   return useDerivedValue(producer as () => never) as unknown as
-    | SharedValue<T>
-    | SharedValue<number>
-    | SharedValue<string>
+    SharedValue<T> | SharedValue<number> | SharedValue<string>
 }

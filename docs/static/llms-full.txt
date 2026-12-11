@@ -4887,9 +4887,7 @@ The value of `repeat` on a spring or timing transition.
 
 ```ts
 type RepeatConfig =
-  | number
-  | 'infinite'
-  | { count: number | 'infinite'; alternate?: boolean }
+  number | 'infinite' | { count: number | 'infinite'; alternate?: boolean }
 ```
 
 `count` is the total number of passes, including the first pass. A count less than `1` plays the animation one time and warns in development. `alternate` is `true` by default. It has no effect on a sequence. See [Repeat](../sequences.md#repeat).

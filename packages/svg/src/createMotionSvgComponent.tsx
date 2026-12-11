@@ -51,8 +51,7 @@ export type SvgPerPropertyTransition<K extends string> = Partial<
  * per-property map. Per-property entries win over the top-level transition.
  */
 export type SvgTransition<K extends string> =
-  | TransitionInput
-  | SvgPerPropertyTransition<K>
+  TransitionInput | SvgPerPropertyTransition<K>
 
 /**
  * Configuration for `createMotionSvgComponent`. Declares which of the wrapped
@@ -272,8 +271,7 @@ export function createMotionSvgComponent<
     for (const k of arrayKeys) {
       const len = arrayLengths[k]!
       const seedArr = (seed?.[k] ?? statics[k] ?? anim?.[k]) as
-        | readonly number[]
-        | undefined
+        readonly number[] | undefined
       const svs: SharedValue<number>[] = []
       for (let i = 0; i < len; i++) {
         // eslint-disable-next-line react-hooks/rules-of-hooks

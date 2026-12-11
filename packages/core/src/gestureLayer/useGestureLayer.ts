@@ -359,6 +359,5 @@ function disabledTransition(
   transition: TransitionConfig | GestureLayerTransitions | undefined,
 ): TransitionConfig | undefined {
   return transitionForKey(transition, 'disabled') as
-    | TransitionConfig
-    | undefined
+    TransitionConfig | undefined
 }
