@@ -38,11 +38,14 @@
 </p>
 
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/docs/screenshots/docs-home-dark.jpg" />
-    <img src="assets/docs/screenshots/docs-home-light.jpg" alt="The Inertia docs home page, with the headline 'Declarative animations for React Native.' and the example gallery in a phone frame" width="100%" />
-  </picture>
+  <img src="assets/docs/screenshots/phone-layout.gif" alt="The Layout screen of the demo: the rows spring to their new places when the order changes, and a row grows when you tap it" width="30%" />
+  &nbsp;
+  <img src="assets/docs/screenshots/phone-path-morph.gif" alt="The Path morphing screen of the demo: the shape morphs from a star into a diamond, a heart, and back" width="30%" />
+  &nbsp;
+  <img src="assets/docs/screenshots/phone-shared-element.gif" alt="The Shared element screen of the demo: a color card grows into a detail view and moves back into the grid" width="30%" />
 </p>
+
+<p align="center"><sub>Recorded in the live web demo. The dot shows the pointer.</sub></p>
 
 > **Status:** `0.1.0`. The declarative core, layout, and shared elements are complete and tested. The [changelog](packages/core/CHANGELOG.md) names each breaking change.
 
@@ -65,14 +68,6 @@
 | **Fast re-renders**             | The JS thread resolves a transition once per change. A render with the same `animate` makes no new UI-thread closure.                         |
 
 ## 📱 Try it
-
-<p align="center">
-  <img src="assets/docs/screenshots/phone-linear-gradient.jpg" alt="The Linear gradient screen of the demo: a gradient card and four palettes to animate between" width="30%" />
-  &nbsp;
-  <img src="assets/docs/screenshots/phone-path-morph.jpg" alt="The Path morphing screen of the demo: a star shape and buttons to morph it into a diamond or a heart" width="30%" />
-  &nbsp;
-  <img src="assets/docs/screenshots/phone-shared-element.jpg" alt="The Shared element screen of the demo: three color cards that move into a detail view" width="30%" />
-</p>
 
 <table>
   <tr>
