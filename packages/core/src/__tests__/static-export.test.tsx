@@ -4,9 +4,12 @@ import { render } from '@testing-library/react-native'
 import { Motion } from '../motion'
 import {
   ENTRANCE_ATTRIBUTE,
+  ENTRANCE_DATA_SET_KEY,
   READY_ATTRIBUTE,
+  SVG_ENTRANCE_VALUE,
   entranceGuardCss,
   entranceGuardNoscriptCss,
+  markInertiaReady,
 } from '../staticExport'
 import { __resetInertiaReadyForTests } from '../staticExport/ready'
 
@@ -47,6 +50,36 @@ describe('entranceGuardCss', () => {
     expect(entranceGuardNoscriptCss).toContain('opacity: 1 !important')
     expect(entranceGuardNoscriptCss).toContain('transform: none !important')
     expect(entranceGuardNoscriptCss).toContain(`[${ENTRANCE_ATTRIBUTE}]`)
+  })
+
+  it('reveals an SVG element with its own keyframes, which keep its transform', () => {
+    const css = entranceGuardCss()
+    const svgKeyframes = css.slice(
+      css.indexOf('@keyframes inertia-entrance-guard-svg'),
+      css.indexOf('}', css.indexOf('@keyframes inertia-entrance-guard-svg')),
+    )
+
+    expect(svgKeyframes).toContain('opacity: 1')
+    expect(svgKeyframes).toContain('stroke-dashoffset: 0')
+    expect(svgKeyframes).not.toContain('transform')
+    expect(css).toContain(
+      `html:not([${READY_ATTRIBUTE}]) [${ENTRANCE_ATTRIBUTE}="${SVG_ENTRANCE_VALUE}"]`,
+    )
+  })
+
+  it('keeps the transform of an SVG element in the noscript rules too', () => {
+    expect(entranceGuardNoscriptCss).toContain(
+      `[${ENTRANCE_ATTRIBUTE}]:not([${ENTRANCE_ATTRIBUTE}="${SVG_ENTRANCE_VALUE}"])`,
+    )
+    expect(entranceGuardNoscriptCss).toContain(
+      'stroke-dashoffset: 0 !important',
+    )
+  })
+
+  it('exports what a custom component needs to join the guard', () => {
+    expect(ENTRANCE_DATA_SET_KEY).toBe('entrance')
+    expect(SVG_ENTRANCE_VALUE).toBe('svg')
+    expect(typeof markInertiaReady).toBe('function')
   })
 
   it('names the same attribute the primitives write', () => {

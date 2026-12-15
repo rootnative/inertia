@@ -11,6 +11,11 @@ let marked = false
  * which the client has taken over from the server-rendered HTML — the same
  * event the consumer would otherwise have to signal by hand.
  *
+ * A custom animated component that writes the entrance marker calls it from
+ * its own mount effect. Otherwise a page with no `Motion.*` never stands the
+ * guard down, and at the timeout the guard's CSS overrides the component's
+ * live values.
+ *
  * It writes one attribute, once per document, and does nothing at all off web.
  * It is deliberately **not** a module-level side effect: `sideEffects: false`
  * in this package's `package.json` is load-bearing for tree-shaking, and an

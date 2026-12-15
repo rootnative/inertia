@@ -20,6 +20,17 @@ export const ENTRANCE_ATTRIBUTE = 'data-entrance'
 export const ENTRANCE_DATA_SET_KEY = 'entrance'
 
 /**
+ * The marker value of an SVG element (`data-entrance="svg"`). The components
+ * of `@rootnative/inertia-svg` write it; `Motion.*` writes `'true'`.
+ *
+ * An SVG element gets its own reveal because its `transform` attribute is
+ * where it sits, not an animation: the `transform: none` of the default
+ * reveal would move a rotated progress ring. It reveals to `opacity: 1` and
+ * `stroke-dashoffset: 0` instead, the end of a fade and of a "draw" entrance.
+ */
+export const SVG_ENTRANCE_VALUE = 'svg'
+
+/**
  * Stamped on `<html>` by the first `Motion.*` that mounts on web. Its presence
  * means the bundle ran, so the guard below must stand down.
  *

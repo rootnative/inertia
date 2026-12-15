@@ -1,8 +1,15 @@
-import { ENTRANCE_ATTRIBUTE, READY_ATTRIBUTE } from './attributes'
+import {
+  ENTRANCE_ATTRIBUTE,
+  READY_ATTRIBUTE,
+  SVG_ENTRANCE_VALUE,
+} from './attributes'
 import { type EntranceGuardOptions } from './types'
 
-/** The animation name the guard defines. Namespaced so it cannot collide. */
+/** The animation names the guard defines. Namespaced so they cannot collide. */
 const KEYFRAMES = 'inertia-entrance-guard'
+const SVG_KEYFRAMES = 'inertia-entrance-guard-svg'
+
+const SVG_MARKER = `[${ENTRANCE_ATTRIBUTE}="${SVG_ENTRANCE_VALUE}"]`
 
 /** How long to wait for the bundle before revealing the page anyway. */
 const DEFAULT_TIMEOUT_MS = 4000
@@ -52,8 +59,9 @@ const DEFAULT_TIMEOUT_MS = 4000
  * }
  * ```
  *
- * There is nothing to add per element. `Motion.*` writes the marker itself on
- * web whenever `initial` is set, and stands the guard down on mount.
+ * There is nothing to add per element. `Motion.*` and the components of
+ * `@rootnative/inertia-svg` write the marker themselves on web whenever
+ * `initial` is set, and stand the guard down on mount.
  *
  * ## What it reveals to
  *
@@ -64,6 +72,9 @@ const DEFAULT_TIMEOUT_MS = 4000
  * content readable, and it runs only on a page where no animation will ever
  * run.
  *
+ * An SVG element reveals to `opacity: 1` and `stroke-dashoffset: 0`, and
+ * keeps its `transform`: see `SVG_ENTRANCE_VALUE`.
+ *
  * @param options.timeoutMs How long to wait before revealing. Default 4000.
  */
 export function entranceGuardCss(options?: EntranceGuardOptions): string {
@@ -72,8 +83,14 @@ export function entranceGuardCss(options?: EntranceGuardOptions): string {
   return `@keyframes ${KEYFRAMES} {
   to { opacity: 1; transform: none; }
 }
+@keyframes ${SVG_KEYFRAMES} {
+  to { opacity: 1; stroke-dashoffset: 0; }
+}
 html:not([${READY_ATTRIBUTE}]) [${ENTRANCE_ATTRIBUTE}] {
   animation: ${KEYFRAMES} 0s ${timeout}ms forwards;
+}
+html:not([${READY_ATTRIBUTE}]) ${SVG_MARKER} {
+  animation-name: ${SVG_KEYFRAMES};
 }
 `
 }
@@ -86,8 +103,12 @@ html:not([${READY_ATTRIBUTE}]) [${ENTRANCE_ATTRIBUTE}] {
  * static export writes each resting value into the element's own `style`
  * attribute, which outranks a plain rule in a stylesheet.
  */
-export const entranceGuardNoscriptCss = `[${ENTRANCE_ATTRIBUTE}] {
+export const entranceGuardNoscriptCss = `[${ENTRANCE_ATTRIBUTE}]:not(${SVG_MARKER}) {
   opacity: 1 !important;
   transform: none !important;
+}
+${SVG_MARKER} {
+  opacity: 1 !important;
+  stroke-dashoffset: 0 !important;
 }
 `

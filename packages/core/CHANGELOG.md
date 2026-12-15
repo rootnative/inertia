@@ -4,6 +4,11 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 
 ## [Unreleased]
 
+### Added
+
+- **The static-export guard reveals an SVG element and keeps its `transform`.** An element with `data-entrance="svg"` reveals to `opacity: 1` and `stroke-dashoffset: 0`, the end of a fade and of a "draw" entrance. Its `transform` attribute stays, because on an SVG element it sets the place of the shape: the `transform: none` of the default reveal would turn a rotated progress ring. Both `entranceGuardCss()` and `entranceGuardNoscriptCss` have the new rule. The rule for other elements is the same.
+- **A custom animated component can join the static-export guard.** `@rootnative/inertia/static-export` exports `ENTRANCE_DATA_SET_KEY`, `SVG_ENTRANCE_VALUE` and `markInertiaReady`. On web, put the marker in the `dataSet` of a component that has `initial`, and call `markInertiaReady()` in its mount effect. The second part matters: on a page with no `Motion.*`, nothing else stands the guard down, and at the timeout its CSS overrides the live values of the component.
+
 ## [0.0.31] - 2026-12-15
 
 **Lockstep version bump** alongside `@rootnative/inertia-svg`, which fixes the stroke of a `MotionPath` inside a `<G>`, lets `MotionPath` take a named transition, and deprecates the transparent `fill` default of `MotionPath`. See its CHANGELOG. No runtime changes in this package.
