@@ -286,10 +286,19 @@ jobs:
 
       - name: Create GitHub Release
         run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          TAG="${{ env.tag }}"
           PRERELEASE_FLAG=""
           if [[ "${{ inputs.tag }}" != "latest" ]]; then
             PRERELEASE_FLAG="--prerelease"
           fi
-          gh release create "${{ env.tag }}" --generate-notes $PRERELEASE_FLAG
+          # The notes are the CHANGELOG section of this version. A version
+          # with no section, such as a prerelease, gets the notes that GitHub
+          # writes.
+          if node scripts/release-notes.mjs "$VERSION" ${{ steps.packages.outputs.packages }} > "$RUNNER_TEMP/release-notes.md"; then
+            gh release create "$TAG" --title "$VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" $PRERELEASE_FLAG
+          else
+            gh release create "$TAG" --title "$VERSION" --generate-notes $PRERELEASE_FLAG
+          fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
