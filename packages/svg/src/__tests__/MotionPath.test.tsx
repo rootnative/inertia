@@ -1,4 +1,4 @@
-import { TRANSPARENT } from '@rootnative/inertia'
+import { MotionConfig, TRANSPARENT } from '@rootnative/inertia'
 import { renderWithMotion } from '@rootnative/inertia/testing'
 import * as Reanimated from 'react-native-reanimated'
 import { MotionPath } from '../MotionPath'
@@ -279,5 +279,53 @@ describe('MotionPath — type-less spring config', () => {
         <MotionPath d="M 0 0 L 10 10 Z" initial={{ d: 'M 0 0 L 10 10' }} />,
       ),
     ).toThrow(/initial\.d template mismatch/)
+  })
+})
+
+describe('MotionPath — named transitions', () => {
+  beforeEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('resolves a top-level name from the nearest MotionConfig', () => {
+    const withTiming = jest.spyOn(Reanimated, 'withTiming')
+    renderWithMotion(
+      <MotionConfig transitions={{ grow: { type: 'timing', duration: 250 } }}>
+        <MotionPath
+          d="M 0 0 L 10 10"
+          strokeDashoffset={40}
+          animate={{ strokeDashoffset: 0 }}
+          transition="grow"
+        />
+      </MotionConfig>,
+    )
+    expect(withTiming).toHaveBeenCalledWith(
+      0,
+      expect.objectContaining({ duration: 250 }),
+      undefined,
+    )
+  })
+
+  it('resolves a name inside the per-property map', () => {
+    const withTiming = jest.spyOn(Reanimated, 'withTiming')
+    const withSpring = jest.spyOn(Reanimated, 'withSpring')
+    renderWithMotion(
+      <MotionConfig
+        transitions={{ 'ring-color': { type: 'timing', duration: 120 } }}
+      >
+        <MotionPath
+          d="M 0 0 L 10 10"
+          stroke="#000000"
+          animate={{ d: 'M 5 5 L 20 20', stroke: '#ffffff' }}
+          transition={{ stroke: 'ring-color' }}
+        />
+      </MotionConfig>,
+    )
+    expect(withTiming).toHaveBeenCalledWith(
+      '#ffffff',
+      expect.objectContaining({ duration: 120 }),
+      undefined,
+    )
+    expect(withSpring).toHaveBeenCalledTimes(4)
   })
 })

@@ -1,4 +1,4 @@
-import type { TransitionConfig } from '@rootnative/inertia'
+import type { TransitionInput } from '@rootnative/inertia'
 
 /**
  * Animatable target snapshot for a `MotionSvg.Path`. Every field is optional
@@ -29,14 +29,16 @@ export type PathStateShape = {
 
 /**
  * Per-property transition map. Top-level entries on `transition` apply to all
- * properties unless overridden by a per-key entry here.
+ * properties unless overridden by a per-key entry here. An entry can be a
+ * config or a name registered on the nearest `<MotionConfig transitions>`.
  */
 export type PathPerPropertyTransition = {
-  [K in keyof PathStateShape]?: TransitionConfig
+  [K in keyof PathStateShape]?: TransitionInput
 }
 
 /**
  * Transition shape accepted by `MotionSvg.Path`. Either a single top-level
- * transition applied to every animated dimension, or a per-property map.
+ * transition (a config or a registered name) applied to every animated
+ * dimension, or a per-property map.
  */
-export type PathTransition = TransitionConfig | PathPerPropertyTransition
+export type PathTransition = TransitionInput | PathPerPropertyTransition

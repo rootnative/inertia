@@ -6,6 +6,10 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+### Added
+
+- **`MotionPath` takes a named transition.** Pass a name that the nearest `<MotionConfig transitions>` registers, top-level (`transition="grow"`) or per property (`transition={{ stroke: 'ring-color' }}`). Before, `MotionPath` took only a config, and a name didn't type-check. The prebuilt shapes and `createMotionSvgComponent` took names already.
+
 ## [0.0.30] - 2026-11-22
 
 **Lockstep version bump** alongside `@rootnative/inertia@0.0.30` (documentation fixes). No runtime changes in this adapter; the `@rootnative/inertia` peer range moves to `>=0.0.30 <0.1.0`.

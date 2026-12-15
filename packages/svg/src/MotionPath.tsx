@@ -6,11 +6,14 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated'
 import {
+  resolveNamedTransition,
   resolveTransition,
   stableSig,
   transitionForKey,
   TRANSPARENT,
+  useNamedTransitions,
   useShouldReduceMotion,
+  type NamedTransitions,
   type TransitionConfig,
 } from '@rootnative/inertia'
 import { animatableColor } from './svgColor'
@@ -35,8 +38,9 @@ const NO_ANIMATION: TransitionConfig = { type: 'no-animation' }
 function pickTransition(
   per: PathTransition | undefined,
   key: keyof PathPerPropertyTransition,
+  registry: NamedTransitions,
 ): TransitionConfig | undefined {
-  return transitionForKey(per, key) as TransitionConfig | undefined
+  return resolveNamedTransition(transitionForKey(per, key), registry)
 }
 
 export interface MotionPathProps extends Omit<
@@ -73,7 +77,8 @@ export interface MotionPathProps extends Omit<
   /** Target animation state. */
   animate?: PathAnimate
   /**
-   * Transition config — either a single `TransitionConfig` applied to every
+   * Transition config — a single `TransitionConfig` (or `TransitionName`
+   * registered on the nearest `<MotionConfig transitions>`) applied to every
    * animated dimension, or a per-property map. Per-property entries win over
    * the top-level transition.
    */
@@ -208,6 +213,7 @@ export function MotionPath(props: MotionPathProps) {
   )
 
   const reduce = useShouldReduceMotion()
+  const registry = useNamedTransitions()
 
   // Serialize scalar targets into stable keys so effects re-run on value
   // change, not on every parent re-render (a fresh `animate` literal each
@@ -240,7 +246,9 @@ export function MotionPath(props: MotionPathProps) {
       return
     }
     const target = flattenParams(segments)
-    const cfg = reduce ? NO_ANIMATION : pickTransition(transition, 'd')
+    const cfg = reduce
+      ? NO_ANIMATION
+      : pickTransition(transition, 'd', registry)
     for (let i = 0; i < paramSvs.length; i++) {
       paramSvs[i]!.value = resolveTransition(cfg, target[i] ?? 0) as number
     }
@@ -250,7 +258,9 @@ export function MotionPath(props: MotionPathProps) {
 
   useEffect(() => {
     if (animateFill === undefined) return
-    const cfg = reduce ? NO_ANIMATION : pickTransition(transition, 'fill')
+    const cfg = reduce
+      ? NO_ANIMATION
+      : pickTransition(transition, 'fill', registry)
     fillSv.value = resolveTransition(
       cfg,
       animatableColor(animateFill),
@@ -260,7 +270,9 @@ export function MotionPath(props: MotionPathProps) {
 
   useEffect(() => {
     if (animateStroke === undefined) return
-    const cfg = reduce ? NO_ANIMATION : pickTransition(transition, 'stroke')
+    const cfg = reduce
+      ? NO_ANIMATION
+      : pickTransition(transition, 'stroke', registry)
     strokeSv.value = resolveTransition(
       cfg,
       animatableColor(animateStroke),
@@ -272,7 +284,7 @@ export function MotionPath(props: MotionPathProps) {
     if (animateStrokeWidth === undefined) return
     const cfg = reduce
       ? NO_ANIMATION
-      : pickTransition(transition, 'strokeWidth')
+      : pickTransition(transition, 'strokeWidth', registry)
     strokeWidthSv.value = resolveTransition(cfg, animateStrokeWidth) as number
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animateStrokeWidth, reduce, transitionSig])
@@ -281,7 +293,7 @@ export function MotionPath(props: MotionPathProps) {
     if (animateStrokeOpacity === undefined) return
     const cfg = reduce
       ? NO_ANIMATION
-      : pickTransition(transition, 'strokeOpacity')
+      : pickTransition(transition, 'strokeOpacity', registry)
     strokeOpacitySv.value = resolveTransition(
       cfg,
       animateStrokeOpacity,
@@ -293,14 +305,16 @@ export function MotionPath(props: MotionPathProps) {
     if (animateFillOpacity === undefined) return
     const cfg = reduce
       ? NO_ANIMATION
-      : pickTransition(transition, 'fillOpacity')
+      : pickTransition(transition, 'fillOpacity', registry)
     fillOpacitySv.value = resolveTransition(cfg, animateFillOpacity) as number
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animateFillOpacity, reduce, transitionSig])
 
   useEffect(() => {
     if (animateOpacity === undefined) return
-    const cfg = reduce ? NO_ANIMATION : pickTransition(transition, 'opacity')
+    const cfg = reduce
+      ? NO_ANIMATION
+      : pickTransition(transition, 'opacity', registry)
     opacitySv.value = resolveTransition(cfg, animateOpacity) as number
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animateOpacity, reduce, transitionSig])
@@ -309,7 +323,7 @@ export function MotionPath(props: MotionPathProps) {
     if (animateStrokeDashoffset === undefined) return
     const cfg = reduce
       ? NO_ANIMATION
-      : pickTransition(transition, 'strokeDashoffset')
+      : pickTransition(transition, 'strokeDashoffset', registry)
     strokeDashoffsetSv.value = resolveTransition(
       cfg,
       animateStrokeDashoffset,

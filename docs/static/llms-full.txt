@@ -2347,6 +2347,8 @@ Per-property transitions work the same as in the core primitives:
 />
 ```
 
+`transition` also accepts a [named transition](./motion-config.md#named-transitions) from the nearest `<MotionConfig transitions>`, top-level and per property: `transition="grow"` or `transition={{ stroke: 'ring-color' }}`.
+
 ## `initial`
 
 Pass `initial` to override the values of the mount frame, so the component starts somewhere other than the static props. Pass `initial={false}` to start at the `animate` target with no mount animation.
@@ -2373,7 +2375,7 @@ If you pass `initial.d`, its template must match the static `d`, the same rule a
 
 ## Shapes — MotionCircle, MotionRect, MotionLine {#shapes}
 
-Prebuilt animatable wrappers for the common shapes that aren't paths, built with the [factory](#factory) below. Each one accepts the same `initial`, `animate`, and `transition` shape as `MotionPath`. `transition` also accepts a [named transition](./motion-config.md#named-transitions) from the nearest `<MotionConfig transitions>`, top-level and per property.
+Prebuilt animatable wrappers for the common shapes that aren't paths, built with the [factory](#factory) below. Each one accepts the same `initial`, `animate`, and `transition` shape as `MotionPath`, named transitions included.
 
 | Component      | Numeric props                                                                                                         | Color props      | Array props       |
 | -------------- | --------------------------------------------------------------------------------------------------------------------- | ---------------- | ----------------- |
