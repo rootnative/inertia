@@ -10,7 +10,7 @@
 [![Reanimated 4](https://img.shields.io/badge/reanimated-4.x-B57EDC)](https://docs.swmansion.com/react-native-reanimated/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/rootnative/inertia/blob/main/packages/core/LICENSE)
 
-Declarative animation primitives for React Native, built as a thin wrapper around [`react-native-reanimated`](https://docs.swmansion.com/react-native-reanimated/). The API takes ideas from Framer Motion (web) and react-spring (cross-platform).
+Declarative animations for React Native, built on [Reanimated](https://docs.swmansion.com/react-native-reanimated/). The API takes ideas from Framer Motion (web) and react-spring (cross-platform).
 
 > **Status:** `0.1.0`, stable. The [CHANGELOG](https://github.com/rootnative/inertia/blob/main/packages/core/CHANGELOG.md) names each breaking change.
 

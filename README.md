@@ -10,8 +10,8 @@
 <h1 align="center">Inertia</h1>
 
 <p align="center">
-  Declarative animations for React Native, on iOS, Android, and the web.<br />
-  An animation is a prop on a component: no worklets, no shared values, no <code>useAnimatedStyle</code>.
+  Declarative animations for React Native, built on Reanimated.<br />
+  An animation is a prop on a component: no worklets, no shared values, no <code>useAnimatedStyle</code>. On iOS, Android, and the web.
 </p>
 
 <p align="center">
