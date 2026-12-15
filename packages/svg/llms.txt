@@ -91,6 +91,7 @@ To switch between shapes with a different structure, **remount with a new `key`*
 <MotionPath
   key={open ? 'hexagon' : 'circle'}
   d={open ? HEXAGON_D : CIRCLE_AS_QUADS_D}
+  fill="#7c3aed"
 />
 ```
 
@@ -101,7 +102,7 @@ Path normalization that resamples between arbitrary shapes (the approach of flub
 | Key                | Shape    | Notes                                                                                                                       |
 | ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `d`                | `string` | Path data. Source and target must share the same template — see above. Each scalar param springs / times independently.     |
-| `fill`             | `string` | Color, interpolated via Reanimated's color setter. Defaults to `TRANSPARENT` (`rgba(0, 0, 0, 0)`) if neither static nor `initial` is supplied. The SVG keyword `none` maps to `TRANSPARENT`, because Reanimated's color processor rejects it. |
+| `fill`             | `string` | Color, interpolated via Reanimated's color setter. When the static prop, `initial`, and `animate` give no fill, the path paints `TRANSPARENT` (`rgba(0, 0, 0, 0)`). That default is deprecated: see below. The SVG keyword `none` maps to `TRANSPARENT`, because Reanimated's color processor rejects it. |
 | `stroke`           | `string` | Color, interpolated the same as `fill`. The SVG keyword `none` maps to `TRANSPARENT`.                                       |
 | `strokeWidth`      | `number` | Numeric. Default seed `1`.                                                                                                  |
 | `strokeOpacity`    | `number` | Numeric, 0–1.                                                                                                               |
@@ -110,6 +111,16 @@ Path normalization that resamples between arbitrary shapes (the approach of flub
 | `strokeDashoffset` | `number` | Useful for "draw" animations on a dashed stroke.                                                                            |
 
 `MotionPath` writes a key other than `d` and `fill` only after a static prop, `initial`, or `animate` sets it. Until then, the path takes the value of its `<G>`, or the SVG default, the same as a plain `Path`. So a `MotionPath` inside `<G stroke="#0ea5e9" strokeWidth={2}>` shows that stroke with no props of its own.
+
+:::warning The transparent `fill` default is deprecated
+
+Today, a `MotionPath` with no fill paints a transparent fill, and it warns once in development. From `0.1.0`, it takes the fill of its `<G>`, or black, the same as a plain `Path`. To keep no fill, pass `fill="none"`:
+
+```tsx
+<MotionPath d={LINE_D} fill="none" stroke="#0ea5e9" />
+```
+
+:::
 
 Per-property transitions work the same as in the core primitives:
 
@@ -134,12 +145,14 @@ Pass `initial` to override the values of the mount frame, so the component start
 ```tsx
 <MotionPath
   d={STAR_D}
+  fill="#f59e0b"
   initial={{ d: TINY_STAR_D, opacity: 0 }}    // hatch from a smaller star, fading in
   animate={{ d: STAR_D, opacity: 1 }}
 />
 
 <MotionPath
   d={STAR_D}
+  fill="#f59e0b"
   initial={false}                              // skip the mount animation
   animate={{ d: HEART_D }}
 />

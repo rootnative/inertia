@@ -51,6 +51,19 @@ type EngageKey = keyof typeof ENGAGE_BIT
 
 const ENGAGE_KEYS = Object.keys(ENGAGE_BIT) as EngageKey[]
 
+let warnedImplicitFill = false
+
+function warnImplicitFill() {
+  if (warnedImplicitFill) return
+  warnedImplicitFill = true
+  console.warn(
+    '[inertia-svg] A MotionPath with no fill paints a transparent fill. ' +
+      'This default is deprecated: from 0.1.0, the path takes the fill of ' +
+      'its <G>, or black, as a plain Path does. Pass fill="none" to keep ' +
+      'no fill, or pass a color.',
+  )
+}
+
 function pickTransition(
   per: PathTransition | undefined,
   key: keyof PathPerPropertyTransition,
@@ -77,6 +90,14 @@ export interface MotionPathProps extends Omit<
    * morph between structurally different paths, remount with a new `key`.
    */
   d: string
+  /**
+   * The fill color. When this prop, `initial`, and `animate` give no fill,
+   * the path paints a transparent fill.
+   *
+   * That default is deprecated. From `0.1.0`, a path with no fill takes the
+   * fill of its `<G>`, or black, as a plain `Path` does. Pass `fill="none"`
+   * to keep no fill.
+   */
   fill?: string
   stroke?: string
   strokeWidth?: number
@@ -115,7 +136,8 @@ export interface MotionPathProps extends Omit<
  *
  * Every key except `d` and `fill` is written only after a static prop,
  * `initial`, or `animate` sets it. Until then the path takes the value of
- * its `<G>`, or the SVG default, the same as a plain `Path`.
+ * its `<G>`, or the SVG default, the same as a plain `Path`. With no fill,
+ * the path paints a transparent fill: a deprecated default, see `fill`.
  *
  * Example:
  * ```tsx
@@ -255,6 +277,14 @@ export function MotionPath(props: MotionPathProps) {
       }
     }
     engagedRef.current = mask
+    if (
+      __DEV__ &&
+      fill === undefined &&
+      seedSource?.fill === undefined &&
+      animate?.fill === undefined
+    ) {
+      warnImplicitFill()
+    }
   }
   const engagedSv = useSharedValue<number>(engagedRef.current)
   const engage = (key: EngageKey) => {

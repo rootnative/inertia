@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import Svg, { Circle } from 'react-native-svg'
+import Svg, { Circle, G } from 'react-native-svg'
 import { MotionCircle, MotionPath } from '@rootnative/inertia-svg'
 import { ScreenShell } from './ScreenShell'
 
@@ -34,9 +34,15 @@ const RING_RADIUS = 42
 const CIRCUMFERENCE = 2 * Math.PI * RING_RADIUS
 const PROGRESS_STEPS = [0.15, 0.45, 0.75, 1] as const
 
+const ZIGZAGS = [
+  'M 10 60 L 30 40 L 50 60 L 70 40 L 90 60',
+  'M 10 40 L 30 60 L 50 40 L 70 60 L 90 40',
+] as const
+
 export function PathMorphScreen({ onBack }: { onBack: () => void }) {
   const [index, setIndex] = useState(0)
   const [progressStep, setProgressStep] = useState(0)
+  const [flipped, setFlipped] = useState(false)
   const shape = SHAPES[index]!
   const progress = PROGRESS_STEPS[progressStep]!
 
@@ -131,6 +137,32 @@ export function PathMorphScreen({ onBack }: { onBack: () => void }) {
         Tap the ring to advance the progress. MotionCircle comes from
         createMotionSvgComponent — strokeDashoffset is a plain animatable
         numeric prop, no useAnimatedProps needed.
+      </Text>
+
+      <Text style={styles.caption}>MotionPath in a stroked group</Text>
+      <View style={styles.stage}>
+        <Pressable onPress={() => setFlipped((f) => !f)}>
+          <Svg viewBox="0 0 100 100" width={140} height={140}>
+            <G
+              stroke="#a78bfa"
+              strokeWidth={6}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            >
+              <MotionPath
+                d={ZIGZAGS[0]}
+                fill="none"
+                animate={{ d: ZIGZAGS[flipped ? 1 : 0] }}
+              />
+            </G>
+          </Svg>
+        </Pressable>
+      </View>
+
+      <Text style={styles.note}>
+        Tap the line to flip it. The path sets no stroke of its own, so it takes
+        the stroke and the width of its G. Its fill is none, so the shape under
+        the line stays empty.
       </Text>
     </ScreenShell>
   )

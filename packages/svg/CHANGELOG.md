@@ -10,6 +10,10 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 - **`MotionPath` takes a named transition.** Pass a name that the nearest `<MotionConfig transitions>` registers, top-level (`transition="grow"`) or per property (`transition={{ stroke: 'ring-color' }}`). Before, `MotionPath` took only a config, and a name didn't type-check. The prebuilt shapes and `createMotionSvgComponent` took names already.
 
+### Deprecated
+
+- **The transparent `fill` default of `MotionPath`.** When no static prop, `initial`, or `animate` gives a fill, `MotionPath` paints a transparent fill. A plain `Path` takes the fill of its `<G>`, or black. From `0.1.0`, `MotionPath` does the same, so a path that relies on the default paints black. To keep no fill, pass `fill="none"`. In development, a `MotionPath` with no fill warns once.
+
 ### Fixed
 
 - **A `MotionPath` inside a `<G>` takes the stroke of the group.** `MotionPath` wrote each paint key on each frame, with a default when no prop set it. So a path with no `stroke` drew a transparent stroke, and its `<G stroke>` had no effect. `strokeWidth`, `strokeOpacity`, `fillOpacity` and `strokeDashoffset` had the same defect. Now `MotionPath` writes one of these keys, and `opacity`, only after a static prop, `initial`, or `animate` sets it. An `animate` key that comes after mount still animates. Outside a `<G>`, a path looks the same as before. `fill` doesn't change in this release.
