@@ -10,6 +10,10 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 - **`MotionPath` takes a named transition.** Pass a name that the nearest `<MotionConfig transitions>` registers, top-level (`transition="grow"`) or per property (`transition={{ stroke: 'ring-color' }}`). Before, `MotionPath` took only a config, and a name didn't type-check. The prebuilt shapes and `createMotionSvgComponent` took names already.
 
+### Fixed
+
+- **A `MotionPath` inside a `<G>` takes the stroke of the group.** `MotionPath` wrote each paint key on each frame, with a default when no prop set it. So a path with no `stroke` drew a transparent stroke, and its `<G stroke>` had no effect. `strokeWidth`, `strokeOpacity`, `fillOpacity` and `strokeDashoffset` had the same defect. Now `MotionPath` writes one of these keys, and `opacity`, only after a static prop, `initial`, or `animate` sets it. An `animate` key that comes after mount still animates. Outside a `<G>`, a path looks the same as before. `fill` doesn't change in this release.
+
 ## [0.0.30] - 2026-11-22
 
 **Lockstep version bump** alongside `@rootnative/inertia@0.0.30` (documentation fixes). No runtime changes in this adapter; the `@rootnative/inertia` peer range moves to `>=0.0.30 <0.1.0`.

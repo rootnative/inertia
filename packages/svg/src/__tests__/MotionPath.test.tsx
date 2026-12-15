@@ -1,5 +1,5 @@
 import { MotionConfig, TRANSPARENT } from '@rootnative/inertia'
-import { renderWithMotion } from '@rootnative/inertia/testing'
+import { flushMotion, renderWithMotion } from '@rootnative/inertia/testing'
 import * as Reanimated from 'react-native-reanimated'
 import { MotionPath } from '../MotionPath'
 
@@ -327,5 +327,77 @@ describe('MotionPath — named transitions', () => {
       undefined,
     )
     expect(withSpring).toHaveBeenCalledTimes(4)
+  })
+})
+
+describe('MotionPath — paint keys that no source sets', () => {
+  const PAINT_KEYS = [
+    'stroke',
+    'strokeWidth',
+    'strokeOpacity',
+    'fillOpacity',
+    'opacity',
+    'strokeDashoffset',
+  ]
+
+  beforeEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  it('writes none of them, so the path takes the values of its G', () => {
+    const result = renderWithMotion(<MotionPath d="M 0 0 L 10 10 Z" />)
+    const animated = getPathProps(result).animatedProps as Record<
+      string,
+      unknown
+    >
+    for (const key of PAINT_KEYS) expect(animated).not.toHaveProperty(key)
+    expect(animated.fill).toBe(TRANSPARENT)
+  })
+
+  it('writes a key that a static prop, initial or animate sets at mount', () => {
+    const result = renderWithMotion(
+      <MotionPath
+        d="M 0 0 L 10 10 Z"
+        stroke="#0ea5e9"
+        initial={{ strokeWidth: 2 }}
+        animate={{ strokeDashoffset: 0 }}
+      />,
+    )
+    const animated = getPathProps(result).animatedProps as Record<
+      string,
+      unknown
+    >
+    expect(animated.stroke).toBe('#0ea5e9')
+    expect(animated.strokeWidth).toBe(2)
+    expect(animated.strokeDashoffset).toBe(0)
+    expect(animated).not.toHaveProperty('strokeOpacity')
+    expect(animated).not.toHaveProperty('fillOpacity')
+    expect(animated).not.toHaveProperty('opacity')
+  })
+
+  it('starts to write a key that animate sets after mount', () => {
+    const withTiming = jest.spyOn(Reanimated, 'withTiming')
+    const result = renderWithMotion(<MotionPath d="M 0 0 L 10 10 Z" />)
+    const next = (
+      <MotionPath
+        d="M 0 0 L 10 10 Z"
+        animate={{ stroke: '#ff0000' }}
+        transition={{ type: 'timing', duration: 100 }}
+      />
+    )
+    flushMotion(result, next)
+    flushMotion(result, next)
+
+    expect(withTiming).toHaveBeenCalledWith(
+      '#ff0000',
+      expect.any(Object),
+      undefined,
+    )
+    const animated = getPathProps(result).animatedProps as Record<
+      string,
+      unknown
+    >
+    expect(animated.stroke).toBe('#ff0000')
+    expect(animated).not.toHaveProperty('strokeWidth')
   })
 })

@@ -35,6 +35,22 @@ const AnimatedPath = Animated.createAnimatedComponent(Path)
 
 const NO_ANIMATION: TransitionConfig = { type: 'no-animation' }
 
+// One bit per key that the worklet writes only once a source sets it. An
+// unwritten key lets the path take the value of its `<G>`. A bit never
+// clears, so the worklet never drops a key that it wrote before.
+const ENGAGE_BIT = {
+  stroke: 1,
+  strokeWidth: 2,
+  strokeOpacity: 4,
+  fillOpacity: 8,
+  opacity: 16,
+  strokeDashoffset: 32,
+} as const
+
+type EngageKey = keyof typeof ENGAGE_BIT
+
+const ENGAGE_KEYS = Object.keys(ENGAGE_BIT) as EngageKey[]
+
 function pickTransition(
   per: PathTransition | undefined,
   key: keyof PathPerPropertyTransition,
@@ -96,6 +112,10 @@ export interface MotionPathProps extends Omit<
  *   color animation.
  * - `strokeWidth`, `strokeOpacity`, `fillOpacity`, `opacity`,
  *   `strokeDashoffset` — numeric, spring or timing-driven.
+ *
+ * Every key except `d` and `fill` is written only after a static prop,
+ * `initial`, or `animate` sets it. Until then the path takes the value of
+ * its `<G>`, or the SVG default, the same as a plain `Path`.
  *
  * Example:
  * ```tsx
@@ -212,6 +232,38 @@ export function MotionPath(props: MotionPathProps) {
     seedSource?.strokeDashoffset ?? strokeDashoffset ?? 0,
   )
 
+  // The JS thread owns the mask and writes it whole, so two effects in one
+  // commit can't lose a bit in a read-modify-write of the shared value.
+  const engagedRef = useRef<number | null>(null)
+  if (engagedRef.current === null) {
+    const statics = {
+      stroke,
+      strokeWidth,
+      strokeOpacity,
+      fillOpacity,
+      opacity,
+      strokeDashoffset,
+    }
+    let mask = 0
+    for (const k of ENGAGE_KEYS) {
+      if (
+        statics[k] !== undefined ||
+        seedSource?.[k] !== undefined ||
+        animate?.[k] !== undefined
+      ) {
+        mask |= ENGAGE_BIT[k]
+      }
+    }
+    engagedRef.current = mask
+  }
+  const engagedSv = useSharedValue<number>(engagedRef.current)
+  const engage = (key: EngageKey) => {
+    const mask = engagedRef.current ?? 0
+    if (mask & ENGAGE_BIT[key]) return
+    engagedRef.current = mask | ENGAGE_BIT[key]
+    engagedSv.value = engagedRef.current
+  }
+
   const reduce = useShouldReduceMotion()
   const registry = useNamedTransitions()
 
@@ -270,6 +322,7 @@ export function MotionPath(props: MotionPathProps) {
 
   useEffect(() => {
     if (animateStroke === undefined) return
+    engage('stroke')
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'stroke', registry)
@@ -282,6 +335,7 @@ export function MotionPath(props: MotionPathProps) {
 
   useEffect(() => {
     if (animateStrokeWidth === undefined) return
+    engage('strokeWidth')
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'strokeWidth', registry)
@@ -291,6 +345,7 @@ export function MotionPath(props: MotionPathProps) {
 
   useEffect(() => {
     if (animateStrokeOpacity === undefined) return
+    engage('strokeOpacity')
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'strokeOpacity', registry)
@@ -303,6 +358,7 @@ export function MotionPath(props: MotionPathProps) {
 
   useEffect(() => {
     if (animateFillOpacity === undefined) return
+    engage('fillOpacity')
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'fillOpacity', registry)
@@ -312,6 +368,7 @@ export function MotionPath(props: MotionPathProps) {
 
   useEffect(() => {
     if (animateOpacity === undefined) return
+    engage('opacity')
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'opacity', registry)
@@ -321,6 +378,7 @@ export function MotionPath(props: MotionPathProps) {
 
   useEffect(() => {
     if (animateStrokeDashoffset === undefined) return
+    engage('strokeDashoffset')
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'strokeDashoffset', registry)
@@ -335,21 +393,27 @@ export function MotionPath(props: MotionPathProps) {
     'worklet'
     const params = new Array<number>(paramSvs.length)
     for (let i = 0; i < paramSvs.length; i++) params[i] = paramSvs[i]!.value
-    return {
+    const engaged = engagedSv.value
+    const out: Record<string, string | number> = {
       d: serializePath(template, params),
       fill: fillSv.value,
-      stroke: strokeSv.value,
-      strokeWidth: strokeWidthSv.value,
-      strokeOpacity: strokeOpacitySv.value,
-      fillOpacity: fillOpacitySv.value,
-      opacity: opacitySv.value,
-      strokeDashoffset: strokeDashoffsetSv.value,
     }
+    if (engaged & ENGAGE_BIT.stroke) out.stroke = strokeSv.value
+    if (engaged & ENGAGE_BIT.strokeWidth) out.strokeWidth = strokeWidthSv.value
+    if (engaged & ENGAGE_BIT.strokeOpacity) {
+      out.strokeOpacity = strokeOpacitySv.value
+    }
+    if (engaged & ENGAGE_BIT.fillOpacity) out.fillOpacity = fillOpacitySv.value
+    if (engaged & ENGAGE_BIT.opacity) out.opacity = opacitySv.value
+    if (engaged & ENGAGE_BIT.strokeDashoffset) {
+      out.strokeDashoffset = strokeDashoffsetSv.value
+    }
+    return out
   })
 
   return (
     <AnimatedPath
-      // `animatedProps` overrides every animated key each frame; the static
+      // `animatedProps` overrides every engaged key each frame; the static
       // props below are the first-render seeds so the path renders before the
       // first effect tick. The cast sheds Reanimated's strict-prop constraint
       // that the worklet's return type can't express — the runtime shape is

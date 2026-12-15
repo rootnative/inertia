@@ -97,12 +97,14 @@ Path normalization that resamples between arbitrary shapes (the approach of flub
 | ------------------ | -------- | --------------------------------------------------------------------------------------------------------------------------- |
 | `d`                | `string` | Path data. Source and target must share the same template — see above. Each scalar param springs / times independently.     |
 | `fill`             | `string` | Color, interpolated via Reanimated's color setter. Defaults to `TRANSPARENT` (`rgba(0, 0, 0, 0)`) if neither static nor `initial` is supplied. The SVG keyword `none` maps to `TRANSPARENT`, because Reanimated's color processor rejects it. |
-| `stroke`           | `string` | Same as `fill`.                                                                                                             |
+| `stroke`           | `string` | Color, interpolated the same as `fill`. The SVG keyword `none` maps to `TRANSPARENT`.                                       |
 | `strokeWidth`      | `number` | Numeric. Default seed `1`.                                                                                                  |
 | `strokeOpacity`    | `number` | Numeric, 0–1.                                                                                                               |
 | `fillOpacity`      | `number` | Numeric, 0–1.                                                                                                               |
 | `opacity`          | `number` | Numeric, 0–1.                                                                                                               |
 | `strokeDashoffset` | `number` | Useful for "draw" animations on a dashed stroke.                                                                            |
+
+`MotionPath` writes a key other than `d` and `fill` only after a static prop, `initial`, or `animate` sets it. Until then, the path takes the value of its `<G>`, or the SVG default, the same as a plain `Path`. So a `MotionPath` inside `<G stroke="#0ea5e9" strokeWidth={2}>` shows that stroke with no props of its own.
 
 Per-property transitions work the same as in the core primitives:
 
