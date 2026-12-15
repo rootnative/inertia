@@ -61,7 +61,7 @@ The static `d` prop sets the visual on the first render and **locks the command 
 | `opacity`          | `number` | 0–1.                                                                                              |
 | `strokeDashoffset` | `number` | Useful for "draw-in" animations on a dashed stroke.                                               |
 
-A key that no prop sets takes the value of the path's `<G>`, as on a plain `Path`. `fill` is the one exception: a path with no fill paints a transparent fill. That default is deprecated. From `0.1.0`, the path takes the fill of its `<G>`, or black. To keep no fill, pass `fill="none"`.
+A key that no prop sets takes the value of the path's `<G>`, or the SVG default, as on a plain `Path`: no stroke, and a black fill. For a path with no fill, pass `fill="none"`.
 
 Per-property transitions work. Pass a `{ [key]: TransitionConfig }` shape to `transition` instead of one config, for example:
 

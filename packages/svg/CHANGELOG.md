@@ -6,6 +6,10 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking: a `MotionPath` with no fill takes the fill of its `<G>`, or black.** It painted a transparent fill, a default that `0.0.31` deprecated. Now `fill` follows the rule of the other paint keys: `MotionPath` writes it only after a static prop, `initial`, or `animate` sets it, as a plain `Path` does. To keep no fill, pass `fill="none"`. The development warning about the default is gone.
+
 ## [0.0.31] - 2026-12-15
 
 ### Added

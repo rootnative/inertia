@@ -39,30 +39,18 @@ const NO_ANIMATION: TransitionConfig = { type: 'no-animation' }
 // unwritten key lets the path take the value of its `<G>`. A bit never
 // clears, so the worklet never drops a key that it wrote before.
 const ENGAGE_BIT = {
-  stroke: 1,
-  strokeWidth: 2,
-  strokeOpacity: 4,
-  fillOpacity: 8,
-  opacity: 16,
-  strokeDashoffset: 32,
+  fill: 1,
+  stroke: 2,
+  strokeWidth: 4,
+  strokeOpacity: 8,
+  fillOpacity: 16,
+  opacity: 32,
+  strokeDashoffset: 64,
 } as const
 
 type EngageKey = keyof typeof ENGAGE_BIT
 
 const ENGAGE_KEYS = Object.keys(ENGAGE_BIT) as EngageKey[]
-
-let warnedImplicitFill = false
-
-function warnImplicitFill() {
-  if (warnedImplicitFill) return
-  warnedImplicitFill = true
-  console.warn(
-    '[inertia-svg] A MotionPath with no fill paints a transparent fill. ' +
-      'This default is deprecated: from 0.1.0, the path takes the fill of ' +
-      'its <G>, or black, as a plain Path does. Pass fill="none" to keep ' +
-      'no fill, or pass a color.',
-  )
-}
 
 function pickTransition(
   per: PathTransition | undefined,
@@ -92,11 +80,8 @@ export interface MotionPathProps extends Omit<
   d: string
   /**
    * The fill color. When this prop, `initial`, and `animate` give no fill,
-   * the path paints a transparent fill.
-   *
-   * That default is deprecated. From `0.1.0`, a path with no fill takes the
-   * fill of its `<G>`, or black, as a plain `Path` does. Pass `fill="none"`
-   * to keep no fill.
+   * the path takes the fill of its `<G>`, or black, as a plain `Path` does.
+   * Pass `fill="none"` for no fill.
    */
   fill?: string
   stroke?: string
@@ -134,10 +119,9 @@ export interface MotionPathProps extends Omit<
  * - `strokeWidth`, `strokeOpacity`, `fillOpacity`, `opacity`,
  *   `strokeDashoffset` — numeric, spring or timing-driven.
  *
- * Every key except `d` and `fill` is written only after a static prop,
- * `initial`, or `animate` sets it. Until then the path takes the value of
- * its `<G>`, or the SVG default, the same as a plain `Path`. With no fill,
- * the path paints a transparent fill: a deprecated default, see `fill`.
+ * Every key except `d` is written only after a static prop, `initial`, or
+ * `animate` sets it. Until then the path takes the value of its `<G>`, or
+ * the SVG default, the same as a plain `Path`.
  *
  * Example:
  * ```tsx
@@ -259,6 +243,7 @@ export function MotionPath(props: MotionPathProps) {
   const engagedRef = useRef<number | null>(null)
   if (engagedRef.current === null) {
     const statics = {
+      fill,
       stroke,
       strokeWidth,
       strokeOpacity,
@@ -277,14 +262,6 @@ export function MotionPath(props: MotionPathProps) {
       }
     }
     engagedRef.current = mask
-    if (
-      __DEV__ &&
-      fill === undefined &&
-      seedSource?.fill === undefined &&
-      animate?.fill === undefined
-    ) {
-      warnImplicitFill()
-    }
   }
   const engagedSv = useSharedValue<number>(engagedRef.current)
   const engage = (key: EngageKey) => {
@@ -340,6 +317,7 @@ export function MotionPath(props: MotionPathProps) {
 
   useEffect(() => {
     if (animateFill === undefined) return
+    engage('fill')
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'fill', registry)
@@ -426,8 +404,8 @@ export function MotionPath(props: MotionPathProps) {
     const engaged = engagedSv.value
     const out: Record<string, string | number> = {
       d: serializePath(template, params),
-      fill: fillSv.value,
     }
+    if (engaged & ENGAGE_BIT.fill) out.fill = fillSv.value
     if (engaged & ENGAGE_BIT.stroke) out.stroke = strokeSv.value
     if (engaged & ENGAGE_BIT.strokeWidth) out.strokeWidth = strokeWidthSv.value
     if (engaged & ENGAGE_BIT.strokeOpacity) {

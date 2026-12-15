@@ -332,6 +332,7 @@ describe('MotionPath — named transitions', () => {
 
 describe('MotionPath — paint keys that no source sets', () => {
   const PAINT_KEYS = [
+    'fill',
     'stroke',
     'strokeWidth',
     'strokeOpacity',
@@ -351,7 +352,6 @@ describe('MotionPath — paint keys that no source sets', () => {
       unknown
     >
     for (const key of PAINT_KEYS) expect(animated).not.toHaveProperty(key)
-    expect(animated.fill).toBe(TRANSPARENT)
   })
 
   it('writes a key that a static prop, initial or animate sets at mount', () => {
@@ -370,9 +370,29 @@ describe('MotionPath — paint keys that no source sets', () => {
     expect(animated.stroke).toBe('#0ea5e9')
     expect(animated.strokeWidth).toBe(2)
     expect(animated.strokeDashoffset).toBe(0)
+    expect(animated).not.toHaveProperty('fill')
     expect(animated).not.toHaveProperty('strokeOpacity')
     expect(animated).not.toHaveProperty('fillOpacity')
     expect(animated).not.toHaveProperty('opacity')
+  })
+
+  it('writes a fill that animate sets after mount', () => {
+    const result = renderWithMotion(<MotionPath d="M 0 0 L 10 10 Z" />)
+    const next = (
+      <MotionPath
+        d="M 0 0 L 10 10 Z"
+        animate={{ fill: '#7c3aed' }}
+        transition={{ type: 'timing', duration: 100 }}
+      />
+    )
+    flushMotion(result, next)
+    flushMotion(result, next)
+
+    const animated = getPathProps(result).animatedProps as Record<
+      string,
+      unknown
+    >
+    expect(animated.fill).toBe('#7c3aed')
   })
 
   it('starts to write a key that animate sets after mount', () => {
