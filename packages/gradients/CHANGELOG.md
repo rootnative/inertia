@@ -6,6 +6,14 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
+**Lockstep version bump** alongside `@rootnative/inertia@0.1.0` (a breaking change in `@rootnative/inertia-svg`, and an SVG rule in the static-export guard). No runtime changes in this adapter; the `@rootnative/inertia` peer range moves to `>=0.1.0 <0.2.0`.
+
+### Changed
+
+- **Update every `@rootnative/inertia` package to `0.1.0` at the same time.** An adapter at `0.0.x` declares `@rootnative/inertia <0.1.0`, so it doesn't accept this core, and this adapter doesn't accept a core at `0.0.x`.
+
 ## [0.0.31] - 2026-12-15
 
 **Lockstep version bump** alongside `@rootnative/inertia@0.0.31` (fixes and a deprecation in `@rootnative/inertia-svg`). No runtime changes in this adapter; the `@rootnative/inertia` peer range moves to `>=0.0.31 <0.1.0`.
@@ -175,7 +183,8 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 **First stable release**, in lockstep with `@rootnative/inertia@0.0.1`. `MotionLinearGradient` over `expo-linear-gradient`, with the `initial` / `animate` / `transition` shape of the core `Motion.*` primitives. It animates `colors`, `start`, `end`, and `locations`.
 
-[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.0.31...HEAD
+[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.0...HEAD
+[0.1.0]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.0
 [0.0.31]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.31
 [0.0.30]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.30
 [0.0.29]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.29

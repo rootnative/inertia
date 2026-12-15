@@ -4,10 +4,16 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-15
+
 ### Added
 
 - **The static-export guard reveals an SVG element and keeps its `transform`.** An element with `data-entrance="svg"` reveals to `opacity: 1` and `stroke-dashoffset: 0`, the end of a fade and of a "draw" entrance. Its `transform` attribute stays, because on an SVG element it sets the place of the shape: the `transform: none` of the default reveal would turn a rotated progress ring. Both `entranceGuardCss()` and `entranceGuardNoscriptCss` have the new rule. The rule for other elements is the same.
 - **A custom animated component can join the static-export guard.** `@rootnative/inertia/static-export` exports `ENTRANCE_DATA_SET_KEY`, `SVG_ENTRANCE_VALUE` and `markInertiaReady`. On web, put the marker in the `dataSet` of a component that has `initial`, and call `markInertiaReady()` in its mount effect. The second part matters: on a page with no `Motion.*`, nothing else stands the guard down, and at the timeout its CSS overrides the live values of the component.
+
+### Changed
+
+- **Update every `@rootnative/inertia` package to `0.1.0` at the same time.** An adapter at `0.0.x` declares `@rootnative/inertia <0.1.0`, so it doesn't accept this release of core. The breaking change of this release is in `@rootnative/inertia-svg`: a `MotionPath` with no fill now takes the fill of its `<G>`, or black. See its CHANGELOG.
 
 ## [0.0.31] - 2026-12-15
 
@@ -588,7 +594,8 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 
 - **`useShadow` now interpolates CSS `boxShadow`.** The classic `shadow*`/`elevation` keys never reach the web renderer, so a `useShadow` elevation crossfade silently dropped its shadow on web — the platform where hover, its most common driver, matters most. `ShadowConfig` gains `boxShadow?: string | BoxShadowLayer[]`: pass the CSS string form design systems store elevation tokens in (px lengths only; parsed once on the JS thread, `cubicBezier`-style — malformed tokens throw at setup rather than warning) or structured layers mirroring RN's `BoxShadowValue`. Multi-layer shadows interpolate per layer with CSS-transition padding semantics (shorter side padded with invisible layers; a genuine `inset` mismatch throws); blur clamps at 0 under springy overshoot. Emitted as a `boxShadow` style string — passed through as CSS by react-native-web and rendered natively on RN 0.76+ new architecture; keep `shadow*`/`elevation` alongside it for old-arch native. New `BoxShadowLayer` type exported from the root.
 
-[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.0.31...HEAD
+[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.0...HEAD
+[0.1.0]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.0
 [0.0.31]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.31
 [0.0.30]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.30
 [0.0.29]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.29
