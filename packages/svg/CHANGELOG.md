@@ -6,6 +6,10 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+### Added
+
+- **The svg components join the static-export guard.** On web, a `MotionPath` or a factory shape with `initial` renders `data-entrance="svg"`, and the first one to mount marks the page ready. With the guard of `@rootnative/inertia/static-export` in the HTML shell, a path that starts hidden by its `strokeDashoffset` shows when the bundle doesn't run, and it keeps its `transform`. Before, such a path stayed hidden, and each static site needed its own CSS for it. A page whose only animated parts are svg also stands the guard down now, so the guard doesn't override a live path at its timeout.
+
 ### Changed
 
 - **Breaking: a `MotionPath` with no fill takes the fill of its `<G>`, or black.** It painted a transparent fill, a default that `0.0.31` deprecated. Now `fill` follows the rule of the other paint keys: `MotionPath` writes it only after a static prop, `initial`, or `animate` sets it, as a plain `Path` does. To keep no fill, pass `fill="none"`. The development warning about the default is gone.

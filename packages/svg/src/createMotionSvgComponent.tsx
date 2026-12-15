@@ -17,6 +17,7 @@ import {
   type TransitionInput,
 } from '@rootnative/inertia'
 import { SVG_NONE, animatableColor } from './svgColor'
+import { useEntranceMarker, type DataSet } from './useEntranceMarker'
 
 const NO_ANIMATION: TransitionConfig = { type: 'no-animation' }
 
@@ -181,7 +182,14 @@ export function createMotionSvgComponent<
   const arrayKeys = config.arrayProps ?? []
 
   function MotionSvgComponent(props: MotionSvgComponentProps<P, NK, CK, AK>) {
-    const { initial, animate, transition, ...rest } = props
+    const {
+      initial,
+      animate,
+      transition,
+      dataSet: userDataSet,
+      ...rest
+    } = props as MotionSvgComponentProps<P, NK, CK, AK> & { dataSet?: DataSet }
+    const dataSet = useEntranceMarker(initial, userDataSet)
     const statics = rest as Record<string, unknown>
     const seedSource = initial === false ? animate : (initial ?? undefined)
     const reduce = useShouldReduceMotion()
@@ -403,7 +411,11 @@ export function createMotionSvgComponent<
       // before the first effect tick. The cast sheds Reanimated's strict-prop
       // constraint that the worklet's return type can't express — the runtime
       // shape is the same.
-      <AnimatedComponent animatedProps={animatedProps as never} {...statics} />
+      <AnimatedComponent
+        animatedProps={animatedProps as never}
+        {...statics}
+        {...(dataSet && { dataSet })}
+      />
     )
   }
 

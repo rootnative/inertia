@@ -63,6 +63,8 @@ The static `d` prop sets the visual on the first render and **locks the command 
 
 A key that no prop sets takes the value of the path's `<G>`, or the SVG default, as on a plain `Path`: no stroke, and a black fill. For a path with no fill, pass `fill="none"`.
 
+On web, a component with `initial` writes the marker of the [static-export guard](https://rootnative.org/inertia/static-export/), so a path that starts hidden still shows when the bundle doesn't run.
+
 Per-property transitions work. Pass a `{ [key]: TransitionConfig }` shape to `transition` instead of one config, for example:
 
 ```tsx

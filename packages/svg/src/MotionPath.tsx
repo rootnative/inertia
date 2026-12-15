@@ -17,6 +17,7 @@ import {
   type TransitionConfig,
 } from '@rootnative/inertia'
 import { animatableColor } from './svgColor'
+import { useEntranceMarker, type DataSet } from './useEntranceMarker'
 import {
   diffTemplate,
   flattenParams,
@@ -148,8 +149,11 @@ export function MotionPath(props: MotionPathProps) {
     initial,
     animate,
     transition,
+    dataSet: userDataSet,
     ...rest
-  } = props
+  } = props as MotionPathProps & { dataSet?: DataSet }
+
+  const dataSet = useEntranceMarker(initial, userDataSet)
 
   // Parse + freeze the source template at mount. The number of scalar params
   // is locked here so the shared-value array allocated below has a stable
@@ -436,6 +440,7 @@ export function MotionPath(props: MotionPathProps) {
       opacity={opacity}
       strokeDashoffset={strokeDashoffset}
       {...rest}
+      {...(dataSet && { dataSet })}
     />
   )
 }

@@ -153,6 +153,10 @@ If you pass `initial.d`, its template must match the static `d`, the same rule a
 
 `MotionPath` follows [`<MotionConfig reducedMotion>`](./motion-config.md) the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`.
 
+## Static export
+
+A static web export writes each component at its `initial` value, so a "draw" entrance that starts at `strokeDashoffset` equal to the path length ships hidden. On web, a `MotionPath` or another component of this package with `initial` marks itself with `data-entrance="svg"`. With the [entrance guard](./static-export.md) in your HTML shell, the path shows when the bundle doesn't run: at `opacity: 1` and `stroke-dashoffset: 0`, with its `transform` kept. You add nothing per path.
+
 ## Shapes — MotionCircle, MotionRect, MotionLine {#shapes}
 
 Prebuilt animatable wrappers for the common shapes that aren't paths, built with the [factory](#factory) below. Each one accepts the same `initial`, `animate`, and `transition` shape as `MotionPath`, named transitions included.

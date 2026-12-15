@@ -56,8 +56,8 @@ export default function Root({ children }: PropsWithChildren) {
 
 Three parts. The middle one is easy to get wrong:
 
-1. **The marker.** On web, a `Motion.*` with `initial` renders `data-entrance="true"`. Those are exactly the elements that a pre-render writes at a pre-animation value.
-2. **The signal.** The first `Motion.*` to mount stamps `data-inertia-ready` on `<html>`. The selector of the guard is `html:not([data-inertia-ready])`, so the fallback stops the moment the bundle runs.
+1. **The marker.** On web, a `Motion.*` with `initial` renders `data-entrance="true"`, and a `MotionPath` or another component of `@rootnative/inertia-svg` with `initial` renders `data-entrance="svg"`. Those are exactly the elements that a pre-render writes at a pre-animation value.
+2. **The signal.** The first `Motion.*` or svg component to mount stamps `data-inertia-ready` on `<html>`. The selector of the guard is `html:not([data-inertia-ready])`, so the fallback stops the moment the bundle runs.
 3. **The fallback.** After a timeout (4 seconds by default), the guard reveals every element that still has the marker, with `opacity: 1; transform: none`. An SVG element (`data-entrance="svg"`) reveals with `opacity: 1; stroke-dashoffset: 0`, and keeps its `transform`.
 
 Step 2 is not optional. A CSS animation outranks an inline style, so a timeout with no ready signal would fire on a page where the animation ran perfectly. It would reveal every element that is still hidden _on purpose_: an exit in flight, a gesture layer at zero opacity, a closed variant. The guard has to tell "the JavaScript never arrived" from "the JavaScript decided that this element is hidden".
