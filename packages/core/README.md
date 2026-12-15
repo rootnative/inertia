@@ -8,7 +8,7 @@
 
 [![npm](https://img.shields.io/npm/v/@rootnative/inertia.svg)](https://www.npmjs.com/package/@rootnative/inertia)
 [![Reanimated 4](https://img.shields.io/badge/reanimated-4.x-B57EDC)](https://docs.swmansion.com/react-native-reanimated/)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/rootnative/inertia/blob/main/packages/core/LICENSE)
 
 Declarative animation primitives for React Native, built as a thin wrapper around [`react-native-reanimated`](https://docs.swmansion.com/react-native-reanimated/). The API takes ideas from Framer Motion (web) and react-spring (cross-platform).
 
@@ -109,13 +109,13 @@ Layout numerics (since `0.0.5`): the per-corner radii (`borderTopLeftRadius` …
 
 Nested object: `shadowOffset: { width, height }`, in the single-value form only (no sequence, no array of keyframes). Structured: `boxShadow`, the cross-platform CSS shadow, as a string (`'0px 4px 8px rgba(0,0,0,0.3)'`) or as the `BoxShadowValue[]` of React Native. Inertia pads the two ends to a common layer count, so `initial` and `animate` can have a different number of layers. This key doesn't support a sequence or a `gesture` sub-state.
 
-SVG path morphing ships in the [`@rootnative/inertia-svg`](../svg) adapter (`MotionPath`). A shared-element transition across screens goes through the `layoutId` prop. Pair the same id on a source and a target `Motion.*`, and Inertia runs a FLIP between them on mount. The FLIP carries `opacity`, `borderRadius`, and the color keys across, next to the rect.
+SVG path morphing ships in the [`@rootnative/inertia-svg`](https://www.npmjs.com/package/@rootnative/inertia-svg) adapter (`MotionPath`). A shared-element transition across screens goes through the `layoutId` prop. Pair the same id on a source and a target `Motion.*`, and Inertia runs a FLIP between them on mount. The FLIP carries `opacity`, `borderRadius`, and the color keys across, next to the rect.
 
 ## When not to use the core package alone
 
 Three sibling packages extend Inertia with features that need extra peer dependencies. Core stays small, so an app that doesn't need these features doesn't pay for them.
 
-**Continuous gestures.** The `gesture` prop in `@rootnative/inertia` covers `pressed`, `focused`, `focusVisible`, and `hovered`, the Pressable-shaped sub-states. For drag, pan, or swipe, use [`@rootnative/inertia-gestures`](../gestures):
+**Continuous gestures.** The `gesture` prop in `@rootnative/inertia` covers `pressed`, `focused`, `focusVisible`, and `hovered`, the Pressable-shaped sub-states. For drag, pan, or swipe, use [`@rootnative/inertia-gestures`](https://www.npmjs.com/package/@rootnative/inertia-gestures):
 
 - `useDrag`: a drag on one or two axes, with optional constraints and an elastic overshoot
 - `usePan`: a camera-style pan with momentum on release
@@ -125,13 +125,13 @@ Three sibling packages extend Inertia with features that need extra peer depende
 pnpm add @rootnative/inertia-gestures react-native-gesture-handler
 ```
 
-**Animated gradients.** The interpolation of `colors`, `start`, `end`, and `locations` on a linear gradient lives in [`@rootnative/inertia-gradients`](../gradients), which wraps `expo-linear-gradient`:
+**Animated gradients.** The interpolation of `colors`, `start`, `end`, and `locations` on a linear gradient lives in [`@rootnative/inertia-gradients`](https://www.npmjs.com/package/@rootnative/inertia-gradients), which wraps `expo-linear-gradient`:
 
 ```sh
 pnpm add @rootnative/inertia-gradients expo-linear-gradient
 ```
 
-**SVG path morphing.** `MotionPath` lives in [`@rootnative/inertia-svg`](../svg), which wraps `react-native-svg`. It animates the path data (`d`) between paths with the same structure, through element-wise scalar interpolation, plus `fill`, `stroke`, `strokeWidth`, opacities, and `strokeDashoffset`:
+**SVG path morphing.** `MotionPath` lives in [`@rootnative/inertia-svg`](https://www.npmjs.com/package/@rootnative/inertia-svg), which wraps `react-native-svg`. It animates the path data (`d`) between paths with the same structure, through element-wise scalar interpolation, plus `fill`, `stroke`, `strokeWidth`, opacities, and `strokeDashoffset`:
 
 ```sh
 pnpm add @rootnative/inertia-svg react-native-svg
@@ -151,4 +151,4 @@ AI agents: this package ships its own copy of the reference. Read `node_modules/
 
 ## License
 
-[MIT](./LICENSE) © Root Native
+[MIT](https://github.com/rootnative/inertia/blob/main/packages/core/LICENSE) © Root Native

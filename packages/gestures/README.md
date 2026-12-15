@@ -4,9 +4,9 @@
 # @rootnative/inertia-gestures
 
 [![npm](https://img.shields.io/npm/v/@rootnative/inertia-gestures.svg)](https://www.npmjs.com/package/@rootnative/inertia-gestures)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/rootnative/inertia/blob/main/packages/gestures/LICENSE)
 
-Drag, pan, and swipe hooks for [`@rootnative/inertia`](../core), built on [`react-native-gesture-handler`](https://docs.swmansion.com/react-native-gesture-handler/). It's an optional sibling package. Install it only when you need more than the `pressable` states. The core library doesn't depend on `react-native-gesture-handler`.
+Drag, pan, and swipe hooks for [`@rootnative/inertia`](https://www.npmjs.com/package/@rootnative/inertia), built on [`react-native-gesture-handler`](https://docs.swmansion.com/react-native-gesture-handler/). It's an optional sibling package. Install it only when you need more than the `pressable` states. The core library doesn't depend on `react-native-gesture-handler`.
 
 The hooks compose with any `Motion.*` primitive through a `<GestureDetector>` and one `style` slot. They don't replace the core `gesture` prop. They add what you can do next to it.
 
@@ -50,10 +50,10 @@ function DraggableBox() {
 ## Documentation
 
 - Full docs: [https://rootnative.org/inertia/docs/gestures-adapter](https://rootnative.org/inertia/docs/gestures-adapter)
-- Core library: [`@rootnative/inertia`](../core)
+- Core library: [`@rootnative/inertia`](https://www.npmjs.com/package/@rootnative/inertia)
 
 AI agents: this package ships its own copy of the reference. Read `node_modules/@rootnative/inertia-gestures/llms.txt` for the full API. You need no network.
 
 ## License
 
-[MIT](./LICENSE) © Root Native
+[MIT](https://github.com/rootnative/inertia/blob/main/packages/gestures/LICENSE) © Root Native

@@ -4,9 +4,9 @@
 # @rootnative/inertia-gradients
 
 [![npm](https://img.shields.io/npm/v/@rootnative/inertia-gradients.svg)](https://www.npmjs.com/package/@rootnative/inertia-gradients)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/rootnative/inertia/blob/main/packages/gradients/LICENSE)
 
-Animatable linear gradient primitive for [`@rootnative/inertia`](../core), built on [`expo-linear-gradient`](https://docs.expo.dev/versions/latest/sdk/linear-gradient/).
+Animatable linear gradient primitive for [`@rootnative/inertia`](https://www.npmjs.com/package/@rootnative/inertia), built on [`expo-linear-gradient`](https://docs.expo.dev/versions/latest/sdk/linear-gradient/).
 
 `MotionLinearGradient` accepts the same `initial`, `animate`, and `transition` shape as the core `Motion.*` primitives, with the animatable keys `colors`, `start`, `end`, and `locations`.
 
@@ -92,10 +92,10 @@ Pass `initial` to override the values of the mount frame, so the component start
 ## Documentation
 
 - Full docs: [https://rootnative.org/inertia/docs/gradients](https://rootnative.org/inertia/docs/gradients)
-- Core library: [`@rootnative/inertia`](../core)
+- Core library: [`@rootnative/inertia`](https://www.npmjs.com/package/@rootnative/inertia)
 
 AI agents: this package ships its own copy of the reference. Read `node_modules/@rootnative/inertia-gradients/llms.txt` for the full API. You need no network.
 
 ## License
 
-[MIT](./LICENSE) © Root Native
+[MIT](https://github.com/rootnative/inertia/blob/main/packages/gradients/LICENSE) © Root Native

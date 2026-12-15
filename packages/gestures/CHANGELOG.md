@@ -6,6 +6,10 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+### Fixed
+
+- **The links of the README work on the npm page.** The license link and the links to the other Inertia packages were relative, and npm can't follow a relative link. They're full URLs now.
+
 ## [0.1.0] - 2026-12-15
 
 **Lockstep version bump** alongside `@rootnative/inertia@0.1.0` (a breaking change in `@rootnative/inertia-svg`, and an SVG rule in the static-export guard). No runtime changes in this adapter; the `@rootnative/inertia` peer range moves to `>=0.1.0 <0.2.0`.

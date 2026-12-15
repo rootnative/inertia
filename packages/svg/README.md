@@ -4,9 +4,9 @@
 # @rootnative/inertia-svg
 
 [![npm](https://img.shields.io/npm/v/@rootnative/inertia-svg.svg)](https://www.npmjs.com/package/@rootnative/inertia-svg)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](https://github.com/rootnative/inertia/blob/main/packages/svg/LICENSE)
 
-Animatable SVG primitives for [`@rootnative/inertia`](../core), built on [`react-native-svg`](https://github.com/software-mansion/react-native-svg).
+Animatable SVG primitives for [`@rootnative/inertia`](https://www.npmjs.com/package/@rootnative/inertia), built on [`react-native-svg`](https://github.com/software-mansion/react-native-svg).
 
 `MotionPath` accepts the same `initial`, `animate`, and `transition` shape as the core `Motion.*` primitives. Its animatable keys are the path data (`d`), the color paint (`fill`, `stroke`), and the numeric paint (`strokeWidth`, opacities, `strokeDashoffset`). The prebuilt `MotionCircle`, `MotionRect`, and `MotionLine` cover the other common shapes. The `createMotionSvgComponent` factory behind them wraps any `react-native-svg` element. The `MotionSvg` namespace also exposes everything (`MotionSvg.Path`, `.Circle`, `.Rect`, `.Line`).
 
@@ -142,7 +142,7 @@ All primitives follow `<MotionConfig reducedMotion>` the same as the core primit
 ## Documentation
 
 - Full docs: [https://rootnative.org/inertia/docs/svg](https://rootnative.org/inertia/docs/svg)
-- Core library: [`@rootnative/inertia`](../core)
+- Core library: [`@rootnative/inertia`](https://www.npmjs.com/package/@rootnative/inertia)
 
 AI agents: this package ships its own copy of the reference. Read `node_modules/@rootnative/inertia-svg/llms.txt` for the full API. You need no network.
 
