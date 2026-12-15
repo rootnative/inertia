@@ -6,6 +6,18 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+## [0.0.31] - 2026-12-15
+
+**Lockstep version bump** alongside `@rootnative/inertia@0.0.31` (fixes and a deprecation in `@rootnative/inertia-svg`). No runtime changes in this adapter; the `@rootnative/inertia` peer range moves to `>=0.0.31 <0.1.0`.
+
+### Changed
+
+- **The links to the docs go to `rootnative.org/inertia`.** The npm homepage of the package goes there too. It pointed to the GitHub repository.
+
+### Documentation
+
+- **The docs say that a bare React Native app needs the Expo modules runtime for `MotionLinearGradient`.** `expo-linear-gradient` is an Expo Module, so it doesn't load without that runtime.
+
 ## [0.0.30] - 2026-11-22
 
 **Lockstep version bump** alongside `@rootnative/inertia@0.0.30` (documentation fixes). No runtime changes in this adapter; the `@rootnative/inertia` peer range moves to `>=0.0.30 <0.1.0`.
@@ -163,7 +175,8 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 **First stable release**, in lockstep with `@rootnative/inertia@0.0.1`. `MotionLinearGradient` over `expo-linear-gradient`, with the `initial` / `animate` / `transition` shape of the core `Motion.*` primitives. It animates `colors`, `start`, `end`, and `locations`.
 
-[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.0.30...HEAD
+[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.0.31...HEAD
+[0.0.31]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.31
 [0.0.30]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.30
 [0.0.29]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.29
 [0.0.28]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.28

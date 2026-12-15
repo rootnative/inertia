@@ -6,6 +6,14 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+## [0.0.31] - 2026-12-15
+
+**Lockstep version bump** alongside `@rootnative/inertia@0.0.31` (fixes and a deprecation in `@rootnative/inertia-svg`). No runtime changes in this adapter; the `@rootnative/inertia` peer range moves to `>=0.0.31 <0.1.0`.
+
+### Changed
+
+- **The links to the docs go to `rootnative.org/inertia`.** The npm homepage of the package goes there too. It pointed to the GitHub repository.
+
 ## [0.0.30] - 2026-11-22
 
 **Lockstep version bump** alongside `@rootnative/inertia@0.0.30` (documentation fixes). No runtime changes in this adapter; the `@rootnative/inertia` peer range moves to `>=0.0.30 <0.1.0`.
@@ -171,7 +179,8 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 **First stable release**, in lockstep with `@rootnative/inertia@0.0.1`. An optional adapter on `react-native-gesture-handler`: `useDrag`, whose `onRelease` worklet returns a transition for each axis (a snap spring, or a decay with bounds), and `useSwipe` and `usePan`. Each one works with any `Motion.*` primitive through `<GestureDetector>`. The core needs no gesture-handler dependency.
 
-[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.0.30...HEAD
+[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.0.31...HEAD
+[0.0.31]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.31
 [0.0.30]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.30
 [0.0.29]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.29
 [0.0.28]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.28

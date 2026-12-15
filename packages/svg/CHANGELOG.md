@@ -6,9 +6,16 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+## [0.0.31] - 2026-12-15
+
 ### Added
 
 - **`MotionPath` takes a named transition.** Pass a name that the nearest `<MotionConfig transitions>` registers, top-level (`transition="grow"`) or per property (`transition={{ stroke: 'ring-color' }}`). Before, `MotionPath` took only a config, and a name didn't type-check. The prebuilt shapes and `createMotionSvgComponent` took names already.
+
+### Changed
+
+- The `@rootnative/inertia` peer range moves to `>=0.0.31 <0.1.0`, in lockstep.
+- **The links to the docs go to `rootnative.org/inertia`.** The npm homepage of the package goes there too. It pointed to the GitHub repository.
 
 ### Deprecated
 
@@ -176,7 +183,8 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 **First stable release**, in lockstep with `@rootnative/inertia@0.0.1`. `MotionPath` over `react-native-svg` animates `d` (on paths with the same commands), `fill`, `stroke`, `strokeWidth`, the opacities, and `strokeDashoffset`. The `createMotionSvgComponent` factory gives any `react-native-svg` element the same surface, and `MotionCircle`, `MotionRect`, and `MotionLine` are built on it.
 
-[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.0.30...HEAD
+[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.0.31...HEAD
+[0.0.31]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.31
 [0.0.30]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.30
 [0.0.29]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.29
 [0.0.28]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.0.28
