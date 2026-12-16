@@ -159,7 +159,7 @@ function socialCardSvg({ square = false } = {}) {
   so the font stack only has to resolve on the machine running this script.
 -->
 <svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${height}" viewBox="0 0 ${CARD_WIDTH} ${height}" fill="none">
-  <title>Inertia — declarative animation primitives for React Native</title>
+  <title>Inertia — declarative animations for React Native, built on Reanimated</title>
   <defs>
     <linearGradient id="cardMark" gradientUnits="userSpaceOnUse" x1="110" y1="297" x2="286" y2="120">
       <stop offset="0" stop-color="${from}" />
@@ -191,7 +191,7 @@ function socialCardSvg({ square = false } = {}) {
     </g>
 
     <text x="110" y="380" font-family="${FONT_STACK}" font-size="96" font-weight="700" letter-spacing="-3" fill="#fafafa">Inertia</text>
-    <text x="110" y="436" font-family="${FONT_STACK}" font-size="34" font-weight="500" fill="#a1a1aa">Declarative animation primitives for React Native</text>
+    <text x="110" y="436" font-family="${FONT_STACK}" font-size="34" font-weight="500" fill="#a1a1aa">Declarative animations for React Native, built on Reanimated</text>
     <text x="110" y="512" font-family="${FONT_STACK}" font-size="26" font-weight="500" letter-spacing="0.4" fill="#71717a">@rootnative/inertia</text>
   </g>
 </svg>
