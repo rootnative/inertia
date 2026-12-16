@@ -7,6 +7,7 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 ### Fixed
 
 - **The links of the README work on the npm page.** The license link and the links to the other Inertia packages were relative, and npm can't follow a relative link. They're full URLs now.
+- **The quick start of the README shows its animation.** Its `Motion.View` had no size and no child, so you saw nothing move. It's a 120 × 120 card now, and the example has no unused import.
 
 ## [0.1.0] - 2026-12-15
 

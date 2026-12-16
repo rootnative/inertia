@@ -34,11 +34,13 @@ Then enable the `react-native-worklets/plugin` Babel plugin as the Reanimated [i
 ## A first animation
 
 ```tsx
+import { StyleSheet } from 'react-native'
 import { Motion } from '@rootnative/inertia'
 
 export function FadeIn() {
   return (
     <Motion.View
+      style={styles.card}
       initial={{ opacity: 0, translateY: 20 }}
       animate={{ opacity: 1, translateY: 0 }}
       transition={{
@@ -48,7 +50,19 @@ export function FadeIn() {
     />
   )
 }
+
+const styles = StyleSheet.create({
+  card: {
+    width: 120,
+    height: 120,
+    borderRadius: 16,
+    backgroundColor: '#6366f1',
+  },
+})
 ```
+
+Render `<FadeIn />` on a screen. When the screen opens, the card fades in and
+moves up to its place.
 
 To ship only one primitive, import it from its subpath:
 
@@ -202,11 +216,13 @@ The equivalent for `babel-loader` in webpack is an `include` array with the same
 ## First animation
 
 ```tsx
+import { StyleSheet } from 'react-native'
 import { Motion } from '@rootnative/inertia'
 
 export function FadeIn() {
   return (
     <Motion.View
+      style={styles.card}
       initial={{ opacity: 0, translateY: 20 }}
       animate={{ opacity: 1, translateY: 0 }}
       transition={{
@@ -216,7 +232,19 @@ export function FadeIn() {
     />
   )
 }
+
+const styles = StyleSheet.create({
+  card: {
+    width: 120,
+    height: 120,
+    borderRadius: 16,
+    backgroundColor: '#6366f1',
+  },
+})
 ```
+
+Render `<FadeIn />` on a screen. When the screen opens, the card fades in and
+moves up to its place.
 
 ### Try it live
 

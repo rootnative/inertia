@@ -35,11 +35,13 @@ Each release line supports one Expo SDK band. Install the line that matches the 
 ## Quick start
 
 ```tsx
-import { Motion, Presence } from '@rootnative/inertia'
+import { StyleSheet } from 'react-native'
+import { Motion } from '@rootnative/inertia'
 
 export function FadeIn() {
   return (
     <Motion.View
+      style={styles.card}
       initial={{ opacity: 0, translateY: 20 }}
       animate={{ opacity: 1, translateY: 0 }}
       transition={{
@@ -49,7 +51,19 @@ export function FadeIn() {
     />
   )
 }
+
+const styles = StyleSheet.create({
+  card: {
+    width: 120,
+    height: 120,
+    borderRadius: 16,
+    backgroundColor: '#6366f1',
+  },
+})
 ```
+
+Render `<FadeIn />` on a screen. When the screen opens, the card fades in and
+moves up to its place.
 
 ## What ships
 
