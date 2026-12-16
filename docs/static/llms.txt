@@ -1,14 +1,14 @@
 # Inertia
 
-> Declarative animation primitives for React Native, built on react-native-reanimated. The API takes ideas from Framer Motion (web) and react-spring (cross-platform). DX-first: an animation is a prop on a component, not shared values, worklets, and `useAnimatedStyle` boilerplate.
+> Declarative animations for React Native, built on Reanimated. The API takes ideas from Framer Motion (web) and react-spring (cross-platform). DX-first: an animation is a prop on a component, not shared values, worklets, and `useAnimatedStyle` boilerplate.
 
 ## Install
 
 ```sh
-pnpm add @rootnative/inertia react-native-reanimated
+pnpm add @rootnative/inertia react-native-reanimated react-native-worklets
 ```
 
-Enable the Reanimated Babel plugin as its install guide shows.
+On Expo, there's nothing to configure: Expo adds the worklets Babel plugin. A bare React Native app adds `react-native-worklets/plugin` as the last Babel plugin.
 
 ## Requirements
 

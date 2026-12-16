@@ -8,7 +8,7 @@ import RunnableExample from '@site/src/components/RunnableExample'
 
 # Installation
 
-Inertia is a thin wrapper around `react-native-reanimated`. Install Reanimated first: Inertia is a peer of Reanimated, not a replacement.
+Inertia is built on `react-native-reanimated`. Install Reanimated first: Inertia is a peer of Reanimated, not a replacement.
 
 ## Prerequisites
 
@@ -86,17 +86,16 @@ Yarn is the default. Switch tabs for npm, pnpm, or Bun. Your choice applies to e
 
 <PackageManagerTabs packages="@rootnative/inertia react-native-reanimated react-native-worklets" />
 
-Then enable the worklets Babel plugin as the Reanimated [install guide](https://docs.swmansion.com/react-native-reanimated/docs/fundamentals/installation) shows. The plugin transforms each `'worklet'` function into UI-thread code. Without the plugin, every animation crashes at runtime.
+Reanimated needs the worklets Babel plugin. The plugin transforms each `'worklet'` function into UI-thread code. Without the plugin, every animation crashes at runtime.
 
-A typical `babel.config.js` for a managed Expo app:
+**On Expo, there's nothing to configure.** `babel-preset-expo` adds the plugin when `react-native-worklets` is installed.
+
+A bare React Native app adds the plugin in `babel.config.js`:
 
 ```js
-module.exports = function (api) {
-  api.cache(true)
-  return {
-    presets: ['babel-preset-expo'],
-    plugins: ['react-native-worklets/plugin'],
-  }
+module.exports = {
+  presets: ['module:@react-native/babel-preset'],
+  plugins: ['react-native-worklets/plugin'],
 }
 ```
 
@@ -104,7 +103,7 @@ The worklets plugin must be **last** in the plugins array. `react-native-reanima
 
 ### The plugin must run on `node_modules` too
 
-`@rootnative/inertia`, `react-native-reanimated`, and `react-native-worklets` all ship their `'worklet'` directives untransformed. The plugin in your build turns them into UI-thread code. Metro runs Babel on `node_modules`, so an Expo or bare React Native app needs only the config above.
+`@rootnative/inertia`, `react-native-reanimated`, and `react-native-worklets` all ship their `'worklet'` directives untransformed. The plugin in your build turns them into UI-thread code. Metro runs Babel on `node_modules`, so an Expo or bare React Native app needs nothing more.
 
 A web bundler without Metro (Vite, webpack, Electron, Tauri) skips `node_modules` by default. The build then succeeds, and no animation plays: every animated style stays at its first frame, and a production build shows no error. In that case Inertia logs one `console.error` at the first `Motion` render, in production too. Add the three packages to the include list of the plugin. A Vite example with `@rolldown/plugin-babel`:
 

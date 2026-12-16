@@ -93,9 +93,8 @@ function Hero() {
             for React Native.
           </h1>
           <p className={styles.heroTagline}>
-            {siteConfig.tagline}. A thin wrapper around react-native-reanimated
-            — animations are props on a component. No shared values, no
-            worklets, no{' '}
+            {siteConfig.tagline}, for iOS, Android, and the web. An animation is
+            a prop on a component: no shared values, no worklets, no{' '}
             <code className={styles.inlineCode}>useAnimatedStyle</code>{' '}
             boilerplate.
           </p>

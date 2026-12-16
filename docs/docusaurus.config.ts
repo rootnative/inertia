@@ -9,8 +9,7 @@ const baseUrl = '/inertia/'
 
 const config: Config = {
   title: 'Inertia',
-  tagline:
-    'Declarative animation primitives for React Native on iOS, Android, and web',
+  tagline: 'Declarative animations for React Native, built on Reanimated',
   url: 'https://rootnative.org',
   baseUrl,
   onBrokenLinks: 'throw',

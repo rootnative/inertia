@@ -5,7 +5,7 @@ description: Maps the useSharedValue and useAnimatedStyle patterns we keep rewri
 
 # Migrating from raw Reanimated
 
-Inertia is a thin wrapper over `react-native-reanimated`. You could write every animation that it makes by hand with `useSharedValue` and `useAnimatedStyle`. The gain is that the common patterns collapse into props. This page maps the patterns that component libraries and apps write again and again onto the Inertia equivalents.
+Inertia is built on `react-native-reanimated`. You could write every animation that it makes by hand with `useSharedValue` and `useAnimatedStyle`. The gain is that the common patterns collapse into props. This page maps the patterns that component libraries and apps write again and again onto the Inertia equivalents.
 
 If a pattern isn't on this page, the likely answer is "use the hooks layer". Inertia exports `useMotionValue`, `useSpring`, `useTransform`, `useAnimation`, and `useGesture`, so you don't have to leave the package.
 
