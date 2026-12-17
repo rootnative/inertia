@@ -14,6 +14,7 @@ on:
   push:
     branches:
       - main
+      - 'release/**'
     paths:
       - "packages/**"
       - "pnpm-lock.yaml"
@@ -74,6 +75,9 @@ jobs:
     needs: pack
     uses: rootnative/sdk-compat/.github/workflows/compat.yml@main
     with:
+      # A release branch names the cells of its line in `fixtures` here, and
+      # in the compat job of each release workflow, when it is cut. With no
+      # `fixtures`, the matrix runs the cells of main.
       package: "@rootnative/inertia"
       tarball-artifact: candidate-inertia
       # Enforced. The ranges were narrowed to the SDK 58 band, which is the

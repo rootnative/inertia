@@ -10,6 +10,7 @@ on:
   push:
     branches:
       - main
+      - 'release/**'
   pull_request:
 
 # The token only needs to read the repository.
