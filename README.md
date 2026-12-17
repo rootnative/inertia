@@ -143,8 +143,8 @@ npx expo install @rootnative/inertia-svg react-native-svg                   # Mo
 ```
 
 > [!IMPORTANT]
-> Each release line supports one Expo SDK band. An app on SDK 57 needs
-> `0.0.19`. See [Expo SDK compatibility](#-expo-sdk-compatibility).
+> Install the version that matches the Expo SDK of your app. An app on SDK 57
+> needs `0.0.19`. See [Expo SDK compatibility](#-expo-sdk-compatibility).
 
 > [!TIP]
 > For the web, run `npx expo install react-dom react-native-web`. A bundler
@@ -230,11 +230,12 @@ same version of each `@rootnative/inertia*` package that you use.
 
 ## 📅 Expo SDK compatibility
 
-Each release line supports one Expo SDK band. Install the line that matches the
-SDK of the app.
+Install the version that matches the Expo SDK of your app. The current
+versions support SDK 58 and SDK 59.
 
 | Expo SDK | `@rootnative/inertia` and the adapters                          |
 | -------- | --------------------------------------------------------------- |
+| 59       | `0.1.2` and later                                               |
 | 58       | `0.0.20` and later                                              |
 | 57       | `0.0.11` to `0.0.19` (`npm install @rootnative/inertia@0.0.19`) |
 | 54       | `0.0.10` and earlier, with a lockfile that already resolved     |

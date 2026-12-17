@@ -24,10 +24,11 @@ On Expo, there's nothing to configure: Expo adds the worklets Babel plugin for y
 
 **Peer dependencies:** `react >=19.3.0`, `react-native ~0.88.0 || ~0.89.0`, `react-native-reanimated ~4.7.0 || ~4.8.0`, `react-native-worklets ~0.13.0 || ~0.14.0`.
 
-Each release line supports one Expo SDK band. Install the line that matches the SDK of the app.
+Install the version that matches the Expo SDK of your app. The current versions support SDK 58 and SDK 59.
 
 | Expo SDK | `@rootnative/inertia` and the adapters                          |
 | -------- | --------------------------------------------------------------- |
+| 59       | `0.1.2` and later                                               |
 | 58       | `0.0.20` and later                                              |
 | 57       | `0.0.11` to `0.0.19` (`npm install @rootnative/inertia@0.0.19`) |
 | 54       | `0.0.10` and earlier, with a lockfile that already resolved     |
