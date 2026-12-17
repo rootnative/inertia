@@ -34,10 +34,10 @@ import { TRANSPARENT } from '../internal/color'
 // Inertia source needs; the real drivers touch more of the surface.
 jest.mock('react-native-worklets', () => {
   const cache = new Map()
-  // Worklets 0.13 (the SDK 58 band). `makeMutable` runs at module load and
-  // needs `createSynchronizable` and `createShareable`; a plain cell that the
-  // guest decorator reads through `getSync` / `setAsync` is enough, because
-  // nothing here crosses a thread.
+  // Worklets 0.13 and 0.14. `makeMutable` runs at module load and needs
+  // `createSynchronizable` and `createShareable`; a plain cell that the guest
+  // decorator reads through `getSync` / `setAsync` is enough, because nothing
+  // here crosses a thread.
   const cell = (initial: unknown) => {
     let value = initial
     const set = (next: unknown) => {
@@ -57,9 +57,19 @@ jest.mock('react-native-worklets', () => {
     isWorkletFunction: () => false,
     createSerializable: (value: unknown) => value,
     makeShareable: (value: unknown) => value,
+    // Reanimated 4.7 reads the cache object of Worklets 0.13.
     serializableMappingCache: {
       set: (key: unknown, value: unknown) => cache.set(key, value),
       get: (key: unknown) => cache.get(key),
+    },
+    // Reanimated 4.8 calls the mapping functions of Worklets 0.14.
+    setSerializableMapping: (key: unknown, value: unknown) => {
+      cache.set(key, value)
+    },
+    getSerializableMapping: (key: unknown) => cache.get(key),
+    hasSerializableMapping: (key: unknown) => cache.has(key),
+    removeSerializableMapping: (key: unknown) => {
+      cache.delete(key)
     },
     createSynchronizable: cell,
     createShareable: (
@@ -217,8 +227,8 @@ describe('Reanimated drivers — colour sources', () => {
   // 4.5 maps it to `0x00000000` — a real packed colour — so the keyword
   // animates. This test pins the fix rather than the bug: a Reanimated that
   // regresses it fails here instead of in a consumer's app. Inertia's own
-  // `TRANSPARENT` seed is belt-and-braces for the supported peer band
-  // (`>=4.7.0 <4.8.0`), not load-bearing, and could be retired deliberately.
+  // `TRANSPARENT` seed is belt-and-braces for the supported peer ranges
+  // (Reanimated 4.7 and 4.8), not load-bearing, and could be retired deliberately.
   it("animates away from the CSS keyword 'transparent'", () => {
     const result = run(withSpring('#ff0000', SPRING), 'transparent')
 

@@ -61,8 +61,8 @@
   "peerDependencies": {
     "@rootnative/inertia": ">=0.1.1 <0.2.0",
     "react": ">=19.3.0 <20.0.0",
-    "react-native": ">=0.88.0 <0.89.0",
-    "react-native-reanimated": ">=4.7.0 <4.8.0",
+    "react-native": "~0.88.0 || ~0.89.0",
+    "react-native-reanimated": "~4.7.0 || ~4.8.0",
     "react-native-svg": ">=15.16.0 <16.0.0"
   },
   "devDependencies": {
