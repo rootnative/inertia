@@ -19,8 +19,8 @@
   <a href="https://github.com/rootnative/inertia/actions/workflows/compat.yml"><img src="https://github.com/rootnative/inertia/actions/workflows/compat.yml/badge.svg?branch=main" alt="Expo SDK compatibility status" /></a>
   <a href="https://github.com/rootnative/inertia/actions/workflows/deploy-web.yml"><img src="https://github.com/rootnative/inertia/actions/workflows/deploy-web.yml/badge.svg?branch=main" alt="Docs and demo deploy status" /></a>
   <a href="https://www.npmjs.com/package/@rootnative/inertia"><img src="https://img.shields.io/npm/v/@rootnative/inertia?label=npm&logo=npm&color=4F46E5" alt="npm version of @rootnative/inertia" /></a>
-  <img src="https://img.shields.io/badge/Expo_SDK-58-000020?logo=expo&logoColor=white" alt="Expo SDK 58" />
-  <img src="https://img.shields.io/badge/Reanimated-4.7-4F46E5" alt="Reanimated 4.7" />
+  <img src="https://img.shields.io/badge/Expo_SDK-58_%7C_59-000020?logo=expo&logoColor=white" alt="Expo SDK 58 and 59" />
+  <img src="https://img.shields.io/badge/Reanimated-4.7_%7C_4.8-4F46E5" alt="Reanimated 4.7 and 4.8" />
   <img src="https://img.shields.io/badge/platforms-iOS_%7C_Android_%7C_Web-4F46E5" alt="Platforms: iOS, Android, and web" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4F46E5" alt="MIT license" /></a>
 </p>
@@ -274,16 +274,16 @@ has a `CLAUDE.md` snippet to copy.
 
 ## 🧰 Tech stack
 
-| Layer           | Technology                                                               |
-| --------------- | ------------------------------------------------------------------------ |
-| Runtime         | React 19.3, React Native 0.88, Expo SDK 58                               |
-| Animation       | `react-native-reanimated` 4.7 and `react-native-worklets` 0.13, as peers |
-| Language        | TypeScript 5, strict mode                                                |
-| Build           | tsup for the packages, Turborepo for the tasks                           |
-| Package manager | pnpm 10, with the workspace protocol                                     |
-| Tests           | Jest 29 and `@testing-library/react-native`                              |
-| Docs            | Docusaurus 3                                                             |
-| Delivery        | GitHub Actions, GitHub Pages, and npm with trusted publishing            |
+| Layer           | Technology                                                                 |
+| --------------- | -------------------------------------------------------------------------- |
+| Runtime         | React 19.3, React Native 0.88 or 0.89, Expo SDK 58 or 59                   |
+| Animation       | `react-native-reanimated` 4.7 or 4.8 and `react-native-worklets`, as peers |
+| Language        | TypeScript 5, strict mode                                                  |
+| Build           | tsup for the packages, Turborepo for the tasks                             |
+| Package manager | pnpm 10, with the workspace protocol                                       |
+| Tests           | Jest 29 and `@testing-library/react-native`                                |
+| Docs            | Docusaurus 3                                                               |
+| Delivery        | GitHub Actions, GitHub Pages, and npm with trusted publishing              |
 
 ## 🔧 Development
 

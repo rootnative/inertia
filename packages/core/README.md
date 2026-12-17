@@ -22,7 +22,7 @@ pnpm add @rootnative/inertia react-native-reanimated react-native-worklets
 
 On Expo, there's nothing to configure: Expo adds the worklets Babel plugin for you. A bare React Native app adds `react-native-worklets/plugin` as the last Babel plugin.
 
-**Peer dependencies:** `react >=19.3.0`, `react-native >=0.88.0 <0.89.0`, `react-native-reanimated >=4.7.0 <4.8.0`, `react-native-worklets >=0.13.0 <0.14.0`.
+**Peer dependencies:** `react >=19.3.0`, `react-native ~0.88.0 || ~0.89.0`, `react-native-reanimated ~4.7.0 || ~4.8.0`, `react-native-worklets ~0.13.0 || ~0.14.0`.
 
 Each release line supports one Expo SDK band. Install the line that matches the SDK of the app.
 

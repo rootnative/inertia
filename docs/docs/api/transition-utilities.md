@@ -279,7 +279,7 @@ It exists because the obvious choice, `'transparent'`, used to be wrong, and not
 
 The symptom depended on the transition, and that made it hard to find. `withTiming` snaps to its target when the duration ends, so the color still arrived and everything looked fine. `withSpring`, the default, decides that it settled by a comparison against `NaN`. So it never settled, the color never appeared, and the frame loop never stopped.
 
-**Reanimated 4.5 fixed the color table.** Every Reanimated in the supported peer band of Inertia (`>=4.7.0 <4.8.0`) has that fix, so the keyword now animates like any other name. `TRANSPARENT` stays exported for two reasons. It is `'rgba(0, 0, 0, 0)'`, the same color with an unambiguous spelling. And it stays the safe seed for code that can also run against an older Reanimated.
+**Reanimated 4.5 fixed the color table.** Every Reanimated that Inertia accepts (4.7 and 4.8) has that fix, so the keyword now animates like any other name. `TRANSPARENT` stays exported for two reasons. It is `'rgba(0, 0, 0, 0)'`, the same color with an unambiguous spelling. And it stays the safe seed for code that can also run against an older Reanimated.
 
 :::note
 Only a value passed to `withSpring` or `withTiming` is affected. `interpolateColor` parses `'transparent'` correctly. So a component that interpolates colors itself ([`useShadow`](./hooks.md#useshadow-from-to-progress-), [`useColorTransition`](./hooks.md#usecolortransitionprogress-from-to-options), the `gesture` cascade) can use the keyword.

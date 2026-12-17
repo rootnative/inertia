@@ -103,25 +103,26 @@ Inertia is built on `react-native-reanimated`. Install Reanimated first: Inertia
 
 ## Prerequisites
 
-- Expo SDK `58` (React Native `0.88.x`, React `19.3.0`), or a bare React Native app with no Expo on the same versions
-- `react-native-reanimated` `>=4.7.0 <4.8.0`
-- `react-native-worklets` `>=0.13.0 <0.14.0`, the worklet runtime of Reanimated 4. It's a **peer** of both Reanimated and Inertia. npm and pnpm install a missing peer for you. Yarn doesn't, so with Yarn you add it by hand.
+- Expo SDK `58` (React Native `0.88.x`) or Expo SDK `59` (React Native `0.89.x`), with React `19.3.0`. A bare React Native app with no Expo works on the same versions.
+- `react-native-reanimated` `4.7.x` on React Native 0.88, or `4.8.x` on React Native 0.89
+- `react-native-worklets`, the worklet runtime of Reanimated 4: `0.13.x` with Reanimated 4.7, or `0.14.x` with Reanimated 4.8. It's a **peer** of both Reanimated and Inertia. npm and pnpm install a missing peer for you. Yarn doesn't, so with Yarn you add it by hand.
 
 Each release of `@rootnative/inertia` is bundled in an Expo app and in a bare React Native app with no Expo before it's published. Of the adapters, only `@rootnative/inertia-gradients` needs Expo: it runs on the Expo modules runtime. See [Gradients](./gradients).
 
-Each release line supports one Expo SDK band. Install the line that matches the SDK of the app.
+Install the version that matches the Expo SDK of the app. `npx expo install` picks the Reanimated and worklets versions of the SDK for you.
 
 | Expo SDK | `@rootnative/inertia` and the adapters                          |
 | -------- | --------------------------------------------------------------- |
+| 59       | `0.1.2` and later                                               |
 | 58       | `0.0.20` and later                                              |
 | 57       | `0.0.11` to `0.0.19` (`npm install @rootnative/inertia@0.0.19`) |
 | 54       | `0.0.10` and earlier, with a lockfile that already resolved     |
 
 On SDK 57 with `0.0.19`, install Reanimated **4.5.3 or later** in a development build or a store build. Reanimated 4.5.0 to 4.5.2 can show a view at its `initial` value after its animation ends. The cause: native keeps a settled value for 2 s only, and React holds the first-render value. When the JS thread doesn't read the settled value in that window (a stall of more than 1 s, a paused app, a native dialog), the next React commit writes the `initial` value back. An entrance from `opacity: 0` then goes blank with no error. Reanimated 4.5.3 keeps the value until React has it ([software-mansion/react-native-reanimated#9987](https://github.com/software-mansion/react-native-reanimated/pull/9987)). The fix is native, so it needs a new build, not an over-the-air update. Expo SDK 57 pins `4.5.1`: add `react-native-reanimated` to `expo.install.exclude` in `package.json`, or `expo install --check` moves it back. Expo Go 57 runs 4.5.1 and can't change, so a project in Expo Go keeps the defect. The SDK 58 band starts at Reanimated 4.7, which has the fix.
 
-Inertia targets **one SDK band, not a floor**, so `SDK 58+` is not correct. The peer ranges stop below React Native 0.89 and below Reanimated 4.8, which the next SDK will carry.
+Inertia names each SDK that it supports. It doesn't state a floor, so `SDK 58+` is not correct. The peer ranges stop below React Native 0.90 and below Reanimated 4.9.
 
-The upper bounds are deliberate. Reanimated and `react-native-worklets` are version-locked to each other, and each pair works with one React Native band. Reanimated 4.7 needs worklets `0.13.x` and React Native 0.86 to 0.88. A wider range would let a package manager pair a new Reanimated with an old worklets, and that pair can't install at all. A second SDK needs a second release line, not a wider range.
+Each peer range has one part for each SDK: `react-native` is `~0.88.0 || ~0.89.0`, and `react-native-reanimated` is `~4.7.0 || ~4.8.0`. Reanimated and `react-native-worklets` are version-locked to each other, and each pair works with a set of React Native versions. Reanimated 4.7 needs worklets `0.13.x`, and Reanimated 4.8 needs worklets `0.14.x`. Keep the three packages on the versions of one SDK. A mix, such as Reanimated 4.8 with worklets 0.13, can't install.
 
 ## Platforms
 
@@ -4737,7 +4738,7 @@ It exists because the obvious choice, `'transparent'`, used to be wrong, and not
 
 The symptom depended on the transition, and that made it hard to find. `withTiming` snaps to its target when the duration ends, so the color still arrived and everything looked fine. `withSpring`, the default, decides that it settled by a comparison against `NaN`. So it never settled, the color never appeared, and the frame loop never stopped.
 
-**Reanimated 4.5 fixed the color table.** Every Reanimated in the supported peer band of Inertia (`>=4.7.0 <4.8.0`) has that fix, so the keyword now animates like any other name. `TRANSPARENT` stays exported for two reasons. It is `'rgba(0, 0, 0, 0)'`, the same color with an unambiguous spelling. And it stays the safe seed for code that can also run against an older Reanimated.
+**Reanimated 4.5 fixed the color table.** Every Reanimated that Inertia accepts (4.7 and 4.8) has that fix, so the keyword now animates like any other name. `TRANSPARENT` stays exported for two reasons. It is `'rgba(0, 0, 0, 0)'`, the same color with an unambiguous spelling. And it stays the safe seed for code that can also run against an older Reanimated.
 
 :::note
 Only a value passed to `withSpring` or `withTiming` is affected. `interpolateColor` parses `'transparent'` correctly. So a component that interpolates colors itself ([`useShadow`](./hooks.md#useshadow-from-to-progress-), [`useColorTransition`](./hooks.md#usecolortransitionprogress-from-to-options), the `gesture` cascade) can use the keyword.
