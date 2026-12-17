@@ -240,6 +240,14 @@ versions support SDK 58 and SDK 59.
 | 57       | `0.0.11` to `0.0.19` (`npm install @rootnative/inertia@0.0.19`) |
 | 54       | `0.0.10` and earlier, with a lockfile that already resolved     |
 
+A breaking release starts a new line, such as `0.2.x` after `0.1.x`. When a
+new line drops an Expo SDK, the row of that SDK names the older line. The row
+also gives its install command, such as
+`npm install @rootnative/inertia@~0.1.0`. Install each adapter with the same
+range. A line in the table still gets fixes for crashes, security problems,
+and problems that you report. A row with a closed range, such as `0.0.11` to
+`0.0.19`, gets no fixes.
+
 ## 🤖 Docs for AI agents
 
 Each published package ships an [llms.txt](https://llmstxt.org/) file with the

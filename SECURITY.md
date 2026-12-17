@@ -2,12 +2,14 @@
 
 ## Supported versions
 
-Only the latest release of each package gets security fixes.
+The latest release gets security fixes. An older line that the Expo SDK table
+of the README names, such as `0.1.x`, gets them too.
 
 | Package                                                        | Supported |
 | -------------------------------------------------------------- | --------- |
 | `@rootnative/inertia` and the adapter packages, latest release | Yes       |
-| Older releases                                                 | No        |
+| The newest release of an older line in the Expo SDK table      | Yes       |
+| Other older releases                                           | No        |
 
 ## Report a vulnerability
 
