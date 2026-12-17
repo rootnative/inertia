@@ -110,6 +110,31 @@ jobs:
       contents: write
       id-token: write
     steps:
+      # The release commit is pushed to the branch of the dispatch. Only main
+      # and a release branch can release. A release branch,
+      # `release/<major>.<minor>.x`, holds an old line after main released the
+      # next breaking version. Its releases go to a dist-tag of its own,
+      # `release-<major>.<minor>.x`, so a backport never moves `latest`. The
+      # `tag` input isn't read there. A user installs the old line by its
+      # range: `@~0.1.0`.
+      - name: Find the branch and the dist-tag
+        id: target
+        env:
+          REF: ${{ github.ref }}
+          BRANCH: ${{ github.ref_name }}
+          TAG_INPUT: ${{ inputs.tag }}
+        run: |
+          if [ "$REF" = "refs/heads/main" ]; then
+            DIST_TAG="$TAG_INPUT"
+          elif echo "$BRANCH" | grep -Eq '^release/[0-9]+\.[0-9]+\.x$'; then
+            DIST_TAG="release-${BRANCH#release/}"
+          else
+            echo "::error::Dispatch this workflow from main, or from a release branch named release/<major>.<minor>.x. This run is on $BRANCH."
+            exit 1
+          fi
+          echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
+          echo "dist_tag=$DIST_TAG" >> "$GITHUB_OUTPUT"
+
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -246,6 +271,15 @@ jobs:
 
           echo "version=$NEW_VERSION" >> "$GITHUB_OUTPUT"
 
+      # main releases the newest line, and a release branch releases only
+      # its own line, to its own dist-tag. The script holds the rules.
+      - name: Check the branch of the release
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          DIST_TAG: ${{ steps.target.outputs.dist_tag }}
+          BRANCH: ${{ steps.target.outputs.branch }}
+        run: node scripts/check-release-branch.mjs --version "$VERSION" --dist-tag "$DIST_TAG" --branch "$BRANCH"
+
       # Repair the version references the bump just invalidated (CHANGELOG
       # compare links, README / docs status lines).
       #
@@ -302,18 +336,22 @@ jobs:
       # run). Publishing first left packages live on npm with no tag and no
       # release commit on main; pushing first fails the run with nothing
       # released, and a re-run is safe.
-      - name: Push to main
+      - name: Push the release commit
+        env:
+          BRANCH: ${{ steps.target.outputs.branch }}
         run: |
-          git push origin main
+          git push origin "HEAD:refs/heads/$BRANCH"
           git push origin "${{ env.tag }}"
 
       - name: Publish packages
+        env:
+          DIST_TAG: ${{ steps.target.outputs.dist_tag }}
         run: |
           # Publish core first if included (other packages may depend on @rootnative/inertia)
           for PKG_DIR in ${{ steps.packages.outputs.packages }}; do
             if [ "$PKG_DIR" = "core" ]; then
               echo "Publishing @rootnative/inertia..."
-              (cd packages/core && pnpm publish --provenance --access public --tag ${{ inputs.tag }} --no-git-checks)
+              (cd packages/core && pnpm publish --provenance --access public --tag "$DIST_TAG" --no-git-checks)
               break
             fi
           done
@@ -323,7 +361,7 @@ jobs:
             if [ "$PKG_DIR" = "core" ]; then continue; fi
             PKG_NAME=$(node -p "require('./packages/$PKG_DIR/package.json').name")
             echo "Publishing $PKG_NAME..."
-            (cd "packages/$PKG_DIR" && pnpm publish --provenance --access public --tag ${{ inputs.tag }} --no-git-checks)
+            (cd "packages/$PKG_DIR" && pnpm publish --provenance --access public --tag "$DIST_TAG" --no-git-checks)
           done
 
 
@@ -332,16 +370,22 @@ jobs:
           VERSION="${{ steps.version.outputs.version }}"
           TAG="${{ env.tag }}"
           PRERELEASE_FLAG=""
-          if [[ "${{ inputs.tag }}" != "latest" ]]; then
+          # A backport from a release branch is a stable release, but not
+          # the latest release of the repository.
+          if [[ "$BRANCH" != "main" ]]; then
+            PRERELEASE_FLAG="--latest=false"
+          elif [[ "$DIST_TAG" != "latest" ]]; then
             PRERELEASE_FLAG="--prerelease"
           fi
           # The notes are the CHANGELOG section of this version. A version
           # with no section, such as a prerelease, gets the notes that GitHub
           # writes.
           if node scripts/release-notes.mjs "$VERSION" ${{ steps.packages.outputs.packages }} > "$RUNNER_TEMP/release-notes.md"; then
-            gh release create "$TAG" --title "$VERSION" --notes-file "$RUNNER_TEMP/release-notes.md" $PRERELEASE_FLAG
+            gh release create "$TAG" --title "$VERSION" --target "$BRANCH" --notes-file "$RUNNER_TEMP/release-notes.md" $PRERELEASE_FLAG
           else
-            gh release create "$TAG" --title "$VERSION" --generate-notes $PRERELEASE_FLAG
+            gh release create "$TAG" --title "$VERSION" --target "$BRANCH" --generate-notes $PRERELEASE_FLAG
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          BRANCH: ${{ steps.target.outputs.branch }}
+          DIST_TAG: ${{ steps.target.outputs.dist_tag }}
