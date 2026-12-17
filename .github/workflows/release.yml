@@ -106,7 +106,7 @@ jobs:
       # next breaking version. Its releases go to a dist-tag of its own,
       # `release-<major>.<minor>.x`, so a backport never moves `latest`. The
       # `tag` input isn't read there. A user installs the old line by its
-      # range: `@~0.1.0`.
+      # range: `@~0.1.0`. The REF test stops a tag with a branch name.
       - name: Find the branch and the dist-tag
         id: target
         env:
@@ -116,10 +116,10 @@ jobs:
         run: |
           if [ "$REF" = "refs/heads/main" ]; then
             DIST_TAG="$TAG_INPUT"
-          elif echo "$BRANCH" | grep -Eq '^release/[0-9]+\.[0-9]+\.x$'; then
+          elif [ "$REF" = "refs/heads/$BRANCH" ] && echo "$BRANCH" | grep -Eq '^release/[0-9]+\.[0-9]+\.x$'; then
             DIST_TAG="release-${BRANCH#release/}"
           else
-            echo "::error::Dispatch this workflow from main, or from a release branch named release/<major>.<minor>.x. This run is on $BRANCH."
+            echo "::error::Dispatch this workflow from main, or from a release branch named release/<major>.<minor>.x. This run is on $REF."
             exit 1
           fi
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
@@ -334,13 +334,21 @@ jobs:
           elif [[ "$DIST_TAG" != "latest" ]]; then
             PRERELEASE_FLAG="--prerelease"
           fi
+          # GitHub doesn't document the tag that its own notes start from,
+          # and a newer line has newer tags. A release branch holds only its
+          # own line, so there the nearest older tag is the previous release.
+          NOTES_START=""
+          if [[ "$BRANCH" != "main" ]]; then
+            PREVIOUS=$(git describe --tags --abbrev=0 --exclude "*@$VERSION" HEAD 2>/dev/null || true)
+            if [[ -n "$PREVIOUS" ]]; then NOTES_START="--notes-start-tag $PREVIOUS"; fi
+          fi
           # The notes are the CHANGELOG section of this version. A version
           # with no section, such as a prerelease, gets the notes that GitHub
           # writes.
           if node scripts/release-notes.mjs "$VERSION" ${{ steps.packages.outputs.packages }} > "$RUNNER_TEMP/release-notes.md"; then
             gh release create "$TAG" --title "$VERSION" --target "$BRANCH" --notes-file "$RUNNER_TEMP/release-notes.md" $PRERELEASE_FLAG
           else
-            gh release create "$TAG" --title "$VERSION" --target "$BRANCH" --generate-notes $PRERELEASE_FLAG
+            gh release create "$TAG" --title "$VERSION" --target "$BRANCH" --generate-notes $PRERELEASE_FLAG $NOTES_START
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
