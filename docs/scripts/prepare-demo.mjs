@@ -1,5 +1,11 @@
 import { execSync } from 'node:child_process'
-import { cpSync, existsSync, rmSync } from 'node:fs'
+import {
+  cpSync,
+  existsSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -32,4 +38,22 @@ if (!existsSync(distDir)) {
 console.log('[prepare-demo] copying example/dist → docs/static/example…')
 rmSync(outDir, { recursive: true, force: true })
 cpSync(distDir, outDir, { recursive: true })
+
+// The docs embed this app in iframes, and the sitemap leaves it out. The tag
+// keeps the bare app out of search, and lets Google read it inside a docs page.
+const indexHtml = resolve(outDir, 'index.html')
+const html = readFileSync(indexHtml, 'utf8')
+if (!html.includes('</head>')) {
+  console.error(
+    '[prepare-demo] example index.html has no </head> for the robots tag.',
+  )
+  process.exit(1)
+}
+writeFileSync(
+  indexHtml,
+  html.replace(
+    '</head>',
+    '<meta name="robots" content="noindex, indexifembedded" /></head>',
+  ),
+)
 console.log('[prepare-demo] done.')
