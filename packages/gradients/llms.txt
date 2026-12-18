@@ -22,7 +22,7 @@
 | Animate gradient stop colors, direction, or stop positions  | `MotionLinearGradient` (this package)                                                                        |
 | Change the **number** of stops                              | A remount via `key={...}` — the slot count is locked at mount                                                |
 | A radial or conic gradient                                  | Not covered — linear only; radial / conic are backlog, unscheduled                                           |
-| A gradient fill inside an SVG                               | `<Defs>` + `<LinearGradient>` from `react-native-svg`, referenced by `url(#id)` — see the [SVG page](./svg.mdx) |
+| A gradient fill inside an SVG                               | `<Defs>` + `<LinearGradient>` from `react-native-svg`, referenced by `url(#id)` — see the [SVG page](https://rootnative.org/inertia/svg/) |
 
 ## Install
 
@@ -98,7 +98,7 @@ Pass `initial` to override the values of the mount frame, so the component start
 
 ## Reduced motion
 
-`MotionLinearGradient` follows [`<MotionConfig reducedMotion>`](./motion-config.md) the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`.
+`MotionLinearGradient` follows [`<MotionConfig reducedMotion>`](https://rootnative.org/inertia/motion-config/) the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`.
 
 ## What this primitive doesn't do
 

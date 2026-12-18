@@ -130,7 +130,7 @@ Per-property transitions work the same as in the core primitives:
 />
 ```
 
-`transition` also accepts a [named transition](./motion-config.md#named-transitions) from the nearest `<MotionConfig transitions>`, top-level and per property: `transition="grow"` or `transition={{ stroke: 'ring-color' }}`.
+`transition` also accepts a [named transition](https://rootnative.org/inertia/motion-config/#named-transitions) from the nearest `<MotionConfig transitions>`, top-level and per property: `transition="grow"` or `transition={{ stroke: 'ring-color' }}`.
 
 ## `initial`
 
@@ -156,11 +156,11 @@ If you pass `initial.d`, its template must match the static `d`, the same rule a
 
 ## Reduced motion
 
-`MotionPath` follows [`<MotionConfig reducedMotion>`](./motion-config.md) the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`.
+`MotionPath` follows [`<MotionConfig reducedMotion>`](https://rootnative.org/inertia/motion-config/) the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`.
 
 ## Static export
 
-A static web export writes each component at its `initial` value, so a "draw" entrance that starts at `strokeDashoffset` equal to the path length ships hidden. On web, a `MotionPath` or another component of this package with `initial` marks itself with `data-entrance="svg"`. With the [entrance guard](./static-export.md) in your HTML shell, the path shows when the bundle doesn't run: at `opacity: 1` and `stroke-dashoffset: 0`, with its `transform` kept. You add nothing per path.
+A static web export writes each component at its `initial` value, so a "draw" entrance that starts at `strokeDashoffset` equal to the path length ships hidden. On web, a `MotionPath` or another component of this package with `initial` marks itself with `data-entrance="svg"`. With the [entrance guard](https://rootnative.org/inertia/static-export/) in your HTML shell, the path shows when the bundle doesn't run: at `opacity: 1` and `stroke-dashoffset: 0`, with its `transform` kept. You add nothing per path.
 
 ## Shapes — MotionCircle, MotionRect, MotionLine {#shapes}
 
@@ -235,7 +235,7 @@ TypeScript infers the prop keys from the wrapped component, so a typo in `animat
 ## What this package doesn't do
 
 - **Path resampling** between shapes with a different structure. Only a morph with the same template works. For the rest, remount with `key`.
-- **A gradient fill inside the SVG.** For a gradient fill, use `<Defs>` and `<LinearGradient>` from `react-native-svg`, and animate the stops with the patterns of [`MotionLinearGradient`](./gradients.mdx). The path only references the gradient by `url(#id)`.
+- **A gradient fill inside the SVG.** For a gradient fill, use `<Defs>` and `<LinearGradient>` from `react-native-svg`, and animate the stops with the patterns of [`MotionLinearGradient`](https://rootnative.org/inertia/gradients/). The path only references the gradient by `url(#id)`.
 - **Path command interpolation** (for example, a morph from an `L` to a `C`). Element-wise scalar interpolation is intentional. It's predictable, cheap, and matches what designers want 95% of the time.
 
 ## Path utilities

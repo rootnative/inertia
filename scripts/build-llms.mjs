@@ -25,7 +25,7 @@
  */
 
 import { copyFileSync, existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join, resolve } from 'node:path'
+import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const here = dirname(fileURLToPath(import.meta.url))
@@ -93,6 +93,42 @@ function stripFrontmatter(md) {
   // Skip past the closing fence and the newline that follows it.
   const after = md.indexOf('\n', end + 4)
   return after === -1 ? '' : md.slice(after + 1)
+}
+
+// The docs pages link to each other by file (`./installation.mdx#platforms`).
+// Out of the site that path points nowhere, so the llms files name the page
+// address, with the final slash of `trailingSlash` in docusaurus.config.ts.
+const SITE = 'https://rootnative.org/inertia/'
+
+function pageUrl(file) {
+  const raw = readFileSync(file, 'utf8')
+  const front = raw.startsWith('---')
+    ? raw.slice(3, raw.indexOf('\n---', 3))
+    : ''
+  const slug = /^slug:\s*['"]?([^'"\s]+)/m.exec(front)?.[1]
+  const page = relative(docsContentDir, file)
+    .split(sep)
+    .join('/')
+    .replace(/\.mdx?$/, '')
+  let path = page.replace(/(^|\/)index$/, '')
+  if (slug?.startsWith('/')) path = slug.slice(1)
+  else if (slug) path = join(dirname(page), slug).split(sep).join('/')
+  return path ? `${SITE}${path.replace(/\/?$/, '/')}` : SITE
+}
+
+function absoluteDocLinks(md, file) {
+  return md.replace(
+    /\]\((\.{1,2}\/[^)#\s]+\.mdx?)(#[^)\s]*)?\)/g,
+    (_, target, anchor = '') => {
+      const targetFile = resolve(dirname(file), target)
+      if (!existsSync(targetFile)) {
+        throw new Error(
+          `[build-llms] ${file} links to ${target}, which is not there.`,
+        )
+      }
+      return `](${pageUrl(targetFile)}${anchor})`
+    },
+  )
 }
 
 function resolveDocPath(id) {
@@ -169,7 +205,10 @@ function buildLlmsFull() {
   const sections = PAGES.map((id) => {
     const path = resolveDocPath(id)
     const raw = readFileSync(path, 'utf8')
-    return expandJsxComponents(stripMdxImports(stripFrontmatter(raw))).trimEnd()
+    return absoluteDocLinks(
+      expandJsxComponents(stripMdxImports(stripFrontmatter(raw))),
+      path,
+    ).trimEnd()
   })
 
   const header = [
@@ -191,8 +230,9 @@ function buildLlmsFull() {
 function buildSiblingLlms({ docId, name, platforms }) {
   const path = resolveDocPath(docId)
   const raw = readFileSync(path, 'utf8')
-  const body = expandJsxComponents(
-    stripMdxImports(stripFrontmatter(raw)),
+  const body = absoluteDocLinks(
+    expandJsxComponents(stripMdxImports(stripFrontmatter(raw))),
+    path,
   ).trimEnd()
 
   const header = [

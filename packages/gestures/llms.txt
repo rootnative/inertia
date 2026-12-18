@@ -141,7 +141,7 @@ The hook returns `{ gesture, animatedStyle, swipeX, swipeY, isActive, reset }`. 
 
 ### Snap-back transition (`releaseTransition`)
 
-The snap-back to zero uses the library default spring. Pass `releaseTransition` to use your own, inline or as a `TransitionName` from the nearest [`<MotionConfig transitions={...}>`](./motion-config#named-transitions). That is how the reset joins a design-token motion system:
+The snap-back to zero uses the library default spring. Pass `releaseTransition` to use your own, inline or as a `TransitionName` from the nearest [`<MotionConfig transitions={...}>`](https://rootnative.org/inertia/motion-config/#named-transitions). That is how the reset joins a design-token motion system:
 
 ```tsx
 const swipe = useSwipe({
@@ -253,7 +253,7 @@ For elastic constraints, use `useDrag({ elastic })`. `usePan` hard-clamps becaus
 
 ## Scope: touch + mouse only
 
-All three hooks use `react-native-gesture-handler`, which reports touch and mouse events but **not keyboard** events. Some controls need keyboard accessibility next to drag: a Slider with arrow-key steps, a scrollbar with `PageUp` and `PageDown`, a range input. For those, use [`useTouchDrag`](./api/hooks#usetouchdragoptions) from `@rootnative/inertia/touch` instead. It's the PanResponder counterpart of `useDrag`. It's part of core, needs no `react-native-gesture-handler` peer, and composes with `onKeyDown` on the wrapping `View`. `onKeyDown` fires on web. For iOS and Android, see the [keyboard note](./api/hooks#usetouchdragoptions).
+All three hooks use `react-native-gesture-handler`, which reports touch and mouse events but **not keyboard** events. Some controls need keyboard accessibility next to drag: a Slider with arrow-key steps, a scrollbar with `PageUp` and `PageDown`, a range input. For those, use [`useTouchDrag`](https://rootnative.org/inertia/api/hooks/#usetouchdragoptions) from `@rootnative/inertia/touch` instead. It's the PanResponder counterpart of `useDrag`. It's part of core, needs no `react-native-gesture-handler` peer, and composes with `onKeyDown` on the wrapping `View`. `onKeyDown` fires on web. For iOS and Android, see the [keyboard note](https://rootnative.org/inertia/api/hooks/#usetouchdragoptions).
 
 The full ladder:
 

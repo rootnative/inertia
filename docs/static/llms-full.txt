@@ -8,7 +8,7 @@
 ---
 Inertia (`@rootnative/inertia`) gives you declarative animations for React Native, built on `react-native-reanimated`. You write an animation as props on a component: no shared values, no worklets, no `useAnimatedStyle` boilerplate. The vocabulary takes ideas from **Framer Motion** (web) and **react-spring** (cross-platform).
 
-Inertia supports iOS, Android, and web (react-native-web). macOS, Windows, and Electron are not tested. See [Platforms](./installation#platforms).
+Inertia supports iOS, Android, and web (react-native-web). macOS, Windows, and Electron are not tested. See [Platforms](https://rootnative.org/inertia/installation/#platforms).
 
 > **Status:** `0.1.3`. The example app covers the full surface: primitives, per-property transitions, sequences, variants, gestures, `<Presence>`, decay, `<MotionConfig>`, layout, shared elements, and the value-layer hooks. The [changelog](https://github.com/rootnative/inertia/blob/main/packages/core/CHANGELOG.md) names each breaking change.
 
@@ -29,7 +29,7 @@ Pick your package manager. Yarn is the default, and your choice applies to every
 yarn add @rootnative/inertia react-native-reanimated react-native-worklets
 ```
 
-On Expo, there's nothing to configure: Expo adds the worklets Babel plugin for you. A bare React Native app adds `react-native-worklets/plugin` as the last Babel plugin. [Installation](./installation#install) has the `babel.config.js`.
+On Expo, there's nothing to configure: Expo adds the worklets Babel plugin for you. A bare React Native app adds `react-native-worklets/plugin` as the last Babel plugin. [Installation](https://rootnative.org/inertia/installation/#install) has the `babel.config.js`.
 
 ## A first animation
 
@@ -80,20 +80,20 @@ Each docs page links to the matching screen of this same app, so you can try the
 
 ## Where to next
 
-- [Installation](./installation): install the peers, and set up the Babel plugin on bare React Native.
-- [Primitives](./primitives/index.md): `Motion.View`, `Motion.Text`, `Motion.Image`, `Motion.Pressable`, `Motion.ScrollView`, and `Motion.FlatList`.
-- [Transitions](./transitions): `spring` (default), `timing`, `decay`, and `no-animation`.
-- [Sequences & repeat](./sequences): keyframe arrays and the one `repeat` shape.
-- [Variants](./variants): named animation states and the `useVariants` controller.
-- [Gestures](./gestures): the `pressed`, `focused`, `focusVisible`, and `hovered` sub-states.
-- [Gestures adapter](./gestures-adapter): drag, pan, and swipe with `react-native-gesture-handler` (optional package).
-- [Gradients](./gradients): the animatable `MotionLinearGradient` on `expo-linear-gradient` (optional package).
-- [SVG](./svg): the animatable `MotionPath` on `react-native-svg` (optional package).
-- [Presence](./presence): mount and unmount transitions.
-- [Layout](./layout): animate a change of position or size.
-- [MotionConfig](./motion-config): the reduce-motion gate and named transitions.
-- [Hooks](./api/hooks) and [createMotionComponent](./api/create-motion-component): the escape hatches.
-- [AI agents & llms.txt](./ai): machine-readable API references for coding agents, hosted here and shipped in every npm package.
+- [Installation](https://rootnative.org/inertia/installation/): install the peers, and set up the Babel plugin on bare React Native.
+- [Primitives](https://rootnative.org/inertia/primitives/): `Motion.View`, `Motion.Text`, `Motion.Image`, `Motion.Pressable`, `Motion.ScrollView`, and `Motion.FlatList`.
+- [Transitions](https://rootnative.org/inertia/transitions/): `spring` (default), `timing`, `decay`, and `no-animation`.
+- [Sequences & repeat](https://rootnative.org/inertia/sequences/): keyframe arrays and the one `repeat` shape.
+- [Variants](https://rootnative.org/inertia/variants/): named animation states and the `useVariants` controller.
+- [Gestures](https://rootnative.org/inertia/gestures/): the `pressed`, `focused`, `focusVisible`, and `hovered` sub-states.
+- [Gestures adapter](https://rootnative.org/inertia/gestures-adapter/): drag, pan, and swipe with `react-native-gesture-handler` (optional package).
+- [Gradients](https://rootnative.org/inertia/gradients/): the animatable `MotionLinearGradient` on `expo-linear-gradient` (optional package).
+- [SVG](https://rootnative.org/inertia/svg/): the animatable `MotionPath` on `react-native-svg` (optional package).
+- [Presence](https://rootnative.org/inertia/presence/): mount and unmount transitions.
+- [Layout](https://rootnative.org/inertia/layout/): animate a change of position or size.
+- [MotionConfig](https://rootnative.org/inertia/motion-config/): the reduce-motion gate and named transitions.
+- [Hooks](https://rootnative.org/inertia/api/hooks/) and [createMotionComponent](https://rootnative.org/inertia/api/create-motion-component/): the escape hatches.
+- [AI agents & llms.txt](https://rootnative.org/inertia/ai/): machine-readable API references for coding agents, hosted here and shipped in every npm package.
 
 ---
 
@@ -107,7 +107,7 @@ Inertia is built on `react-native-reanimated`. Install Reanimated first: Inertia
 - `react-native-reanimated` `4.5.x` on React Native 0.86, `4.7.x` on React Native 0.88, or `4.8.x` on React Native 0.89
 - `react-native-worklets`, the worklet runtime of Reanimated 4: `0.10.x` with Reanimated 4.5, `0.13.x` with Reanimated 4.7, or `0.14.x` with Reanimated 4.8. It's a **peer** of both Reanimated and Inertia. npm and pnpm install a missing peer for you. Yarn doesn't, so with Yarn you add it by hand.
 
-Each release of `@rootnative/inertia` is bundled in an Expo app and in a bare React Native app with no Expo before it's published. Of the adapters, only `@rootnative/inertia-gradients` needs Expo: it runs on the Expo modules runtime. See [Gradients](./gradients).
+Each release of `@rootnative/inertia` is bundled in an Expo app and in a bare React Native app with no Expo before it's published. Of the adapters, only `@rootnative/inertia-gradients` needs Expo: it runs on the Expo modules runtime. See [Gradients](https://rootnative.org/inertia/gradients/).
 
 Install the version that matches the Expo SDK of the app. `npx expo install` picks the Reanimated and worklets versions of the SDK for you.
 
@@ -145,9 +145,9 @@ npx expo install react-dom react-native-web
 
 Some behavior is different on web:
 
-- `gesture.hovered` works on web only. On iOS and Android it does nothing. See [Gestures](./gestures).
-- `layoutId` measures the DOM rect with `getBoundingClientRect()` on web. See [Layout](./layout).
-- A static web export writes each element at its `initial` values. Without the entrance guard, the page stays blank when the JavaScript bundle doesn't run. See [Static export](./static-export).
+- `gesture.hovered` works on web only. On iOS and Android it does nothing. See [Gestures](https://rootnative.org/inertia/gestures/).
+- `layoutId` measures the DOM rect with `getBoundingClientRect()` on web. See [Layout](https://rootnative.org/inertia/layout/).
+- A static web export writes each element at its `initial` values. Without the entrance guard, the page stays blank when the JavaScript bundle doesn't run. See [Static export](https://rootnative.org/inertia/static-export/).
 
 The adapter packages use the web support of their peer dependency:
 
@@ -282,7 +282,7 @@ Drag, pan, and swipe hooks on [`react-native-gesture-handler`](https://docs.swma
 yarn add @rootnative/inertia-gestures react-native-gesture-handler
 ```
 
-Then follow the [`react-native-gesture-handler` install guide](https://docs.swmansion.com/react-native-gesture-handler/docs/installation). It needs `<GestureHandlerRootView>` near the root of your app. See [Gestures adapter](./gestures-adapter) for the hooks.
+Then follow the [`react-native-gesture-handler` install guide](https://docs.swmansion.com/react-native-gesture-handler/docs/installation). It needs `<GestureHandlerRootView>` near the root of your app. See [Gestures adapter](https://rootnative.org/inertia/gestures-adapter/) for the hooks.
 
 ### Gradients (`@rootnative/inertia-gradients`)
 
@@ -292,7 +292,7 @@ Then follow the [`react-native-gesture-handler` install guide](https://docs.swma
 yarn add @rootnative/inertia-gradients expo-linear-gradient
 ```
 
-See [Gradients](./gradients) for the primitive.
+See [Gradients](https://rootnative.org/inertia/gradients/) for the primitive.
 
 ### SVG (`@rootnative/inertia-svg`)
 
@@ -302,11 +302,11 @@ See [Gradients](./gradients) for the primitive.
 yarn add @rootnative/inertia-svg react-native-svg
 ```
 
-See [SVG](./svg) for the primitive.
+See [SVG](https://rootnative.org/inertia/svg/) for the primitive.
 
 ## Reduced motion
 
-Inertia follows the reduce-motion accessibility setting of the OS by default. You need no extra setup. To override the default for the whole app or a subtree, see [MotionConfig](./motion-config).
+Inertia follows the reduce-motion accessibility setting of the OS by default. You need no extra setup. To override the default for the whole app or a subtree, see [MotionConfig](https://rootnative.org/inertia/motion-config/).
 
 ---
 
@@ -314,14 +314,14 @@ Inertia follows the reduce-motion accessibility setting of the OS by default. Yo
 
 Every animatable surface is a `Motion.*` component. Each one is an animatable mirror of a React Native primitive. The props stay the same, except `style`, plus the Motion props: `initial`, `animate`, `exit`, `variants`, `controller`, `gesture`, `transition`, `onAnimationEnd`, `layout`, and `layoutId`.
 
-| Component                            | Wraps RN's   | Style type   |
-| ------------------------------------ | ------------ | ------------ |
-| [`Motion.View`](./view)              | `View`       | `ViewStyle`  |
-| [`Motion.Text`](./text)              | `Text`       | `TextStyle`  |
-| [`Motion.Image`](./image)            | `Image`      | `ImageStyle` |
-| [`Motion.Pressable`](./pressable)    | `Pressable`  | `ViewStyle`  |
-| [`Motion.ScrollView`](./scroll-view) | `ScrollView` | `ViewStyle`  |
-| [`Motion.FlatList`](./flat-list)     | `FlatList`   | `ViewStyle`  |
+| Component                               | Wraps RN's   | Style type   |
+| --------------------------------------- | ------------ | ------------ |
+| [`Motion.View`](https://rootnative.org/inertia/primitives/view/)              | `View`       | `ViewStyle`  |
+| [`Motion.Text`](https://rootnative.org/inertia/primitives/text/)              | `Text`       | `TextStyle`  |
+| [`Motion.Image`](https://rootnative.org/inertia/primitives/image/)            | `Image`      | `ImageStyle` |
+| [`Motion.Pressable`](https://rootnative.org/inertia/primitives/pressable/)    | `Pressable`  | `ViewStyle`  |
+| [`Motion.ScrollView`](https://rootnative.org/inertia/primitives/scroll-view/) | `ScrollView` | `ViewStyle`  |
+| [`Motion.FlatList`](https://rootnative.org/inertia/primitives/flat-list/)     | `FlatList`   | `ViewStyle`  |
 
 ## Per-primitive style inference
 
@@ -334,13 +334,13 @@ Every animatable surface is a `Motion.*` component. Each one is an animatable mi
 
 ## Custom primitives
 
-Wrap any component with `createMotionComponent(C)` to get the same prop surface, inferred from the style prop of `C`. See [createMotionComponent](../api/create-motion-component).
+Wrap any component with `createMotionComponent(C)` to get the same prop surface, inferred from the style prop of `C`. See [createMotionComponent](https://rootnative.org/inertia/api/create-motion-component/).
 
 ## Plain host (zero-cost pass-through)
 
 A `Motion.*` primitive with **none** of the animation props (`initial`, `animate`, `exit`, `transition`, `variants`, `controller`, `gesture`, `layout`, `layoutId`, `onAnimationEnd`) is a zero-cost pass-through over `Animated.createAnimatedComponent(Component)`. It allocates no shared values, mounts no `useAnimatedStyle` worklet, holds no gesture state, and does no animation work per render. It forwards `style`, `ref`, and every other prop straight to the host. A guard test pins this: a `Motion.View` with no props calls neither `useSharedValue` nor `useAnimatedStyle`.
 
-So you never need `Animated.View` from the [`/reanimated` interop subpath](../api/reanimated-interop) only to render an animated-style **fragment** from a value-layer hook. Use the primitive directly:
+So you never need `Animated.View` from the [`/reanimated` interop subpath](https://rootnative.org/inertia/api/reanimated-interop/) only to render an animated-style **fragment** from a value-layer hook. Use the primitive directly:
 
 ```tsx
 import { Motion, useColorTransition } from '@rootnative/inertia'
@@ -377,11 +377,11 @@ Inertia supports the properties below on every primitive that accepts them. `ani
 
 These keys animate the box itself, not a transform, so they trigger layout on each frame. Prefer `scale` and `translateX` for pure motion. They run on the compositor and don't reflow. Use the layout keys when the effect _is_ a layout change: a drawer that slides with `left`, a card that squares one corner as it expands, a pane that resizes with `flex`.
 
-**Not animatable, on purpose:** an enum key (`position`, `overflow`, `alignItems`, `flexDirection`, `display`) has nothing to interpolate between. `minWidth`, `maxWidth`, `minHeight`, `maxHeight`, and `aspectRatio` are excluded for a subtler reason. Their unset state isn't a number. So there is no value for the key to rest at when only a `gesture` sub-state or an inactive variant declares it, without a layout change the moment it activates. Animate `width` or `height` instead, or use the [value-layer hooks](../api/hooks).
+**Not animatable, on purpose:** an enum key (`position`, `overflow`, `alignItems`, `flexDirection`, `display`) has nothing to interpolate between. `minWidth`, `maxWidth`, `minHeight`, `maxHeight`, and `aspectRatio` are excluded for a subtler reason. Their unset state isn't a number. So there is no value for the key to rest at when only a `gesture` sub-state or an inactive variant declares it, without a layout change the moment it activates. Animate `width` or `height` instead, or use the [value-layer hooks](https://rootnative.org/inertia/api/hooks/).
 
-**Shadow offset:** `shadowOffset` accepts the nested `{ width, height }` object, in the single-value form only. See [Motion.View](./view) for the contract.
+**Shadow offset:** `shadowOffset` accepts the nested `{ width, height }` object, in the single-value form only. See [Motion.View](https://rootnative.org/inertia/primitives/view/) for the contract.
 
-**Box shadow:** `boxShadow` animates the cross-platform CSS shadow form. See [Motion.View](./view#boxshadow) for the layer-count rules and the `inset` constraint. Don't animate it next to the native `shadow*` keys on the same element. That applies two shadow systems at once, and Inertia warns in dev when it sees both.
+**Box shadow:** `boxShadow` animates the cross-platform CSS shadow form. See [Motion.View](https://rootnative.org/inertia/primitives/view/#boxshadow) for the layer-count rules and the `inset` constraint. Don't animate it next to the native `shadow*` keys on the same element. That applies two shadow systems at once, and Inertia warns in dev when it sees both.
 
 **Color:** `backgroundColor`, `borderColor`, `color`, `shadowColor`, `tintColor` (Image only). Any color string that Reanimated knows works: hex (`'#4f46e5'`, `'#fff'`), `rgb()` and `rgba()`, `hsl()` and `hsla()`, and named colors, including `'transparent'`. Inertia forwards the target straight through `withSpring` or `withTiming`. The value setter of Reanimated packs the string to RGBA and interpolates on the UI thread.
 
@@ -395,11 +395,11 @@ These keys animate the box itself, not a transform, so they trigger layout on ea
 
 When you omit `initial`, a color slot seeds with `'transparent'`. That is fine for a fade-in. When you animate between two opaque values, pass an explicit `initial` color, so the first frame doesn't flash through transparent.
 
-**Optional adapter primitives:** gradient interpolation ships in [`@rootnative/inertia-gradients`](../gradients) (`MotionLinearGradient`), and SVG path morphing ships in [`@rootnative/inertia-svg`](../svg) (`MotionPath`). Both take the same `initial`, `animate`, and `transition` shape.
+**Optional adapter primitives:** gradient interpolation ships in [`@rootnative/inertia-gradients`](https://rootnative.org/inertia/gradients/) (`MotionLinearGradient`), and SVG path morphing ships in [`@rootnative/inertia-svg`](https://rootnative.org/inertia/svg/) (`MotionPath`). Both take the same `initial`, `animate`, and `transition` shape.
 
-**Layout transitions:** the [`layout` prop](../layout) animates a change of position or size that comes from outside the `animate` flow, such as a reorder of siblings or a change of dimensions.
+**Layout transitions:** the [`layout` prop](https://rootnative.org/inertia/layout/) animates a change of position or size that comes from outside the `animate` flow, such as a reorder of siblings or a change of dimensions.
 
-**Shared element transitions:** the [`layoutId` prop](../layout#shared-element-transitions-layoutid) runs a FLIP between two `Motion.*` primitives that mount with the same id, across a mount or a screen, with no animation config beyond the shared id.
+**Shared element transitions:** the [`layoutId` prop](https://rootnative.org/inertia/layout/#shared-element-transitions-layoutid) runs a FLIP between two `Motion.*` primitives that mount with the same id, across a mount or a screen, with no animation config beyond the shared id.
 
 ---
 
@@ -432,7 +432,7 @@ import { MotionView } from '@rootnative/inertia/view'
 
 `opacity`, `translateX`, `translateY`, `scale`, `scaleX`, `scaleY`, `rotate`, `rotateX`, `rotateY`, `width`, `height`, `borderRadius`, `shadowOpacity`, `shadowRadius`, `elevation`, `backgroundColor`, `borderColor`, `shadowColor`, `shadowOffset`, `boxShadow`.
 
-Since `0.0.5`, also the layout numerics: the per-corner radii (`borderTopLeftRadius` and its siblings), the border widths (`borderWidth`, `borderTopWidth`, …), the absolute insets (`top`, `right`, `bottom`, `left`), padding and margin (including the `*Horizontal` and `*Vertical` shorthands), `flex`, `flexGrow`, `flexShrink`, `gap`, `rowGap`, `columnGap`, and `zIndex`. See [Animatable properties](.#animatable-properties) for the full table, the layout-cost caveat, and the list of excluded keys.
+Since `0.0.5`, also the layout numerics: the per-corner radii (`borderTopLeftRadius` and its siblings), the border widths (`borderWidth`, `borderTopWidth`, …), the absolute insets (`top`, `right`, `bottom`, `left`), padding and margin (including the `*Horizontal` and `*Vertical` shorthands), `flex`, `flexGrow`, `flexShrink`, `gap`, `rowGap`, `columnGap`, and `zIndex`. See [Animatable properties](https://rootnative.org/inertia/primitives/#animatable-properties) for the full table, the layout-cost caveat, and the list of excluded keys.
 
 Any key outside that set is a **compile error** on `animate`, not a silent no-op. `animate={{ alignItems: 'center' }}` fails the type check instead of rendering nothing.
 
@@ -513,7 +513,7 @@ The shadow keys use the same animatable pipeline as the other numeric and color 
 **Two constraints to know:**
 
 - **No sequence on this key.** `boxShadow: [a, b]` means one two-layer shadow, not a two-step keyframe sequence. The array slot belongs to the layers, and nothing tells the two shapes apart structurally. This is the same single-value contract as `shadowOffset`. Per-property transitions still work.
-- **Not available in a `gesture` sub-state.** A layer stack in the priority cascade would mean interpolation per layer on the UI thread for every primitive. Drive it from `animate` instead, optionally through a variant keyed on the same state, or interpolate it yourself with [`useShadow`](../api/hooks#useshadow-from-to-progress-). Inertia warns in dev when it finds `boxShadow` inside a `gesture` sub-state.
+- **Not available in a `gesture` sub-state.** A layer stack in the priority cascade would mean interpolation per layer on the UI thread for every primitive. Drive it from `animate` instead, optionally through a variant keyed on the same state, or interpolate it yourself with [`useShadow`](https://rootnative.org/inertia/api/hooks/#useshadow-from-to-progress-). Inertia warns in dev when it finds `boxShadow` inside a `gesture` sub-state.
 
 Only px and unitless lengths are supported. `em`, `%`, and `rem` depend on a font or viewport context that a style value can't resolve. Inertia rejects them instead of an animation from `NaN`.
 
@@ -557,7 +557,7 @@ import { MotionText } from '@rootnative/inertia/text'
 
 ## Animatable keys
 
-`opacity`, `translateX`, `translateY`, `scale`, `scaleX`, `scaleY`, `rotate`, `rotateX`, `rotateY`, `width`, `height`, `borderRadius`, `color`, `backgroundColor`, plus the layout numerics listed in [Animatable properties](.#animatable-properties).
+`opacity`, `translateX`, `translateY`, `scale`, `scaleX`, `scaleY`, `rotate`, `rotateX`, `rotateY`, `width`, `height`, `borderRadius`, `color`, `backgroundColor`, plus the layout numerics listed in [Animatable properties](https://rootnative.org/inertia/primitives/#animatable-properties).
 
 **Text metrics.** `fontSize`, `letterSpacing`, and `lineHeight` animate since `0.0.5`. Before that, they passed the type check but did nothing, and the docs recommended a hand-written `useAnimatedStyle`. You don't need that workaround anymore. They exist on `TextStyle` only, so `Motion.View` and `Motion.Image` reject them at compile time.
 
@@ -684,7 +684,7 @@ The throw is behind `__DEV__`, so a production build doesn't pay for the check. 
 - `gesture` is the only path. There is no separate pressable variant in the style of Moti. That is intentional.
 - `gesture.focused` works for any focusable Pressable (for example, with `accessible`, on TV, or with keyboard focus on web). When the platform sends no focus events, native ignores it with no error.
 
-See the full [gestures](../gestures) page for the sub-state priority and the type of the prop.
+See the full [gestures](https://rootnative.org/inertia/gestures/) page for the sub-state priority and the type of the prop.
 
 ---
 
@@ -717,15 +717,15 @@ import { MotionScrollView } from '@rootnative/inertia/scroll-view'
 
 ## Notes
 
-- This primitive animates the outer container. To drive an animation from the scroll position itself (parallax, a sticky header), pair it with [`useScroll`](../api/hooks#usescroll). That hook returns the `scrollX` and `scrollY` shared values, plus an `onScroll` handler that you put on this primitive.
+- This primitive animates the outer container. To drive an animation from the scroll position itself (parallax, a sticky header), pair it with [`useScroll`](https://rootnative.org/inertia/api/hooks/#usescroll). That hook returns the `scrollX` and `scrollY` shared values, plus an `onScroll` handler that you put on this primitive.
 - A per-row entrance animation belongs on a `Motion.View` row inside the scroll view, not on the scroll view itself.
-- This primitive mounts every child. [`Motion.FlatList`](./flat-list) is the virtualized counterpart, and it takes the same `useScroll` handler. Prefer it for a long or unbounded list. Keep this primitive for a short, fixed set of children.
+- This primitive mounts every child. [`Motion.FlatList`](https://rootnative.org/inertia/primitives/flat-list/) is the virtualized counterpart, and it takes the same `useScroll` handler. Prefer it for a long or unbounded list. Keep this primitive for a short, fixed set of children.
 
 ---
 
 # Motion.FlatList
 
-Animatable, **virtualized** `FlatList`. This primitive lets one list both virtualize and animate. The `onScroll` handler of `useScroll` needs a scrollable that Reanimated animates. Before this primitive, the only animated scroller was [`Motion.ScrollView`](./scroll-view), which mounts every row. A long list had to pick one.
+Animatable, **virtualized** `FlatList`. This primitive lets one list both virtualize and animate. The `onScroll` handler of `useScroll` needs a scrollable that Reanimated animates. Before this primitive, the only animated scroller was [`Motion.ScrollView`](https://rootnative.org/inertia/primitives/scroll-view/), which mounts every row. A long list had to pick one.
 
 Like `Motion.ScrollView`, the animations apply to the scroll **container**: the list frame, not the rows. A row animates through a `Motion.*` primitive inside `renderItem`. That is what makes a scroll-driven row effect work:
 
@@ -798,9 +798,9 @@ import { MotionFlatList } from '@rootnative/inertia/flat-list'
 
 - The primitive is built on the `Animated.FlatList` of Reanimated, not on the `FlatList` of React Native. That wrapper injects the `CellRendererComponent` behind the per-row `itemLayoutAnimation`, and its default `scrollEventThrottle` is 1. So a `useScroll` handler on this primitive reports every frame with no extra prop.
 - `animate`, `initial`, and `gesture` animate the scroll container. A per-row entrance animation belongs on a `Motion.*` row inside `renderItem`.
-- The [`layout` prop](../layout) animates the list frame. Per-row layout animation is the own `itemLayoutAnimation` of Reanimated, which the primitive forwards unchanged. It can conflict with the measurement passes of the list, so measure the result before you adopt it.
+- The [`layout` prop](https://rootnative.org/inertia/layout/) animates the list frame. Per-row layout animation is the own `itemLayoutAnimation` of Reanimated, which the primitive forwards unchanged. It can conflict with the measurement passes of the list, so measure the result before you adopt it.
 - Use this primitive instead of `Motion.ScrollView` whenever the row count is long or unbounded. `Motion.ScrollView` stays the correct choice for a short, fixed set of children.
-- Core doesn't wrap `FlashList`, because that would add a peer dependency. Wrap it yourself with [createMotionComponent](../api/create-motion-component), and set `scrollEventThrottle={1}` explicitly, because that patch belongs to Reanimated and doesn't come with the wrap.
+- Core doesn't wrap `FlashList`, because that would add a peer dependency. Wrap it yourself with [createMotionComponent](https://rootnative.org/inertia/api/create-motion-component/), and set `scrollEventThrottle={1}` explicitly, because that patch belongs to Reanimated and doesn't come with the wrap.
 
 ---
 
@@ -845,7 +845,7 @@ An entry replaces the default whole. The two don't merge, so `opacity` above has
 
 ## Named transitions
 
-Every place that accepts a config object also accepts a name from the nearest [`<MotionConfig transitions>`](./motion-config#named-transitions). That covers the top-level transition, a per-property entry, a gesture layer, the `layout` prop, and the value-layer hooks:
+Every place that accepts a config object also accepts a name from the nearest [`<MotionConfig transitions>`](https://rootnative.org/inertia/motion-config/#named-transitions). That covers the top-level transition, a per-property entry, a gesture layer, the `layout` prop, and the value-layer hooks:
 
 ```tsx
 <MotionConfig
@@ -862,7 +862,7 @@ Every place that accepts a config object also accepts a name from the nearest [`
 </MotionConfig>
 ```
 
-An unknown name warns in development and falls back to the default spring. See [MotionConfig → Named transitions](./motion-config#named-transitions) for the merge rules and the typed-name augmentation.
+An unknown name warns in development and falls back to the default spring. See [MotionConfig → Named transitions](https://rootnative.org/inertia/motion-config/#named-transitions) for the merge rules and the typed-name augmentation.
 
 ## Types
 
@@ -947,7 +947,7 @@ transition={{
 
 The keywords map to their canonical css-easing-1 curves (`ease`, `ease-in`, `ease-out`, `ease-in-out`). `linear` maps to the identity easing. Invalid input throws at call time, so a malformed token fails at theme setup and doesn't animate with the wrong curve. As in the CSS spec, `x1` and `x2` must be within `[0, 1]`, and `y1` and `y2` can overshoot. The stepping keywords (`step-start`, `step-end`) and the CSS `linear(...)` function are not supported.
 
-Together with [named transitions](./motion-config#named-transitions), this is the recommended way to feed the motion tokens of a theme into Inertia:
+Together with [named transitions](https://rootnative.org/inertia/motion-config/#named-transitions), this is the recommended way to feed the motion tokens of a theme into Inertia:
 
 ```tsx
 <MotionConfig
@@ -987,7 +987,7 @@ transition={{
 }}
 ```
 
-Reduced-motion mode also swaps every transition into this type. See [MotionConfig](./motion-config).
+Reduced-motion mode also swaps every transition into this type. See [MotionConfig](https://rootnative.org/inertia/motion-config/).
 
 ## `delay`
 
@@ -999,7 +999,7 @@ transition={{ type: 'spring', delay: 200 }}
 
 ## `repeat`
 
-`repeat` has one shape, with no separate flags. See [sequences and repeat](./sequences#repeat) for the full table.
+`repeat` has one shape, with no separate flags. See [sequences and repeat](https://rootnative.org/inertia/sequences/#repeat) for the full table.
 
 ## Defaults
 
@@ -1098,7 +1098,7 @@ Write the keyframes so that the last one is the state that a reduce-motion user 
 />
 ```
 
-See [`MotionConfig`](./motion-config) for how Inertia resolves the gate.
+See [`MotionConfig`](https://rootnative.org/inertia/motion-config/) for how Inertia resolves the gate.
 
 ## `onAnimationEnd`
 
@@ -1135,7 +1135,7 @@ A transform fires once per logical event, not once per axis. A `translateX` and 
 
 An endless axis is not part of that group. A property with `repeat: 'infinite'` never reaches `'animation'`: it emits `'repeat'` forever. So Inertia excludes it from the transform group, and it doesn't hold the group open. Give `translateX` an infinite repeat and `translateY` a finite one, and you still get the terminal `'transform'` callback when `translateY` lands. Make _every_ transform axis infinite, and no terminal callback fires, because nothing finishes.
 
-The same rule protects [`<Presence>`](./presence). An endless `exit` animation never settles, so it doesn't gate the unmount. If every exiting property repeats forever, `Presence` removes the child at once. If some properties are finite, those still gate the unmount. A top-level `transition={{ repeat: 'infinite' }}` also applies to `exit`. If you also want a normal exit, scope the repeat to the property that must loop: `transition={{ opacity: { repeat: 'infinite' } }}`.
+The same rule protects [`<Presence>`](https://rootnative.org/inertia/presence/). An endless `exit` animation never settles, so it doesn't gate the unmount. If every exiting property repeats forever, `Presence` removes the child at once. If some properties are finite, those still gate the unmount. A top-level `transition={{ repeat: 'infinite' }}` also applies to `exit`. If you also want a normal exit, scope the repeat to the property that must loop: `transition={{ opacity: { repeat: 'infinite' } }}`.
 
 ---
 
@@ -1268,7 +1268,7 @@ Use `focused` for a state-layer fill (any focus, including click focus on web) a
 
 In the focus event, Inertia asks the focused element whether it matches `:focus-visible`. So the ring shows where the browser would draw its own focus outline, and an app that removes that outline loses no indicator. The browser knows cases that no input tracker sees. For example, after a click that focuses nothing, Chromium marks the next focus that a script moves as `:focus-visible`. A text input matches `:focus-visible` after a click too, because the browser draws its outline there.
 
-The input-modality tracker is the fallback in three cases: a call with no event, a focus event that a script dispatches (it moves no focus), and a browser without `:focus-visible`. If you call a [`useGesture`](./api/hooks#usegesturetransition) `onFocus` yourself, pass the event: `handlers.onFocus(event)`.
+The input-modality tracker is the fallback in three cases: a call with no event, a focus event that a script dispatches (it moves no focus), and a browser without `:focus-visible`. If you call a [`useGesture`](https://rootnative.org/inertia/api/hooks/#usegesturetransition) `onFocus` yourself, pass the event: `handlers.onFocus(event)`.
 
 **In jsdom tests**, `:focus-visible` matches every focused element, so a test that calls `element.focus()` always sees the ring. `fireEvent.focus` moves no focus and gets the fallback: fire a `keydown` or a `pointerdown` on `document` first to set the modality.
 
@@ -1365,7 +1365,7 @@ Your `onPressIn` runs first, then the internal pressed-state setter. The same or
 
 ## When the prop isn't enough — `useGesture`
 
-The `gesture` prop animates the own style of the primitive. Sometimes the gesture state of one Pressable must drive **several** animated views: a focus ring as a sibling, an MD3 state-layer halo over the content, a separate icon-color animation. Then use [`useGesture`](./api/hooks#usegesturetransition), the hook form of this prop. It returns the progress shared values (0 to 1) for `pressed`, `focused`, `focusVisible`, and `hovered`, plus a set of handlers to spread on a `Pressable`. Feed the shared values into as many `useAnimatedStyle` blocks as you need.
+The `gesture` prop animates the own style of the primitive. Sometimes the gesture state of one Pressable must drive **several** animated views: a focus ring as a sibling, an MD3 state-layer halo over the content, a separate icon-color animation. Then use [`useGesture`](https://rootnative.org/inertia/api/hooks/#usegesturetransition), the hook form of this prop. It returns the progress shared values (0 to 1) for `pressed`, `focused`, `focusVisible`, and `hovered`, plus a set of handlers to spread on a `Pressable`. Feed the shared values into as many `useAnimatedStyle` blocks as you need.
 
 ```tsx
 const { pressed, focused, hovered, handlers } = useGesture()
@@ -1377,7 +1377,7 @@ The prop and the hook share the layered-blend model, the `isFocusVisible()` rule
 
 ## When you want MD3 state-layer overlays — `useGestureLayer`
 
-The `gesture` prop composites states as a fixed **priority cascade**. When hovered and pressed are both fully active, the value converges to the `pressed` target, because `pressed` is highest in the cascade, whichever target is numerically stronger. An MD3 state-layer halo or an iOS translucent overlay wants a different model: **clamped-max**. There, hovered plus pressed shows the _stronger_ target per key, whatever its priority. [`useGestureLayer`](./api/hooks#usegesturelayerstates-options) at `@rootnative/inertia/gesture-layer` is the convenience layer for that model. You supply a target map per state (`rest`, `hovered`, `focused`, `focusVisible`, `pressed`, `disabled`). The hook owns the worklet, the disabled override, and the transition.
+The `gesture` prop composites states as a fixed **priority cascade**. When hovered and pressed are both fully active, the value converges to the `pressed` target, because `pressed` is highest in the cascade, whichever target is numerically stronger. An MD3 state-layer halo or an iOS translucent overlay wants a different model: **clamped-max**. There, hovered plus pressed shows the _stronger_ target per key, whatever its priority. [`useGestureLayer`](https://rootnative.org/inertia/api/hooks/#usegesturelayerstates-options) at `@rootnative/inertia/gesture-layer` is the convenience layer for that model. You supply a target map per state (`rest`, `hovered`, `focused`, `focusVisible`, `pressed`, `disabled`). The hook owns the worklet, the disabled override, and the transition.
 
 ```tsx
 import { useGestureLayer } from '@rootnative/inertia/gesture-layer'
@@ -1393,7 +1393,7 @@ A numeric key composes with clamped-max. A color key composes with the priority 
 
 ## When you need drag, pan, or swipe
 
-The `gesture` prop covers Pressable-shaped states: active, inactive, focused, and hovered. For a continuous gesture with a value (a thumb that follows the finger, a sheet that flicks closed, a carousel with momentum), use the [gestures adapter](./gestures-adapter): `useDrag`, `usePan`, and `useSwipe`. It's an opt-in sibling package, so the core library has no `react-native-gesture-handler` peer for an app that only animates buttons.
+The `gesture` prop covers Pressable-shaped states: active, inactive, focused, and hovered. For a continuous gesture with a value (a thumb that follows the finger, a sheet that flicks closed, a carousel with momentum), use the [gestures adapter](https://rootnative.org/inertia/gestures-adapter/): `useDrag`, `usePan`, and `useSwipe`. It's an opt-in sibling package, so the core library has no `react-native-gesture-handler` peer for an app that only animates buttons.
 
 A fully gesture-driven `Slider` is the canonical example that the core package can't build alone. The position of the thumb has to follow the touch X continuously, and that is what the adapter is for.
 
@@ -1676,7 +1676,7 @@ The `animate` flow is independent. A `Motion.View` can have both `animate={{ opa
 
 ## Reduced motion
 
-`layout` follows [`<MotionConfig reducedMotion>`](./motion-config.md). When reduced motion is active, the prop resolves to no builder, and changes snap. Inertia passes `undefined` to the component, not a `.duration(0)` builder, because Reanimated still tracks commits for a builder. The snap path is cheaper.
+`layout` follows [`<MotionConfig reducedMotion>`](https://rootnative.org/inertia/motion-config/). When reduced motion is active, the prop resolves to no builder, and changes snap. Inertia passes `undefined` to the component, not a `.duration(0)` builder, because Reanimated still tracks commits for a builder. The snap path is cheaper.
 
 ## Shared element transitions (`layoutId`)
 
@@ -1756,7 +1756,7 @@ Reanimated 4 removed `sharedTransitionTag` and `SharedTransition`. `layoutId` is
 ## Caveats
 
 - The wrapped component must render a native host view. Every `Motion.*` primitive does. If you wrap a custom component with `createMotionComponent(C)`, make sure that `C` renders a host view. Otherwise the prop does nothing.
-- A layout animation on a virtualized list item (a FlatList row) can conflict with the measurement passes of the list. Measure the result before you add `layout` to a row component. Use the [Perf bench](./perf-bench.md) screen to test it.
+- A layout animation on a virtualized list item (a FlatList row) can conflict with the measurement passes of the list. Measure the result before you add `layout` to a row component. Use the [Perf bench](https://rootnative.org/inertia/perf-bench/) screen to test it.
 
 ---
 
@@ -2031,7 +2031,7 @@ The hook returns `{ gesture, animatedStyle, swipeX, swipeY, isActive, reset }`. 
 
 ### Snap-back transition (`releaseTransition`)
 
-The snap-back to zero uses the library default spring. Pass `releaseTransition` to use your own, inline or as a `TransitionName` from the nearest [`<MotionConfig transitions={...}>`](./motion-config#named-transitions). That is how the reset joins a design-token motion system:
+The snap-back to zero uses the library default spring. Pass `releaseTransition` to use your own, inline or as a `TransitionName` from the nearest [`<MotionConfig transitions={...}>`](https://rootnative.org/inertia/motion-config/#named-transitions). That is how the reset joins a design-token motion system:
 
 ```tsx
 const swipe = useSwipe({
@@ -2143,7 +2143,7 @@ For elastic constraints, use `useDrag({ elastic })`. `usePan` hard-clamps becaus
 
 ## Scope: touch + mouse only
 
-All three hooks use `react-native-gesture-handler`, which reports touch and mouse events but **not keyboard** events. Some controls need keyboard accessibility next to drag: a Slider with arrow-key steps, a scrollbar with `PageUp` and `PageDown`, a range input. For those, use [`useTouchDrag`](./api/hooks#usetouchdragoptions) from `@rootnative/inertia/touch` instead. It's the PanResponder counterpart of `useDrag`. It's part of core, needs no `react-native-gesture-handler` peer, and composes with `onKeyDown` on the wrapping `View`. `onKeyDown` fires on web. For iOS and Android, see the [keyboard note](./api/hooks#usetouchdragoptions).
+All three hooks use `react-native-gesture-handler`, which reports touch and mouse events but **not keyboard** events. Some controls need keyboard accessibility next to drag: a Slider with arrow-key steps, a scrollbar with `PageUp` and `PageDown`, a range input. For those, use [`useTouchDrag`](https://rootnative.org/inertia/api/hooks/#usetouchdragoptions) from `@rootnative/inertia/touch` instead. It's the PanResponder counterpart of `useDrag`. It's part of core, needs no `react-native-gesture-handler` peer, and composes with `onKeyDown` on the wrapping `View`. `onKeyDown` fires on web. For iOS and Android, see the [keyboard note](https://rootnative.org/inertia/api/hooks/#usetouchdragoptions).
 
 The full ladder:
 
@@ -2176,7 +2176,7 @@ A separate package keeps the surface of core small and keeps the gesture-handler
 | Animate gradient stop colors, direction, or stop positions  | `MotionLinearGradient` (this package)                                                                        |
 | Change the **number** of stops                              | A remount via `key={...}` — the slot count is locked at mount                                                |
 | A radial or conic gradient                                  | Not covered — linear only; radial / conic are backlog, unscheduled                                           |
-| A gradient fill inside an SVG                               | `<Defs>` + `<LinearGradient>` from `react-native-svg`, referenced by `url(#id)` — see the [SVG page](./svg.mdx) |
+| A gradient fill inside an SVG                               | `<Defs>` + `<LinearGradient>` from `react-native-svg`, referenced by `url(#id)` — see the [SVG page](https://rootnative.org/inertia/svg/) |
 
 ## Install
 
@@ -2252,7 +2252,7 @@ Pass `initial` to override the values of the mount frame, so the component start
 
 ## Reduced motion
 
-`MotionLinearGradient` follows [`<MotionConfig reducedMotion>`](./motion-config.md) the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`.
+`MotionLinearGradient` follows [`<MotionConfig reducedMotion>`](https://rootnative.org/inertia/motion-config/) the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`.
 
 ## What this primitive doesn't do
 
@@ -2384,7 +2384,7 @@ Per-property transitions work the same as in the core primitives:
 />
 ```
 
-`transition` also accepts a [named transition](./motion-config.md#named-transitions) from the nearest `<MotionConfig transitions>`, top-level and per property: `transition="grow"` or `transition={{ stroke: 'ring-color' }}`.
+`transition` also accepts a [named transition](https://rootnative.org/inertia/motion-config/#named-transitions) from the nearest `<MotionConfig transitions>`, top-level and per property: `transition="grow"` or `transition={{ stroke: 'ring-color' }}`.
 
 ## `initial`
 
@@ -2410,11 +2410,11 @@ If you pass `initial.d`, its template must match the static `d`, the same rule a
 
 ## Reduced motion
 
-`MotionPath` follows [`<MotionConfig reducedMotion>`](./motion-config.md) the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`.
+`MotionPath` follows [`<MotionConfig reducedMotion>`](https://rootnative.org/inertia/motion-config/) the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`.
 
 ## Static export
 
-A static web export writes each component at its `initial` value, so a "draw" entrance that starts at `strokeDashoffset` equal to the path length ships hidden. On web, a `MotionPath` or another component of this package with `initial` marks itself with `data-entrance="svg"`. With the [entrance guard](./static-export.md) in your HTML shell, the path shows when the bundle doesn't run: at `opacity: 1` and `stroke-dashoffset: 0`, with its `transform` kept. You add nothing per path.
+A static web export writes each component at its `initial` value, so a "draw" entrance that starts at `strokeDashoffset` equal to the path length ships hidden. On web, a `MotionPath` or another component of this package with `initial` marks itself with `data-entrance="svg"`. With the [entrance guard](https://rootnative.org/inertia/static-export/) in your HTML shell, the path shows when the bundle doesn't run: at `opacity: 1` and `stroke-dashoffset: 0`, with its `transform` kept. You add nothing per path.
 
 ## Shapes — MotionCircle, MotionRect, MotionLine {#shapes}
 
@@ -2489,7 +2489,7 @@ TypeScript infers the prop keys from the wrapped component, so a typo in `animat
 ## What this package doesn't do
 
 - **Path resampling** between shapes with a different structure. Only a morph with the same template works. For the rest, remount with `key`.
-- **A gradient fill inside the SVG.** For a gradient fill, use `<Defs>` and `<LinearGradient>` from `react-native-svg`, and animate the stops with the patterns of [`MotionLinearGradient`](./gradients.mdx). The path only references the gradient by `url(#id)`.
+- **A gradient fill inside the SVG.** For a gradient fill, use `<Defs>` and `<LinearGradient>` from `react-native-svg`, and animate the stops with the patterns of [`MotionLinearGradient`](https://rootnative.org/inertia/gradients/). The path only references the gradient by `url(#id)`.
 - **Path command interpolation** (for example, a morph from an `L` to a `C`). Element-wise scalar interpolation is intentional. It's predictable, cheap, and matches what designers want 95% of the time.
 
 ## Path utilities
@@ -2766,7 +2766,7 @@ You can't:
 - ❌ Make a timing-based assertion, because there is no timer to advance
 - ❌ Snapshot the gesture-driven UI (`gesture.pressed`) without the matching React Native event first, because the mock doesn't simulate input
 
-For frame-level correctness, check by hand in the example app. There is a screen per primitive in [`example/screens/`](https://github.com/rootnative/inertia/tree/main/example/screens). Some behavior appears only on real hardware: dropped-frame parity, native `inset` shadow rendering, shared-element measurement, and the reflow cost of the layout keys. Those have a run procedure in [Device validation](./device-validation).
+For frame-level correctness, check by hand in the example app. There is a screen per primitive in [`example/screens/`](https://github.com/rootnative/inertia/tree/main/example/screens). Some behavior appears only on real hardware: dropped-frame parity, native `inset` shadow rendering, shared-element measurement, and the reflow cost of the layout keys. Those have a run procedure in [Device validation](https://rootnative.org/inertia/device-validation/).
 
 ## Migrating existing tests
 
@@ -2964,11 +2964,11 @@ Without an entry per layer, the layers inherit the top-level `transition`, or fa
 
 ### `style` must be a value, not a function
 
-Every `Motion.*` primitive **throws in dev** when `style` is a function. Otherwise the `createAnimatedComponent` wrapper of Reanimated would drop the function form `style={({ pressed }) => ...}`, which the `Pressable` of React Native accepts, with no message. Drive the press, focus, and hover styles through `gesture` (as above), or compute a conditional style once in render. See [primitives/pressable](../primitives/pressable#style-must-be-a-value-not-a-function) for the full caveat.
+Every `Motion.*` primitive **throws in dev** when `style` is a function. Otherwise the `createAnimatedComponent` wrapper of Reanimated would drop the function form `style={({ pressed }) => ...}`, which the `Pressable` of React Native accepts, with no message. Drive the press, focus, and hover styles through `gesture` (as above), or compute a conditional style once in render. See [primitives/pressable](https://rootnative.org/inertia/primitives/pressable/#style-must-be-a-value-not-a-function) for the full caveat.
 
 ### When the gesture drives sibling overlays — `useGesture`
 
-The `gesture` prop animates the _own_ style of the primitive. A focus ring as a sibling, an MD3 state-layer halo over the content, or a content tint on a child View are out of reach for the prop. [`useGesture`](../api/hooks#usegesturetransition) can reach them. It returns the same four progress shared values (0 to 1) that the prop is built on, plus a set of handlers to spread on a `Pressable`. Feed the shared values into as many `useAnimatedStyle` blocks as you need.
+The `gesture` prop animates the _own_ style of the primitive. A focus ring as a sibling, an MD3 state-layer halo over the content, or a content tint on a child View are out of reach for the prop. [`useGesture`](https://rootnative.org/inertia/api/hooks/#usegesturetransition) can reach them. It returns the same four progress shared values (0 to 1) that the prop is built on, plus a set of handlers to spread on a `Pressable`. Feed the shared values into as many `useAnimatedStyle` blocks as you need.
 
 ```tsx
 import { useGesture } from '@rootnative/inertia'
@@ -3046,7 +3046,7 @@ return <Animated.View style={[styles.card, animatedStyle]} />
 />
 ```
 
-The Reanimated config translates 1:1: `stiffness` becomes `tension`, `damping` becomes `friction`, and `mass` stays `mass`. See the [transition shapes](../transitions#porting-from-raw-reanimated-stiffness--damping) for the table.
+The Reanimated config translates 1:1: `stiffness` becomes `tension`, `damping` becomes `friction`, and `mass` stays `mass`. See the [transition shapes](https://rootnative.org/inertia/transitions/#porting-from-raw-reanimated-stiffness--damping) for the table.
 
 ## Toggle progress (Switch / Checkbox / Radio)
 
@@ -3105,7 +3105,7 @@ controller.transitionTo(checked ? 'on' : 'off')
 
 ### When one progress drives multiple sibling views — `useAnimation`
 
-`variants` lives on one Motion primitive. A real Switch or Checkbox is three or four views (a track, a thumb, a ripple halo) that all read the same progress. The pattern for that is [`useAnimation`](../api/hooks#useanimationtarget-transition), the general-purpose hook of Inertia that drives a `SharedValue<number>` toward a target with any transition. It shares the progress across as many `useAnimatedStyle` blocks as you need.
+`variants` lives on one Motion primitive. A real Switch or Checkbox is three or four views (a track, a thumb, a ripple halo) that all read the same progress. The pattern for that is [`useAnimation`](https://rootnative.org/inertia/api/hooks/#useanimationtarget-transition), the general-purpose hook of Inertia that drives a `SharedValue<number>` toward a target with any transition. It shares the progress across as many `useAnimatedStyle` blocks as you need.
 
 ```tsx
 import { useAnimation, useGesture } from '@rootnative/inertia'
@@ -3170,7 +3170,7 @@ What collapsed:
 
 ## Drag / pan / swipe
 
-The [`@rootnative/inertia-gestures`](../gestures-adapter) adapter covers these, with `usePanGesture` inside. The hooks return ready shared values that you wire into the same props. You need no `setNativeProps` and no manual `withDecay` after release.
+The [`@rootnative/inertia-gestures`](https://rootnative.org/inertia/gestures-adapter/) adapter covers these, with `usePanGesture` inside. The hooks return ready shared values that you wire into the same props. You need no `setNativeProps` and no manual `withDecay` after release.
 
 ```tsx
 import { useDrag } from '@rootnative/inertia-gestures'
@@ -3219,11 +3219,11 @@ const style = useAnimatedStyle(() => ({
 />
 ```
 
-The three `withRepeat` flags collapse into one shape. See [sequences and repeat](../sequences#repeat).
+The three `withRepeat` flags collapse into one shape. See [sequences and repeat](https://rootnative.org/inertia/sequences/#repeat).
 
 ### Indeterminate progress (a loop on a standalone shared value)
 
-Sometimes the loop has to drive a shared value that the rest of your component reads: an indeterminate `LinearProgress` slide, a `CircularProgress` rotation, an idle spinner whose rotation feeds several animated styles. Then there is no Motion primitive to hold `animate`. [`useAnimation`](../api/hooks#useanimationtarget-transition) carries the same repeat config to a standalone `SharedValue<number>`. Start the value at 0 with `{ from: 0 }`. Reanimated runs each turn of a loop from the value at its start, so a loop that starts at its target doesn't move.
+Sometimes the loop has to drive a shared value that the rest of your component reads: an indeterminate `LinearProgress` slide, a `CircularProgress` rotation, an idle spinner whose rotation feeds several animated styles. Then there is no Motion primitive to hold `animate`. [`useAnimation`](https://rootnative.org/inertia/api/hooks/#useanimationtarget-transition) carries the same repeat config to a standalone `SharedValue<number>`. Start the value at 0 with `{ from: 0 }`. Reanimated runs each turn of a loop from the value at its start, so a loop that starts at its target doesn't move.
 
 ```tsx
 import { useAnimation } from '@rootnative/inertia'
@@ -3248,7 +3248,7 @@ export function Spinner() {
 }
 ```
 
-The same shared value can feed a second `useAnimatedStyle` block (for example, a trailing dot whose opacity follows `rotation.value`). That is the gain over `Motion.View animate={{ rotate: 360 }}`: one driver, many consumers. When the component unmounts, the hook cancels the animation, so you write no `cancelAnimation` code. To start the loop from an event instead of on mount, use [`useAnimator`](../api/hooks#useanimator) on a [`useMotionValue(0)`](../api/hooks#usemotionvalueinitial).
+The same shared value can feed a second `useAnimatedStyle` block (for example, a trailing dot whose opacity follows `rotation.value`). That is the gain over `Motion.View animate={{ rotate: 360 }}`: one driver, many consumers. When the component unmounts, the hook cancels the animation, so you write no `cancelAnimation` code. To start the loop from an event instead of on mount, use [`useAnimator`](https://rootnative.org/inertia/api/hooks/#useanimator) on a [`useMotionValue(0)`](https://rootnative.org/inertia/api/hooks/#usemotionvalueinitial).
 
 ## Custom easing
 
@@ -3310,7 +3310,7 @@ If you have an `AnimatePresence` from another library, swap the import:
   }
 ```
 
-`<Presence>` applies `pointerEvents: 'none'` to an exiting child for you, so the "two taps to open the popover again" defect doesn't happen. See [Presence](../presence) for the full contract.
+`<Presence>` applies `pointerEvents: 'none'` to an exiting child for you, so the "two taps to open the popover again" defect doesn't happen. See [Presence](https://rootnative.org/inertia/presence/) for the full contract.
 
 ## When _not_ to migrate
 
@@ -3318,8 +3318,8 @@ Some patterns are still better as raw Reanimated:
 
 - **Frame-by-frame data visualization.** A d3-style chart reads shared values inside `useDerivedValue` and feeds them into SVG props. The public surface of Inertia targets `style` keys. SVG attribute interpolation lives in the hooks layer or in raw Reanimated.
 - **A custom physics simulation.** Anything where you use the `withDecay` callback signatures, `cancelAnimation`, or `runOnUI` directly. Use the hooks.
-- **A shared element that carries more than the standard key set.** The [`layout` prop and `layoutId`](../layout) cover layout and hero transitions, including window-coordinate measurement across parents with different offsets, and a style carry for `opacity`, `borderRadius`, and the color keys. The carried set is fixed and has no configuration. So a hero that must interpolate something else (padding, border width, a gradient) between screens is still a job for raw Reanimated.
-- **A slider or continuous gesture UI with unusual requirements.** [`useDrag`](../gestures-adapter) and [`useTouchDrag`](../api/hooks#usetouchdragoptions) cover the standard drag and slider shapes. Keep the hand-written PanResponder and `useSharedValue` flow only when you need custom gesture arbitration that those hooks don't express.
+- **A shared element that carries more than the standard key set.** The [`layout` prop and `layoutId`](https://rootnative.org/inertia/layout/) cover layout and hero transitions, including window-coordinate measurement across parents with different offsets, and a style carry for `opacity`, `borderRadius`, and the color keys. The carried set is fixed and has no configuration. So a hero that must interpolate something else (padding, border width, a gradient) between screens is still a job for raw Reanimated.
+- **A slider or continuous gesture UI with unusual requirements.** [`useDrag`](https://rootnative.org/inertia/gestures-adapter/) and [`useTouchDrag`](https://rootnative.org/inertia/api/hooks/#usetouchdragoptions) cover the standard drag and slider shapes. Keep the hand-written PanResponder and `useSharedValue` flow only when you need custom gesture arbitration that those hooks don't express.
 
 The hooks layer has the same shape as Reanimated on purpose, so a move down doesn't feel like a change of tools.
 
@@ -3327,7 +3327,7 @@ The hooks layer has the same shape as Reanimated on purpose, so a move down does
 
 The Reanimated mock that ships with Jest is **static-render only**. Animations don't run, and `useAnimatedStyle` captures the values at rest. After a migration, your existing tests assert against the `initial` styles by default, which is usually wrong.
 
-Inertia ships a test helper that flushes animations to their target state in one call. See [Testing](../testing) for the API.
+Inertia ships a test helper that flushes animations to their target state in one call. See [Testing](https://rootnative.org/inertia/testing/) for the API.
 
 ## Stuck?
 
@@ -3342,7 +3342,7 @@ The hooks are the escape hatch. Use them when you need imperative control beyond
 The value-layer hooks (`useMotionValue`, `useSpring`, `useBooleanSpring`, `useTransform`, `useShadow`, `useColorTransition`, `useInterpolatedStyle`, `useScroll`, `useHideOnScroll`, `useInView`, `useValueChange`) compose with `useAnimatedStyle` and every other Reanimated primitive. They return real shared values, not wrapped abstractions. `useShadow`, `useColorTransition`, and `useInterpolatedStyle` return an animated style fragment instead. Use the hooks when a gesture or a scroll drives an animation, or when the animation must live outside the declarative `animate` flow.
 
 :::note Unmount cleanup
-`useMotionValue`, `useSpring`, `useBooleanSpring`, and `useAnimation` cancel an animation in flight on unmount. So an animation that still settles, or a `repeat: 'infinite'` animation, stops its worklet when its component is gone. You don't need a manual `cancelAnimation` cleanup effect for that case. To cancel while the component stays mounted, import `cancelAnimation` from the [`/reanimated`](./reanimated-interop) interop subpath and call it yourself. The `Motion.*` primitives get the same unmount cleanup for their internal shared values.
+`useMotionValue`, `useSpring`, `useBooleanSpring`, and `useAnimation` cancel an animation in flight on unmount. So an animation that still settles, or a `repeat: 'infinite'` animation, stops its worklet when its component is gone. You don't need a manual `cancelAnimation` cleanup effect for that case. To cancel while the component stays mounted, import `cancelAnimation` from the [`/reanimated`](https://rootnative.org/inertia/api/reanimated-interop/) interop subpath and call it yourself. The `Motion.*` primitives get the same unmount cleanup for their internal shared values.
 :::
 
 ## `useMotionValue(initial)`
@@ -3427,9 +3427,9 @@ function Chained() {
 | ----------------------------------------------------------------------------------------------- | --------------------- |
 | `useSpring(target: number \| SharedValue<number>, config?: SpringTransition \| TransitionName)` | `SharedValue<number>` |
 
-`config` accepts every field of [`SpringTransition`](../transitions): `tension`, `friction`, `mass`, and `velocity`. The raw `stiffness` and `damping` names of Reanimated are never accepted. That conversion is private to the library.
+`config` accepts every field of [`SpringTransition`](https://rootnative.org/inertia/transitions/): `tension`, `friction`, `mass`, and `velocity`. The raw `stiffness` and `damping` names of Reanimated are never accepted. That conversion is private to the library.
 
-`config` also accepts a [named transition](../motion-config#named-transitions). The hook is spring-only, so the name must be registered as a spring. A timing, decay, or no-animation name warns in dev and falls back to the default spring. Use `useAnimation` to honor the registered type. The same applies to `useBooleanSpring`.
+`config` also accepts a [named transition](https://rootnative.org/inertia/motion-config/#named-transitions). The hook is spring-only, so the name must be registered as a spring. A timing, decay, or no-animation name warns in dev and falls back to the default spring. Use `useAnimation` to honor the registered type. The same applies to `useBooleanSpring`.
 
 The hook honours reduced motion. Under `<MotionConfig reducedMotion>`, the hook assigns the target to the output directly, with no spring, on both the plain-number path and the shared-value path. The same applies to `useBooleanSpring`.
 
@@ -3638,7 +3638,7 @@ The hook is a pure interpolator. It doesn't animate on its own. Drive `progress`
 
 ## `useColorCascade(rest, layers, options?)`
 
-Composites a **stack of color layers in priority order** over a base `rest` color. Each layer owns its own `progress` shared value and blends toward its color as that progress rises. At equal progress, a later layer wins over an earlier one. This is the value-layer form of the same fixed-priority cascade that the [`gesture` prop](../gestures) uses (Decision 5), for state colors that don't come from gestures: error, selected, activated, dragged.
+Composites a **stack of color layers in priority order** over a base `rest` color. Each layer owns its own `progress` shared value and blends toward its color as that progress rises. At equal progress, a later layer wins over an earlier one. This is the value-layer form of the same fixed-priority cascade that the [`gesture` prop](https://rootnative.org/inertia/gestures/) uses (Decision 5), for state colors that don't come from gestures: error, selected, activated, dragged.
 
 ```tsx
 import { Motion, useBooleanSpring, useColorCascade } from '@rootnative/inertia'
@@ -3796,7 +3796,7 @@ The hook reads `from` once, on mount. To start a loop from an event instead of o
 
 The hook runs the animation again whenever `target` changes or the structural signature of the transition changes. A new literal on each render (`{ type: 'timing', duration: 200 }` rebuilt on every call) doesn't fire it again. Only a structural change does. Reduced motion (`<MotionConfig reducedMotion>`) collapses the transition to `'no-animation'` and snaps the value.
 
-`transition` also accepts a [named transition](../motion-config#named-transitions). Unlike the spring-only hooks, this hook honors the type of the registered config, whatever it is.
+`transition` also accepts a [named transition](https://rootnative.org/inertia/motion-config/#named-transitions). Unlike the spring-only hooks, this hook honors the type of the registered config, whatever it is.
 
 **`useAnimation` vs `useSpring`.** They overlap on the spring case. `useAnimation(target, { type: 'spring', ... })` and `useSpring(target, { ... })` make the same animation. Prefer `useSpring` when you only want spring physics. It also accepts a `SharedValue<number>` as the target, for smoothing that reacts on the UI thread (a gesture-driven source). `useAnimation` is the general-purpose hook. It accepts any `TransitionConfig`, including `timing`, `decay`, `no-animation`, and `repeat`, but only the JS thread drives it.
 
@@ -3824,7 +3824,7 @@ function HoverCard() {
 
 It exists because the hand-written escape hatch, `value.value = resolveTransition(config, to)` from an event handler, has two traps that `useAnimator` closes:
 
-- **Named transitions resolve.** A [named transition](../motion-config#named-transitions) from the nearest `<MotionConfig transitions>` works here the same as on the `transition` prop or in `useAnimation`. A bare `resolveTransition` call can't reach the registry, because names resolve through context. So an imperative call site would otherwise rebuild a config that the provider already owns.
+- **Named transitions resolve.** A [named transition](https://rootnative.org/inertia/motion-config/#named-transitions) from the nearest `<MotionConfig transitions>` works here the same as on the `transition` prop or in `useAnimation`. A bare `resolveTransition` call can't reach the registry, because names resolve through context. So an imperative call site would otherwise rebuild a config that the provider already owns.
 - **Reduced motion is respected.** The write goes through the same `'no-animation'` downgrade that `useAnimation` applies under `<MotionConfig reducedMotion>`. A hand-written `resolveTransition` write skips that accessibility setting with no warning. This hook fixes that correctness defect.
 
 The returned callback has a **stable identity for the lifetime of the component**. It reads the registry and the reduced-motion flag from refs at call time. So neither a provider that publishes a new `transitions` map nor a reduced-motion change gives you a new function. Put it in a memoized handler or a `useCallback` dependency list, and nothing churns. The read at call time also means that a write always resolves against the registry _when the event fires_, not the one from render.
@@ -3890,7 +3890,7 @@ const restingY = useDerivedValue(() =>
 
 Each scroll event updates the end, so a change of the content size shows at the next scroll event. On iOS, the end leaves out the safe-area inset that `contentInsetAdjustmentBehavior="automatic"` adds, because the scroll event doesn't carry it. Keep the default `'never'` and add the inset as padding in `contentContainerStyle`.
 
-Set `scrollEventThrottle={16}` on a `Motion.ScrollView` for steady 60 Hz updates. Without it, Android can send events less often than iOS. [`Motion.FlatList`](../primitives/flat-list) needs no such prop, because its default throttle is 1. Use `Motion.FlatList` when the list is so long that a mount of every row costs more than the animation.
+Set `scrollEventThrottle={16}` on a `Motion.ScrollView` for steady 60 Hz updates. Without it, Android can send events less often than iOS. [`Motion.FlatList`](https://rootnative.org/inertia/primitives/flat-list/) needs no such prop, because its default throttle is 1. Use `Motion.FlatList` when the list is so long that a mount of every row costs more than the animation.
 
 ## `useHideOnScroll(offset, { distance })`
 
@@ -4006,7 +4006,7 @@ Options:
 
 On **web**, the hook uses `IntersectionObserver`, so the ref is all that it needs.
 
-On **native**, there is no such API, so the element must sit inside a [`Motion.ScrollView`](../primitives/scroll-view) or a [`Motion.FlatList`](../primitives/flat-list). Those publish their scroll offset and their visible length. The hook measures the element once and then does the arithmetic on the UI thread. The nesting depth doesn't matter. The measurement is in window coordinates, so an element at any depth reports correctly.
+On **native**, there is no such API, so the element must sit inside a [`Motion.ScrollView`](https://rootnative.org/inertia/primitives/scroll-view/) or a [`Motion.FlatList`](https://rootnative.org/inertia/primitives/flat-list/). Those publish their scroll offset and their visible length. The hook measures the element once and then does the arithmetic on the UI thread. The nesting depth doesn't matter. The measurement is in window coordinates, so an element at any depth reports correctly.
 
 The hook reads the offset from the animated ref of the container, not from its `onScroll` prop. That prop stays free, so `useScroll` and `useInView` can drive the same container.
 
@@ -4028,7 +4028,7 @@ The hook reads the offset from the animated ref of the container, not from its `
 
 ## `useGesture(transition?)`
 
-The hook form of the [`gesture` prop](../gestures). Use it when the gesture state of one Pressable must drive several animated views: a focus ring as a sibling, an MD3 state-layer halo over the content, a content tint and a separate icon-color animation. The prop form animates only the own style of the primitive. The hook gives you the progress shared values (0 to 1) to feed into any number of `useAnimatedStyle` blocks.
+The hook form of the [`gesture` prop](https://rootnative.org/inertia/gestures/). Use it when the gesture state of one Pressable must drive several animated views: a focus ring as a sibling, an MD3 state-layer halo over the content, a content tint and a separate icon-color animation. The prop form animates only the own style of the primitive. The hook gives you the progress shared values (0 to 1) to feed into any number of `useAnimatedStyle` blocks.
 
 ```tsx
 import { useGesture } from '@rootnative/inertia'
@@ -4096,7 +4096,7 @@ Returns:
 | ----------------- | --------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `pressed`         | `SharedValue<number>`       | 0↔1 progress for the pressed layer.                                                                                                                                        |
 | `focused`         | `SharedValue<number>`       | 0↔1 progress for any focus modality.                                                                                                                                       |
-| `focusVisible`    | `SharedValue<number>`       | 0↔1 progress for a focus that shows a ring (W3C `:focus-visible`; on web the browser decides, see [Gestures](../gestures.md#focusvisible-follows-the-browser-on-web)).     |
+| `focusVisible`    | `SharedValue<number>`       | 0↔1 progress for a focus that shows a ring (W3C `:focus-visible`; on web the browser decides, see [Gestures](https://rootnative.org/inertia/gestures/#focusvisible-follows-the-browser-on-web)).     |
 | `hovered`         | `SharedValue<number>`       | 0↔1 progress for hover (web only — stays at 0 on native).                                                                                                                  |
 | `handlers`        | `UseGestureHandlers`        | `{ onPressIn, onPressOut, onHoverIn, onHoverOut, onFocus, onBlur }`. Spread on a `Pressable` that is a real control. If you call `onFocus` yourself, pass the focus event. |
 | `pointerHandlers` | `UseGesturePointerHandlers` | `{ onPointerEnter, onPointerLeave, onFocus, onBlur }`. The same callbacks by reference, keyed for a plain `View`. No press pair.                                           |
@@ -4105,7 +4105,7 @@ The transitions have the same shape as the `transition` that goes with the `gest
 
 - `useGesture({ type: 'timing', duration: 150 })`: the same config for every layer.
 - `useGesture({ pressed: {...}, hovered: {...}, focused: {...}, focusVisible: {...} })`: one config per layer.
-- Both positions accept a [named transition](../motion-config#named-transitions): `useGesture('state-press')` or `useGesture({ pressed: 'state-press' })`.
+- Both positions accept a [named transition](https://rootnative.org/inertia/motion-config/#named-transitions): `useGesture('state-press')` or `useGesture({ pressed: 'state-press' })`.
 - A layer with no explicit transition falls back to the library default spring.
 - The hook respects `<MotionConfig reducedMotion>`. When reduced motion is active, every transition collapses to `'no-animation'`, and the progress snaps instead of interpolating.
 
@@ -4164,7 +4164,7 @@ function SwitchHalo({ disabled }: { disabled?: boolean }) {
 | `rest`         | Base values, applied when no other layer is active. Missing keys default to `0` (numeric) / `'transparent'` (color).                                                                               |
 | `hovered`      | Web-only hover. No-op on native.                                                                                                                                                                   |
 | `focused`      | Any focus modality (mouse, touch, keyboard).                                                                                                                                                       |
-| `focusVisible` | A focus that shows a ring (W3C `:focus-visible`; on web the browser decides, see [Gestures](../gestures.md#focusvisible-follows-the-browser-on-web)). On native, behaves identically to `focused`. |
+| `focusVisible` | A focus that shows a ring (W3C `:focus-visible`; on web the browser decides, see [Gestures](https://rootnative.org/inertia/gestures/#focusvisible-follows-the-browser-on-web)). On native, behaves identically to `focused`. |
 | `pressed`      | Active touch / pointer-down.                                                                                                                                                                       |
 | `disabled`     | Gated by `options.disabled`. Overrides every gesture layer when active; per-layer transitions don't apply (top-level transition or default spring).                                                |
 
@@ -4236,7 +4236,7 @@ The controller keeps its identity. The hook returns the same object across rende
 
 Don't set `controller` and `animate` on the same primitive. The controller drives the animation, and the primitive ignores `animate` (with a warning in dev).
 
-See [Variants](../variants) for the props-side usage.
+See [Variants](https://rootnative.org/inertia/variants/) for the props-side usage.
 
 ## `useMotionConfig()`
 
@@ -4266,7 +4266,7 @@ function MyVideoIntro() {
 }
 ```
 
-Every Motion primitive uses this hook to decide whether to swap transitions for `'no-animation'`. In `'user'` mode, it reads the OS setting once, at app start. A change of the setting while the app runs takes effect on the next launch. A change of the `reducedMotion` prop re-renders at once. See [Reading the resolved value](../motion-config#reading-the-resolved-value).
+Every Motion primitive uses this hook to decide whether to swap transitions for `'no-animation'`. In `'user'` mode, it reads the OS setting once, at app start. A change of the setting while the app runs takes effect on the next launch. A change of the `reducedMotion` prop re-renders at once. See [Reading the resolved value](https://rootnative.org/inertia/motion-config/#reading-the-resolved-value).
 
 ## `usePresence()`
 
@@ -4285,11 +4285,11 @@ function CustomExitable() {
 
 A call to `usePresence()` also tells `<Presence>` that the child has a consumer. The child then stays mounted after it departs, until `safeToRemove()` runs or until every `Motion.*` under it finishes its exit. `Presence` removes a departing child with no consumer and no `Motion.*` at once. A component that reads only `isPresent`, and never calls `safeToRemove()`, doesn't hold a child that has a `Motion.*` inside it.
 
-See [Presence](../presence) for the higher-level prop-driven usage.
+See [Presence](https://rootnative.org/inertia/presence/) for the higher-level prop-driven usage.
 
 ## `buildReleaseAnimation(transition, toValue, callback?)`
 
-A worklet-safe builder for a single-step animation. It mirrors a subset of [`resolveTransition`](./transition-utilities.md#resolvetransitionconfig-tovalue-callback) for the UI-thread path, where you pick the transition config at gesture release, not at render. It supports `spring`, `timing`, `decay`, and `no-animation`. It doesn't support a sequence, a top-level `repeat`, or the automatic worklet wrap of an easing function.
+A worklet-safe builder for a single-step animation. It mirrors a subset of [`resolveTransition`](https://rootnative.org/inertia/api/transition-utilities/#resolvetransitionconfig-tovalue-callback) for the UI-thread path, where you pick the transition config at gesture release, not at render. It supports `spring`, `timing`, `decay`, and `no-animation`. It doesn't support a sequence, a top-level `repeat`, or the automatic worklet wrap of an easing function.
 
 ```ts
 import { buildReleaseAnimation } from '@rootnative/inertia'
@@ -4470,7 +4470,7 @@ The Motion primitives are built on these JS-thread resolver functions. The root 
 
 Use this layer when a component animates something that the core primitives can't reach (SVG props, gradient stops, any target that isn't `style`), and you still want it to accept the standard `transition={{ type: 'spring', tension: 180 }}` shape instead of your own config.
 
-All of them run on the **JS thread**. Call them from render, an effect, or an event handler, and assign the result to a shared value. The baked animation runs on the UI thread. The resolution never happens at frame time. To pick a transition inside a gesture-release **worklet**, see [`buildReleaseAnimation`](./hooks.md#buildreleaseanimationtransition-tovalue-callback), the UI-thread counterpart of `resolveTransition`.
+All of them run on the **JS thread**. Call them from render, an effect, or an event handler, and assign the result to a shared value. The baked animation runs on the UI thread. The resolution never happens at frame time. To pick a transition inside a gesture-release **worklet**, see [`buildReleaseAnimation`](https://rootnative.org/inertia/api/hooks/#buildreleaseanimationtransition-tovalue-callback), the UI-thread counterpart of `resolveTransition`.
 
 ## `resolveTransition(config, toValue, callback?)`
 
@@ -4635,13 +4635,13 @@ cubicBezier('cubic-bezier(0.2, 0, 0, 1)') // design-token form
 cubicBezier('ease-out')
 ```
 
-It returns exactly what `timing.easing` accepts: the bezier factory of Reanimated, which `ensureWorkletEasing` handles like every other easing input. So it works in the `transition` prop, in [named transitions](../motion-config#named-transitions), and everywhere else that the resolvers on this page take a config. Invalid input throws: `x1` and `x2` must be finite and within `[0, 1]`. An unsupported token (`step-start`, `linear(...)`) throws too. Inertia doesn't approximate it.
+It returns exactly what `timing.easing` accepts: the bezier factory of Reanimated, which `ensureWorkletEasing` handles like every other easing input. So it works in the `transition` prop, in [named transitions](https://rootnative.org/inertia/motion-config/#named-transitions), and everywhere else that the resolvers on this page take a config. Invalid input throws: `x1` and `x2` must be finite and within `[0, 1]`. An unsupported token (`step-start`, `linear(...)`) throws too. Inertia doesn't approximate it.
 
-See [Transitions → cubicBezier](../transitions#cubicbezier--css-easing-tokens) for the token-file workflow.
+See [Transitions → cubicBezier](https://rootnative.org/inertia/transitions/#cubicbezier--css-easing-tokens) for the token-file workflow.
 
 ## `resolveNamedTransition(input, registry)`
 
-Resolves a `TransitionConfig | TransitionName` input into a concrete config. A config object passes through unchanged. Inertia looks a name up in `registry`. An unknown name warns in dev and falls back to the library default spring. Pair it with `useNamedTransitions()`, which reads the merged registry of the nearest [`<MotionConfig transitions>`](../motion-config#named-transitions). Then a custom component accepts a registered name wherever it accepts a config:
+Resolves a `TransitionConfig | TransitionName` input into a concrete config. A config object passes through unchanged. Inertia looks a name up in `registry`. An unknown name warns in dev and falls back to the library default spring. Pair it with `useNamedTransitions()`, which reads the merged registry of the nearest [`<MotionConfig transitions>`](https://rootnative.org/inertia/motion-config/#named-transitions). Then a custom component accepts a registered name wherever it accepts a config:
 
 ```tsx
 import {
@@ -4743,16 +4743,16 @@ The symptom depended on the transition, and that made it hard to find. `withTimi
 **Reanimated 4.5 fixed the color table.** Every Reanimated that Inertia accepts (4.5, 4.7 and 4.8) has that fix, so the keyword now animates like any other name. `TRANSPARENT` stays exported for two reasons. It is `'rgba(0, 0, 0, 0)'`, the same color with an unambiguous spelling. And it stays the safe seed for code that can also run against an older Reanimated.
 
 :::note
-Only a value passed to `withSpring` or `withTiming` is affected. `interpolateColor` parses `'transparent'` correctly. So a component that interpolates colors itself ([`useShadow`](./hooks.md#useshadow-from-to-progress-), [`useColorTransition`](./hooks.md#usecolortransitionprogress-from-to-options), the `gesture` cascade) can use the keyword.
+Only a value passed to `withSpring` or `withTiming` is affected. `interpolateColor` parses `'transparent'` correctly. So a component that interpolates colors itself ([`useShadow`](https://rootnative.org/inertia/api/hooks/#useshadow-from-to-progress-), [`useColorTransition`](https://rootnative.org/inertia/api/hooks/#usecolortransitionprogress-from-to-options), the `gesture` cascade) can use the keyword.
 :::
 
 ## Which layer to use
 
 | You're writing…                                                     | Use                                                                                    |
 | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| a component with declarative `animate` props over a `style` target  | [`createMotionComponent`](./create-motion-component.md) — no resolver calls needed     |
+| a component with declarative `animate` props over a `style` target  | [`createMotionComponent`](https://rootnative.org/inertia/api/create-motion-component/) — no resolver calls needed     |
 | a component animating non-`style` props (SVG, gradients, text runs) | `resolveAnimatableValue` (full grammar) or `resolveTransition` (single targets)        |
-| a gesture-release worklet picking a transition on the UI thread     | [`buildReleaseAnimation`](./hooks.md#buildreleaseanimationtransition-tovalue-callback) |
+| a gesture-release worklet picking a transition on the UI thread     | [`buildReleaseAnimation`](https://rootnative.org/inertia/api/hooks/#buildreleaseanimationtransition-tovalue-callback) |
 | a manual `withTiming` call with consumer-supplied easing            | `ensureWorkletEasing`                                                                  |
 | a color shared value with no starting value to seed from            | `TRANSPARENT`                                                                          |
 
@@ -4808,7 +4808,7 @@ Everything is a **pure re-export** from `react-native-reanimated`, under its ori
 The root entry also exports `SharedValue` (`import type { SharedValue } from '@rootnative/inertia'`). Every value-layer hook returns one, so the type is part of the own surface of Inertia. Use the root export when you only need the type. Use this subpath when you also need the runtime primitives.
 
 :::note You rarely need `Animated.View` as a host
-`Animated` is here for `createAnimatedComponent` on a **third-party** component, and for a rare custom need. You do **not** need `Animated.View` (or `Animated.Text`, …) to render an animated-style fragment from `useColorTransition`, `useShadow`, `useInterpolatedStyle`, or `useColorCascade`. A `Motion.View` with no props is already a [zero-cost plain host](../primitives#plain-host-zero-cost-pass-through) for that, with no extra Reanimated import. Use `Animated.*` only when you own a hand-written `useAnimatedStyle` or `useAnimatedProps` worklet (the case at the top of this page).
+`Animated` is here for `createAnimatedComponent` on a **third-party** component, and for a rare custom need. You do **not** need `Animated.View` (or `Animated.Text`, …) to render an animated-style fragment from `useColorTransition`, `useShadow`, `useInterpolatedStyle`, or `useColorCascade`. A `Motion.View` with no props is already a [zero-cost plain host](https://rootnative.org/inertia/primitives/#plain-host-zero-cost-pass-through) for that, with no extra Reanimated import. Use `Animated.*` only when you own a hand-written `useAnimatedStyle` or `useAnimatedProps` worklet (the case at the top of this page).
 :::
 
 ## Why the names don't change
@@ -4821,9 +4821,9 @@ For the same reason, your project still needs `react-native-reanimated` installe
 
 The animation factories (`withTiming`, `withSpring`, `withDecay`, `withSequence`) are not re-exported. To start an animation, use the vocabulary of Inertia:
 
-- declaratively: the `animate` prop, or [`useAnimation`, `useSpring`, and `useBooleanSpring`](./hooks.md);
-- imperatively from the JS thread: [`resolveTransition`](./transition-utilities.md#resolvetransitionconfig-tovalue-callback);
-- from inside a gesture worklet: [`buildReleaseAnimation`](./hooks.md#buildreleaseanimationtransition-tovalue-callback).
+- declaratively: the `animate` prop, or [`useAnimation`, `useSpring`, and `useBooleanSpring`](https://rootnative.org/inertia/api/hooks/);
+- imperatively from the JS thread: [`resolveTransition`](https://rootnative.org/inertia/api/transition-utilities/#resolvetransitionconfig-tovalue-callback);
+- from inside a gesture worklet: [`buildReleaseAnimation`](https://rootnative.org/inertia/api/hooks/#buildreleaseanimationtransition-tovalue-callback).
 
 All of those accept the standard `TransitionConfig` shape, including named transitions. That is the point. If this subpath re-exported `withTiming`, custom components would grow ad-hoc `{ duration, easing }` configs that skip the reduced-motion gate and the named-transition registry. When you want a `with*` factory, use the resolver that matches your thread instead.
 
@@ -4871,7 +4871,7 @@ function Fade({ transition }: FadeProps) {
 
 ### `MotionComponentProps<C, V>`
 
-All the props of a Motion primitive: the props of `C` without `style`, plus `MotionProps`, plus an animated `style` and a `ref`. Here `C` is the component type, not its props. This is the props type of the components that [`createMotionComponent`](./create-motion-component.md) makes.
+All the props of a Motion primitive: the props of `C` without `style`, plus `MotionProps`, plus an animated `style` and a `ref`. Here `C` is the component type, not its props. This is the props type of the components that [`createMotionComponent`](https://rootnative.org/inertia/api/create-motion-component/) makes.
 
 ```ts
 import type { View } from 'react-native'
@@ -4889,15 +4889,15 @@ The value of `initial`, `animate`, `exit`, and each `gesture` sub-state. It cont
 - `boxShadow` takes a `BoxShadowInput` and doesn't accept a sequence.
 - `transform` takes the array that the style prop of `C` declares.
 
-See [Animatable properties](../primitives/index.md#animatable-properties) for the key list.
+See [Animatable properties](https://rootnative.org/inertia/primitives/#animatable-properties) for the key list.
 
 ### `VariantsMap<C>`
 
-`Record<string, AnimateStyle<C>>`. The type of the `variants` prop: state names to animate targets. See [Variants](../variants.md).
+`Record<string, AnimateStyle<C>>`. The type of the `variants` prop: state names to animate targets. See [Variants](https://rootnative.org/inertia/variants/).
 
 ### `VariantController<K>`
 
-The value that [`useVariants`](./hooks.md#usevariantsvariants-initial) returns, and the type of the `controller` prop. `K` is the union of the variant names.
+The value that [`useVariants`](https://rootnative.org/inertia/api/hooks/#usevariantsvariants-initial) returns, and the type of the `controller` prop. `K` is the union of the variant names.
 
 ```ts
 interface VariantController<K extends string = string> {
@@ -4910,7 +4910,7 @@ The interface has one more member, `subscribe`. It's internal. Don't call it.
 
 ### `GestureSubStates<C>`
 
-The value of the `gesture` prop: an `AnimateStyle<C>` for each of `pressed`, `focused`, `focusVisible`, and `hovered`. All four are optional. See [Gestures](../gestures.md) for the priority order.
+The value of the `gesture` prop: an `AnimateStyle<C>` for each of `pressed`, `focused`, `focusVisible`, and `hovered`. All four are optional. See [Gestures](https://rootnative.org/inertia/gestures/) for the priority order.
 
 ### `AnimationCallbackInfo<S>`
 
@@ -4928,7 +4928,7 @@ interface AnimationCallbackInfo<S> {
 }
 ```
 
-For the terminal `'animation'` phase of a transform key, `key` is `'transform'`, not the axis. See [`onAnimationEnd`](../sequences.md#onanimationend) for when each phase fires.
+For the terminal `'animation'` phase of a transform key, `key` is `'transform'`, not the axis. See [`onAnimationEnd`](https://rootnative.org/inertia/sequences/#onanimationend) for when each phase fires.
 
 ### `BoxShadowInput`
 
@@ -4952,7 +4952,7 @@ const steps: SequenceStep<number>[] = [
 ]
 ```
 
-See [Sequences and repeat](../sequences.md).
+See [Sequences and repeat](https://rootnative.org/inertia/sequences/).
 
 ### `RepeatConfig`
 
@@ -4963,19 +4963,19 @@ type RepeatConfig =
   number | 'infinite' | { count: number | 'infinite'; alternate?: boolean }
 ```
 
-`count` is the total number of passes, including the first pass. A count less than `1` plays the animation one time and warns in development. `alternate` is `true` by default. It has no effect on a sequence. See [Repeat](../sequences.md#repeat).
+`count` is the total number of passes, including the first pass. A count less than `1` plays the animation one time and warns in development. `alternate` is `true` by default. It has no effect on a sequence. See [Repeat](https://rootnative.org/inertia/sequences/#repeat).
 
 ### `PerPropertyTransition<S>`
 
-A map from animate keys to a `TransitionInput`. It is the per-property form of the `transition` prop. A per-property entry overrides the top-level transition for that key. See [Top-level vs per-property](../transitions.md#top-level-vs-per-property).
+A map from animate keys to a `TransitionInput`. It is the per-property form of the `transition` prop. A per-property entry overrides the top-level transition for that key. See [Top-level vs per-property](https://rootnative.org/inertia/transitions/#top-level-vs-per-property).
 
 ### `EasingInput`
 
-`EasingFunction | EasingFunctionFactory`. The value of `easing` on a timing transition: a plain `(t) => number` function, or the factory object that Reanimated 4 builders such as `Easing.bezier(...)` return. Inertia unwraps the factory. See [Easing input shape](../transitions.md#easing-input-shape).
+`EasingFunction | EasingFunctionFactory`. The value of `easing` on a timing transition: a plain `(t) => number` function, or the factory object that Reanimated 4 builders such as `Easing.bezier(...)` return. Inertia unwraps the factory. See [Easing input shape](https://rootnative.org/inertia/transitions/#easing-input-shape).
 
 ### `NamedTransitions`
 
-`Partial<Record<TransitionName, TransitionConfig>>`. The value of `<MotionConfig transitions>`: a registry of named transitions. See [Named transitions](../motion-config.md#named-transitions).
+`Partial<Record<TransitionName, TransitionConfig>>`. The value of `<MotionConfig transitions>`: a registry of named transitions. See [Named transitions](https://rootnative.org/inertia/motion-config/#named-transitions).
 
 ## `MotionConfig`
 
@@ -4993,13 +4993,13 @@ The props of `<MotionConfig>`: `reducedMotion?: ReducedMotion`, `transitions?: N
 
 ### `MotionConfigValue`
 
-The value that [`useMotionConfig`](./hooks.md#usemotionconfig) returns: `reducedMotion` and `transitions`. `transitions` is the merged registry of all ancestor providers. The nearest provider wins for each name.
+The value that [`useMotionConfig`](https://rootnative.org/inertia/api/hooks/#usemotionconfig) returns: `reducedMotion` and `transitions`. `transitions` is the merged registry of all ancestor providers. The nearest provider wins for each name.
 
 ## `<Presence>` and `<Stagger>`
 
 ### `PresenceContextValue`
 
-The value that [`usePresence`](./hooks.md#usepresence) returns when the component is inside a `<Presence>`. The hook returns `null` outside a `<Presence>`.
+The value that [`usePresence`](https://rootnative.org/inertia/api/hooks/#usepresence) returns when the component is inside a `<Presence>`. The hook returns `null` outside a `<Presence>`.
 
 ```ts
 interface PresenceContextValue {
@@ -5012,29 +5012,29 @@ interface PresenceContextValue {
 
 ### `StaggerProps`
 
-The props of `<Stagger>`: `interval`, `delay?`, `from?: 'first' | 'last'`, `enabled?`, and `children`. See [Stagger](../stagger.md#props).
+The props of `<Stagger>`: `interval`, `delay?`, `from?: 'first' | 'last'`, `enabled?`, and `children`. See [Stagger](https://rootnative.org/inertia/stagger/#props).
 
 ## Hook options and results
 
 ### `UseScrollResult`
 
-The value that [`useScroll`](./hooks.md#usescroll) returns: the offsets `scrollX` and `scrollY`, the end of the content `maxScrollX` and `maxScrollY`, each as `SharedValue<number>`, and `onScroll`, which you pass to the `onScroll` prop of `Motion.ScrollView` or `Motion.FlatList`.
+The value that [`useScroll`](https://rootnative.org/inertia/api/hooks/#usescroll) returns: the offsets `scrollX` and `scrollY`, the end of the content `maxScrollX` and `maxScrollY`, each as `SharedValue<number>`, and `onScroll`, which you pass to the `onScroll` prop of `Motion.ScrollView` or `Motion.FlatList`.
 
 ### `UseHideOnScrollOptions`
 
-The second argument of [`useHideOnScroll`](./hooks.md#usehideonscrolloffset--distance-): `distance`, the scroll distance in points that moves the progress from 0 to 1, and the optional `maxOffset`, a shared value with the largest offset that the content can rest at. An offset from `useScroll` carries its end already, so `maxOffset` is for an offset from somewhere else, or for an iOS scroll view with `contentInsetAdjustmentBehavior="automatic"`, whose safe-area inset that end leaves out.
+The second argument of [`useHideOnScroll`](https://rootnative.org/inertia/api/hooks/#usehideonscrolloffset--distance-): `distance`, the scroll distance in points that moves the progress from 0 to 1, and the optional `maxOffset`, a shared value with the largest offset that the content can rest at. An offset from `useScroll` carries its end already, so `maxOffset` is for an offset from somewhere else, or for an iOS scroll view with `contentInsetAdjustmentBehavior="automatic"`, whose safe-area inset that end leaves out.
 
 ### `UseInViewOptions`
 
-The second argument of [`useInView`](./hooks.md#useinviewref-options): `amount`, `once`, `margin`, and `transition`.
+The second argument of [`useInView`](https://rootnative.org/inertia/api/hooks/#useinviewref-options): `amount`, `once`, `margin`, and `transition`.
 
 ### `UseGestureResult`
 
-The value that [`useGesture`](./hooks.md#usegesturetransition) returns: the four progress values (0 to 1) `pressed`, `focused`, `focusVisible`, and `hovered`, and two handler sets, `handlers` (`UseGestureHandlers`) and `pointerHandlers` (`UseGesturePointerHandlers`).
+The value that [`useGesture`](https://rootnative.org/inertia/api/hooks/#usegesturetransition) returns: the four progress values (0 to 1) `pressed`, `focused`, `focusVisible`, and `hovered`, and two handler sets, `handlers` (`UseGestureHandlers`) and `pointerHandlers` (`UseGesturePointerHandlers`).
 
 ### `UseShadowOptions`
 
-The argument of [`useShadow`](./hooks.md#useshadow-from-to-progress-): `from` and `to` as `ShadowConfig`, and `progress` as `SharedValue<number>`.
+The argument of [`useShadow`](https://rootnative.org/inertia/api/hooks/#useshadow-from-to-progress-): `from` and `to` as `ShadowConfig`, and `progress` as `SharedValue<number>`.
 
 ### `ExtrapolationMode`
 
@@ -5046,12 +5046,12 @@ The argument of [`useShadow`](./hooks.md#useshadow-from-to-progress-): `from` an
 
 ### `NumericStyleKey` and `TransformKey`
 
-The key unions that [`useInterpolatedStyle`](./hooks.md#useinterpolatedstyleprogress-map-options) accepts, together with `ColorStyleKey`. It writes a `NumericStyleKey` to the style directly. It puts a `TransformKey` into the `transform` array, in the order of the map. `rotate`, `rotateX`, and `rotateY` take degrees as numbers.
+The key unions that [`useInterpolatedStyle`](https://rootnative.org/inertia/api/hooks/#useinterpolatedstyleprogress-map-options) accepts, together with `ColorStyleKey`. It writes a `NumericStyleKey` to the style directly. It puts a `TransformKey` into the `transform` array, in the order of the map. `rotate`, `rotateX`, and `rotateY` take degrees as numbers.
 
 ## Types documented on other pages
 
-- [Transitions](../transitions.md): `TransitionConfig`, `TransitionInput`, `Transition`, `SpringTransition`, `TimingTransition`, `DecayTransition`, `NoAnimationTransition`, `EasingFunction`, `EasingFunctionFactory`.
-- [MotionConfig](../motion-config.md#typed-names-optional): `TransitionName`, `RegisteredTransitions`.
-- [createMotionComponent](./create-motion-component.md): `MotionComponent`.
-- [Transition utilities](./transition-utilities.md): `AnimatableValue`, `AnimationCallback`, `CallbackFactory`.
-- [Hooks](./hooks.md): `GestureLayerTransitions`, `Animator`, `UseAnimationOptions`, `UseTransformOptions`, `UseInterpolatedStyleOptions`, `InterpolatedStyle`, `InterpolatedStyleMap`, `UseColorTransitionOptions`, `UseColorCascadeOptions`, `ColorCascadeLayer`, `ColorStyleKey`, `ColorStyle`, `ShadowConfig`, `ShadowStyle`, `BoxShadowLayer`, `TranslateStyle`, `UseGestureHandlers`, `UseGesturePointerHandlers`, `SharedValue`.
+- [Transitions](https://rootnative.org/inertia/transitions/): `TransitionConfig`, `TransitionInput`, `Transition`, `SpringTransition`, `TimingTransition`, `DecayTransition`, `NoAnimationTransition`, `EasingFunction`, `EasingFunctionFactory`.
+- [MotionConfig](https://rootnative.org/inertia/motion-config/#typed-names-optional): `TransitionName`, `RegisteredTransitions`.
+- [createMotionComponent](https://rootnative.org/inertia/api/create-motion-component/): `MotionComponent`.
+- [Transition utilities](https://rootnative.org/inertia/api/transition-utilities/): `AnimatableValue`, `AnimationCallback`, `CallbackFactory`.
+- [Hooks](https://rootnative.org/inertia/api/hooks/): `GestureLayerTransitions`, `Animator`, `UseAnimationOptions`, `UseTransformOptions`, `UseInterpolatedStyleOptions`, `InterpolatedStyle`, `InterpolatedStyleMap`, `UseColorTransitionOptions`, `UseColorCascadeOptions`, `ColorCascadeLayer`, `ColorStyleKey`, `ColorStyle`, `ShadowConfig`, `ShadowStyle`, `BoxShadowLayer`, `TranslateStyle`, `UseGestureHandlers`, `UseGesturePointerHandlers`, `SharedValue`.
