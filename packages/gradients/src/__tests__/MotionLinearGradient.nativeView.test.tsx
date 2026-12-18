@@ -123,7 +123,11 @@ describe('MotionLinearGradient on the native view', () => {
       'utf8',
     )
 
-    expect(wrapper).toContain("requireNativeView('ExpoLinearGradient')")
+    // Expo SDK 57 calls the same function by its old name,
+    // `requireNativeViewManager`.
+    expect(wrapper).toMatch(
+      /requireNativeView(?:Manager)?\('ExpoLinearGradient'\)/,
+    )
     for (const prop of [
       'colors={colors}',
       'startPoint={startPoint}',

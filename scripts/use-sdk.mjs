@@ -21,6 +21,24 @@ import { join } from 'node:path'
 // workspace pins. Add a column for a new SDK from the
 // `bundledNativeModules.json` file of its `expo` package.
 const PINS = {
+  57: {
+    '@react-native/babel-preset': '^0.86.3',
+    '@react-native/jest-preset': '^0.86.3',
+    '@types/react': '~19.2.2',
+    expo: '~57.0.34',
+    'expo-linear-gradient': '~57.0.2',
+    'expo-status-bar': '~57.0.1',
+    react: '19.2.3',
+    'react-dom': '19.2.3',
+    'react-native': '0.86.3',
+    'react-native-gesture-handler': '~2.32.0',
+    'react-native-reanimated': '4.5.1',
+    'react-native-svg': '15.15.4',
+    'react-native-web': '~0.21.0',
+    'react-native-worklets': '0.10.1',
+    // Not from Expo: the test renderer must match `react` exactly.
+    'react-test-renderer': '19.2.3',
+  },
   58: {
     '@react-native/babel-preset': '^0.88.2',
     '@react-native/jest-preset': '^0.88.2',

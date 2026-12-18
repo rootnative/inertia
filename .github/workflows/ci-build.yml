@@ -96,10 +96,42 @@ jobs:
       - name: Docs build check
         run: pnpm run docs:check
 
-  # The peer ranges accept the runtime of Expo SDK 58 and of Expo SDK 59. The
-  # lockfile holds one of them, and the job above checks it. This job checks
-  # the other one: `use-sdk.mjs` moves the dev pins, so the install can't use
-  # the frozen lockfile.
+  # The peer ranges accept the runtimes of Expo SDK 57, 58 and 59. The
+  # lockfile holds one of them, and the job above checks it. The jobs below
+  # check the others: `use-sdk.mjs` moves the dev pins, so the install can't
+  # use the frozen lockfile.
+  #
+  # `-gestures` needs Gesture Handler 3, and SDK 57 bundles Gesture Handler 2.
+  # So the SDK 57 job checks the other three packages only. The example
+  # uses `-gestures` too.
+  sdk-57:
+    name: Typecheck and test on SDK 57
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+          cache: "pnpm"
+
+      - name: Move the dev pins to SDK 57
+        run: node scripts/use-sdk.mjs 57
+
+      - name: Install dependencies
+        run: pnpm install --no-frozen-lockfile
+
+      - name: Typecheck
+        run: pnpm run typecheck --filter=@rootnative/inertia --filter=@rootnative/inertia-svg --filter=@rootnative/inertia-gradients
+
+      - name: Test
+        run: pnpm run test --filter=@rootnative/inertia --filter=@rootnative/inertia-svg --filter=@rootnative/inertia-gradients
+
   sdk-59:
     name: Typecheck and test on SDK 59
     runs-on: ubuntu-latest
