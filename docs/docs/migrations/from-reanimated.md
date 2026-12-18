@@ -99,11 +99,11 @@ Without an entry per layer, the layers inherit the top-level `transition`, or fa
 
 ### `style` must be a value, not a function
 
-Every `Motion.*` primitive **throws in dev** when `style` is a function. Otherwise the `createAnimatedComponent` wrapper of Reanimated would drop the function form `style={({ pressed }) => ...}`, which the `Pressable` of React Native accepts, with no message. Drive the press, focus, and hover styles through `gesture` (as above), or compute a conditional style once in render. See [primitives/pressable](../primitives/pressable#style-must-be-a-value-not-a-function) for the full caveat.
+Every `Motion.*` primitive **throws in dev** when `style` is a function. Otherwise the `createAnimatedComponent` wrapper of Reanimated would drop the function form `style={({ pressed }) => ...}`, which the `Pressable` of React Native accepts, with no message. Drive the press, focus, and hover styles through `gesture` (as above), or compute a conditional style once in render. See [primitives/pressable](../primitives/pressable.md#style-must-be-a-value-not-a-function) for the full caveat.
 
 ### When the gesture drives sibling overlays — `useGesture`
 
-The `gesture` prop animates the _own_ style of the primitive. A focus ring as a sibling, an MD3 state-layer halo over the content, or a content tint on a child View are out of reach for the prop. [`useGesture`](../api/hooks#usegesturetransition) can reach them. It returns the same four progress shared values (0 to 1) that the prop is built on, plus a set of handlers to spread on a `Pressable`. Feed the shared values into as many `useAnimatedStyle` blocks as you need.
+The `gesture` prop animates the _own_ style of the primitive. A focus ring as a sibling, an MD3 state-layer halo over the content, or a content tint on a child View are out of reach for the prop. [`useGesture`](../api/hooks.md#usegesturetransition) can reach them. It returns the same four progress shared values (0 to 1) that the prop is built on, plus a set of handlers to spread on a `Pressable`. Feed the shared values into as many `useAnimatedStyle` blocks as you need.
 
 ```tsx
 import { useGesture } from '@rootnative/inertia'
@@ -181,7 +181,7 @@ return <Animated.View style={[styles.card, animatedStyle]} />
 />
 ```
 
-The Reanimated config translates 1:1: `stiffness` becomes `tension`, `damping` becomes `friction`, and `mass` stays `mass`. See the [transition shapes](../transitions#porting-from-raw-reanimated-stiffness--damping) for the table.
+The Reanimated config translates 1:1: `stiffness` becomes `tension`, `damping` becomes `friction`, and `mass` stays `mass`. See the [transition shapes](../transitions.md#porting-from-raw-reanimated-stiffness--damping) for the table.
 
 ## Toggle progress (Switch / Checkbox / Radio)
 
@@ -240,7 +240,7 @@ controller.transitionTo(checked ? 'on' : 'off')
 
 ### When one progress drives multiple sibling views — `useAnimation`
 
-`variants` lives on one Motion primitive. A real Switch or Checkbox is three or four views (a track, a thumb, a ripple halo) that all read the same progress. The pattern for that is [`useAnimation`](../api/hooks#useanimationtarget-transition), the general-purpose hook of Inertia that drives a `SharedValue<number>` toward a target with any transition. It shares the progress across as many `useAnimatedStyle` blocks as you need.
+`variants` lives on one Motion primitive. A real Switch or Checkbox is three or four views (a track, a thumb, a ripple halo) that all read the same progress. The pattern for that is [`useAnimation`](../api/hooks.md#useanimationtarget-transition), the general-purpose hook of Inertia that drives a `SharedValue<number>` toward a target with any transition. It shares the progress across as many `useAnimatedStyle` blocks as you need.
 
 ```tsx
 import { useAnimation, useGesture } from '@rootnative/inertia'
@@ -305,7 +305,7 @@ What collapsed:
 
 ## Drag / pan / swipe
 
-The [`@rootnative/inertia-gestures`](../gestures-adapter) adapter covers these, with `usePanGesture` inside. The hooks return ready shared values that you wire into the same props. You need no `setNativeProps` and no manual `withDecay` after release.
+The [`@rootnative/inertia-gestures`](../gestures-adapter.mdx) adapter covers these, with `usePanGesture` inside. The hooks return ready shared values that you wire into the same props. You need no `setNativeProps` and no manual `withDecay` after release.
 
 ```tsx
 import { useDrag } from '@rootnative/inertia-gestures'
@@ -354,11 +354,11 @@ const style = useAnimatedStyle(() => ({
 />
 ```
 
-The three `withRepeat` flags collapse into one shape. See [sequences and repeat](../sequences#repeat).
+The three `withRepeat` flags collapse into one shape. See [sequences and repeat](../sequences.md#repeat).
 
 ### Indeterminate progress (a loop on a standalone shared value)
 
-Sometimes the loop has to drive a shared value that the rest of your component reads: an indeterminate `LinearProgress` slide, a `CircularProgress` rotation, an idle spinner whose rotation feeds several animated styles. Then there is no Motion primitive to hold `animate`. [`useAnimation`](../api/hooks#useanimationtarget-transition) carries the same repeat config to a standalone `SharedValue<number>`. Start the value at 0 with `{ from: 0 }`. Reanimated runs each turn of a loop from the value at its start, so a loop that starts at its target doesn't move.
+Sometimes the loop has to drive a shared value that the rest of your component reads: an indeterminate `LinearProgress` slide, a `CircularProgress` rotation, an idle spinner whose rotation feeds several animated styles. Then there is no Motion primitive to hold `animate`. [`useAnimation`](../api/hooks.md#useanimationtarget-transition) carries the same repeat config to a standalone `SharedValue<number>`. Start the value at 0 with `{ from: 0 }`. Reanimated runs each turn of a loop from the value at its start, so a loop that starts at its target doesn't move.
 
 ```tsx
 import { useAnimation } from '@rootnative/inertia'
@@ -383,7 +383,7 @@ export function Spinner() {
 }
 ```
 
-The same shared value can feed a second `useAnimatedStyle` block (for example, a trailing dot whose opacity follows `rotation.value`). That is the gain over `Motion.View animate={{ rotate: 360 }}`: one driver, many consumers. When the component unmounts, the hook cancels the animation, so you write no `cancelAnimation` code. To start the loop from an event instead of on mount, use [`useAnimator`](../api/hooks#useanimator) on a [`useMotionValue(0)`](../api/hooks#usemotionvalueinitial).
+The same shared value can feed a second `useAnimatedStyle` block (for example, a trailing dot whose opacity follows `rotation.value`). That is the gain over `Motion.View animate={{ rotate: 360 }}`: one driver, many consumers. When the component unmounts, the hook cancels the animation, so you write no `cancelAnimation` code. To start the loop from an event instead of on mount, use [`useAnimator`](../api/hooks.md#useanimator) on a [`useMotionValue(0)`](../api/hooks.md#usemotionvalueinitial).
 
 ## Custom easing
 
@@ -445,7 +445,7 @@ If you have an `AnimatePresence` from another library, swap the import:
   }
 ```
 
-`<Presence>` applies `pointerEvents: 'none'` to an exiting child for you, so the "two taps to open the popover again" defect doesn't happen. See [Presence](../presence) for the full contract.
+`<Presence>` applies `pointerEvents: 'none'` to an exiting child for you, so the "two taps to open the popover again" defect doesn't happen. See [Presence](../presence.md) for the full contract.
 
 ## When _not_ to migrate
 
@@ -453,8 +453,8 @@ Some patterns are still better as raw Reanimated:
 
 - **Frame-by-frame data visualization.** A d3-style chart reads shared values inside `useDerivedValue` and feeds them into SVG props. The public surface of Inertia targets `style` keys. SVG attribute interpolation lives in the hooks layer or in raw Reanimated.
 - **A custom physics simulation.** Anything where you use the `withDecay` callback signatures, `cancelAnimation`, or `runOnUI` directly. Use the hooks.
-- **A shared element that carries more than the standard key set.** The [`layout` prop and `layoutId`](../layout) cover layout and hero transitions, including window-coordinate measurement across parents with different offsets, and a style carry for `opacity`, `borderRadius`, and the color keys. The carried set is fixed and has no configuration. So a hero that must interpolate something else (padding, border width, a gradient) between screens is still a job for raw Reanimated.
-- **A slider or continuous gesture UI with unusual requirements.** [`useDrag`](../gestures-adapter) and [`useTouchDrag`](../api/hooks#usetouchdragoptions) cover the standard drag and slider shapes. Keep the hand-written PanResponder and `useSharedValue` flow only when you need custom gesture arbitration that those hooks don't express.
+- **A shared element that carries more than the standard key set.** The [`layout` prop and `layoutId`](../layout.md) cover layout and hero transitions, including window-coordinate measurement across parents with different offsets, and a style carry for `opacity`, `borderRadius`, and the color keys. The carried set is fixed and has no configuration. So a hero that must interpolate something else (padding, border width, a gradient) between screens is still a job for raw Reanimated.
+- **A slider or continuous gesture UI with unusual requirements.** [`useDrag`](../gestures-adapter.mdx) and [`useTouchDrag`](../api/hooks.md#usetouchdragoptions) cover the standard drag and slider shapes. Keep the hand-written PanResponder and `useSharedValue` flow only when you need custom gesture arbitration that those hooks don't express.
 
 The hooks layer has the same shape as Reanimated on purpose, so a move down doesn't feel like a change of tools.
 
@@ -462,7 +462,7 @@ The hooks layer has the same shape as Reanimated on purpose, so a move down does
 
 The Reanimated mock that ships with Jest is **static-render only**. Animations don't run, and `useAnimatedStyle` captures the values at rest. After a migration, your existing tests assert against the `initial` styles by default, which is usually wrong.
 
-Inertia ships a test helper that flushes animations to their target state in one call. See [Testing](../testing) for the API.
+Inertia ships a test helper that flushes animations to their target state in one call. See [Testing](../testing.md) for the API.
 
 ## Stuck?
 

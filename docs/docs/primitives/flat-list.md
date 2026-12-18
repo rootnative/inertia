@@ -5,7 +5,7 @@ description: Animatable, virtualized FlatList — the primitive that lets one li
 
 # Motion.FlatList
 
-Animatable, **virtualized** `FlatList`. This primitive lets one list both virtualize and animate. The `onScroll` handler of `useScroll` needs a scrollable that Reanimated animates. Before this primitive, the only animated scroller was [`Motion.ScrollView`](./scroll-view), which mounts every row. A long list had to pick one.
+Animatable, **virtualized** `FlatList`. This primitive lets one list both virtualize and animate. The `onScroll` handler of `useScroll` needs a scrollable that Reanimated animates. Before this primitive, the only animated scroller was [`Motion.ScrollView`](./scroll-view.md), which mounts every row. A long list had to pick one.
 
 Like `Motion.ScrollView`, the animations apply to the scroll **container**: the list frame, not the rows. A row animates through a `Motion.*` primitive inside `renderItem`. That is what makes a scroll-driven row effect work:
 
@@ -78,6 +78,6 @@ import { MotionFlatList } from '@rootnative/inertia/flat-list'
 
 - The primitive is built on the `Animated.FlatList` of Reanimated, not on the `FlatList` of React Native. That wrapper injects the `CellRendererComponent` behind the per-row `itemLayoutAnimation`, and its default `scrollEventThrottle` is 1. So a `useScroll` handler on this primitive reports every frame with no extra prop.
 - `animate`, `initial`, and `gesture` animate the scroll container. A per-row entrance animation belongs on a `Motion.*` row inside `renderItem`.
-- The [`layout` prop](../layout) animates the list frame. Per-row layout animation is the own `itemLayoutAnimation` of Reanimated, which the primitive forwards unchanged. It can conflict with the measurement passes of the list, so measure the result before you adopt it.
+- The [`layout` prop](../layout.md) animates the list frame. Per-row layout animation is the own `itemLayoutAnimation` of Reanimated, which the primitive forwards unchanged. It can conflict with the measurement passes of the list, so measure the result before you adopt it.
 - Use this primitive instead of `Motion.ScrollView` whenever the row count is long or unbounded. `Motion.ScrollView` stays the correct choice for a short, fixed set of children.
-- Core doesn't wrap `FlashList`, because that would add a peer dependency. Wrap it yourself with [createMotionComponent](../api/create-motion-component), and set `scrollEventThrottle={1}` explicitly, because that patch belongs to Reanimated and doesn't come with the wrap.
+- Core doesn't wrap `FlashList`, because that would add a peer dependency. Wrap it yourself with [createMotionComponent](../api/create-motion-component.md), and set `scrollEventThrottle={1}` explicitly, because that patch belongs to Reanimated and doesn't come with the wrap.

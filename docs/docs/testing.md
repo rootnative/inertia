@@ -128,7 +128,7 @@ You can't:
 - ❌ Make a timing-based assertion, because there is no timer to advance
 - ❌ Snapshot the gesture-driven UI (`gesture.pressed`) without the matching React Native event first, because the mock doesn't simulate input
 
-For frame-level correctness, check by hand in the example app. There is a screen per primitive in [`example/screens/`](https://github.com/rootnative/inertia/tree/main/example/screens). Some behavior appears only on real hardware: dropped-frame parity, native `inset` shadow rendering, shared-element measurement, and the reflow cost of the layout keys. Those have a run procedure in [Device validation](./device-validation).
+For frame-level correctness, check by hand in the example app. There is a screen per primitive in [`example/screens/`](https://github.com/rootnative/inertia/tree/main/example/screens). Some behavior appears only on real hardware: dropped-frame parity, native `inset` shadow rendering, shared-element measurement, and the reflow cost of the layout keys. Those have a run procedure in [Device validation](./device-validation.md).
 
 ## Migrating existing tests
 

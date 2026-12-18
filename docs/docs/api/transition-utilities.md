@@ -174,13 +174,13 @@ cubicBezier('cubic-bezier(0.2, 0, 0, 1)') // design-token form
 cubicBezier('ease-out')
 ```
 
-It returns exactly what `timing.easing` accepts: the bezier factory of Reanimated, which `ensureWorkletEasing` handles like every other easing input. So it works in the `transition` prop, in [named transitions](../motion-config#named-transitions), and everywhere else that the resolvers on this page take a config. Invalid input throws: `x1` and `x2` must be finite and within `[0, 1]`. An unsupported token (`step-start`, `linear(...)`) throws too. Inertia doesn't approximate it.
+It returns exactly what `timing.easing` accepts: the bezier factory of Reanimated, which `ensureWorkletEasing` handles like every other easing input. So it works in the `transition` prop, in [named transitions](../motion-config.md#named-transitions), and everywhere else that the resolvers on this page take a config. Invalid input throws: `x1` and `x2` must be finite and within `[0, 1]`. An unsupported token (`step-start`, `linear(...)`) throws too. Inertia doesn't approximate it.
 
-See [Transitions → cubicBezier](../transitions#cubicbezier--css-easing-tokens) for the token-file workflow.
+See [Transitions → cubicBezier](../transitions.md#cubicbezier--css-easing-tokens) for the token-file workflow.
 
 ## `resolveNamedTransition(input, registry)`
 
-Resolves a `TransitionConfig | TransitionName` input into a concrete config. A config object passes through unchanged. Inertia looks a name up in `registry`. An unknown name warns in dev and falls back to the library default spring. Pair it with `useNamedTransitions()`, which reads the merged registry of the nearest [`<MotionConfig transitions>`](../motion-config#named-transitions). Then a custom component accepts a registered name wherever it accepts a config:
+Resolves a `TransitionConfig | TransitionName` input into a concrete config. A config object passes through unchanged. Inertia looks a name up in `registry`. An unknown name warns in dev and falls back to the library default spring. Pair it with `useNamedTransitions()`, which reads the merged registry of the nearest [`<MotionConfig transitions>`](../motion-config.md#named-transitions). Then a custom component accepts a registered name wherever it accepts a config:
 
 ```tsx
 import {

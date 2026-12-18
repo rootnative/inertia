@@ -32,7 +32,7 @@ The own `android` and `ios` scripts of the package only start the dev server (`e
 
 > A virtualized-list row using `Motion.Pressable` with a `gesture` prop matches a hand-rolled `Pressable + useAnimatedStyle` row within 5% on Android dropped-frames.
 
-The full procedure already exists. Follow **[Perf bench](./perf-bench)** instead of a copy here. In short: open **Perf bench**, enable PerfMonitor from the dev menu, scroll hard for about 10 s on the **Inertia** toggle, then repeat the same motion on **Hand-rolled**, and compare the UI-thread drops. The pass condition is `dropped_inertia <= dropped_handrolled * 1.05`.
+The full procedure already exists. Follow **[Perf bench](./perf-bench.md)** instead of a copy here. In short: open **Perf bench**, enable PerfMonitor from the dev menu, scroll hard for about 10 s on the **Inertia** toggle, then repeat the same motion on **Hand-rolled**, and compare the UI-thread drops. The pass condition is `dropped_inertia <= dropped_handrolled * 1.05`.
 
 Three things to know before you run it:
 

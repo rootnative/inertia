@@ -32,7 +32,7 @@ import { MotionView } from '@rootnative/inertia/view'
 
 `opacity`, `translateX`, `translateY`, `scale`, `scaleX`, `scaleY`, `rotate`, `rotateX`, `rotateY`, `width`, `height`, `borderRadius`, `shadowOpacity`, `shadowRadius`, `elevation`, `backgroundColor`, `borderColor`, `shadowColor`, `shadowOffset`, `boxShadow`.
 
-Since `0.0.5`, also the layout numerics: the per-corner radii (`borderTopLeftRadius` and its siblings), the border widths (`borderWidth`, `borderTopWidth`, …), the absolute insets (`top`, `right`, `bottom`, `left`), padding and margin (including the `*Horizontal` and `*Vertical` shorthands), `flex`, `flexGrow`, `flexShrink`, `gap`, `rowGap`, `columnGap`, and `zIndex`. See [Animatable properties](.#animatable-properties) for the full table, the layout-cost caveat, and the list of excluded keys.
+Since `0.0.5`, also the layout numerics: the per-corner radii (`borderTopLeftRadius` and its siblings), the border widths (`borderWidth`, `borderTopWidth`, …), the absolute insets (`top`, `right`, `bottom`, `left`), padding and margin (including the `*Horizontal` and `*Vertical` shorthands), `flex`, `flexGrow`, `flexShrink`, `gap`, `rowGap`, `columnGap`, and `zIndex`. See [Animatable properties](./index.md#animatable-properties) for the full table, the layout-cost caveat, and the list of excluded keys.
 
 Any key outside that set is a **compile error** on `animate`, not a silent no-op. `animate={{ alignItems: 'center' }}` fails the type check instead of rendering nothing.
 
@@ -113,7 +113,7 @@ The shadow keys use the same animatable pipeline as the other numeric and color 
 **Two constraints to know:**
 
 - **No sequence on this key.** `boxShadow: [a, b]` means one two-layer shadow, not a two-step keyframe sequence. The array slot belongs to the layers, and nothing tells the two shapes apart structurally. This is the same single-value contract as `shadowOffset`. Per-property transitions still work.
-- **Not available in a `gesture` sub-state.** A layer stack in the priority cascade would mean interpolation per layer on the UI thread for every primitive. Drive it from `animate` instead, optionally through a variant keyed on the same state, or interpolate it yourself with [`useShadow`](../api/hooks#useshadow-from-to-progress-). Inertia warns in dev when it finds `boxShadow` inside a `gesture` sub-state.
+- **Not available in a `gesture` sub-state.** A layer stack in the priority cascade would mean interpolation per layer on the UI thread for every primitive. Drive it from `animate` instead, optionally through a variant keyed on the same state, or interpolate it yourself with [`useShadow`](../api/hooks.md#useshadow-from-to-progress-). Inertia warns in dev when it finds `boxShadow` inside a `gesture` sub-state.
 
 Only px and unitless lengths are supported. `em`, `%`, and `rem` depend on a font or viewport context that a style value can't resolve. Inertia rejects them instead of an animation from `NaN`.
 

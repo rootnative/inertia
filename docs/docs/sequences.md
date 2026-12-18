@@ -86,7 +86,7 @@ Write the keyframes so that the last one is the state that a reduce-motion user 
 />
 ```
 
-See [`MotionConfig`](./motion-config) for how Inertia resolves the gate.
+See [`MotionConfig`](./motion-config.md) for how Inertia resolves the gate.
 
 ## `onAnimationEnd`
 
@@ -123,4 +123,4 @@ A transform fires once per logical event, not once per axis. A `translateX` and 
 
 An endless axis is not part of that group. A property with `repeat: 'infinite'` never reaches `'animation'`: it emits `'repeat'` forever. So Inertia excludes it from the transform group, and it doesn't hold the group open. Give `translateX` an infinite repeat and `translateY` a finite one, and you still get the terminal `'transform'` callback when `translateY` lands. Make _every_ transform axis infinite, and no terminal callback fires, because nothing finishes.
 
-The same rule protects [`<Presence>`](./presence). An endless `exit` animation never settles, so it doesn't gate the unmount. If every exiting property repeats forever, `Presence` removes the child at once. If some properties are finite, those still gate the unmount. A top-level `transition={{ repeat: 'infinite' }}` also applies to `exit`. If you also want a normal exit, scope the repeat to the property that must loop: `transition={{ opacity: { repeat: 'infinite' } }}`.
+The same rule protects [`<Presence>`](./presence.md). An endless `exit` animation never settles, so it doesn't gate the unmount. If every exiting property repeats forever, `Presence` removes the child at once. If some properties are finite, those still gate the unmount. A top-level `transition={{ repeat: 'infinite' }}` also applies to `exit`. If you also want a normal exit, scope the repeat to the property that must loop: `transition={{ opacity: { repeat: 'infinite' } }}`.

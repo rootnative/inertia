@@ -32,7 +32,7 @@ import { MotionText } from '@rootnative/inertia/text'
 
 ## Animatable keys
 
-`opacity`, `translateX`, `translateY`, `scale`, `scaleX`, `scaleY`, `rotate`, `rotateX`, `rotateY`, `width`, `height`, `borderRadius`, `color`, `backgroundColor`, plus the layout numerics listed in [Animatable properties](.#animatable-properties).
+`opacity`, `translateX`, `translateY`, `scale`, `scaleX`, `scaleY`, `rotate`, `rotateX`, `rotateY`, `width`, `height`, `borderRadius`, `color`, `backgroundColor`, plus the layout numerics listed in [Animatable properties](./index.md#animatable-properties).
 
 **Text metrics.** `fontSize`, `letterSpacing`, and `lineHeight` animate since `0.0.5`. Before that, they passed the type check but did nothing, and the docs recommended a hand-written `useAnimatedStyle`. You don't need that workaround anymore. They exist on `TextStyle` only, so `Motion.View` and `Motion.Image` reject them at compile time.
 

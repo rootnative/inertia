@@ -53,7 +53,7 @@ Everything is a **pure re-export** from `react-native-reanimated`, under its ori
 The root entry also exports `SharedValue` (`import type { SharedValue } from '@rootnative/inertia'`). Every value-layer hook returns one, so the type is part of the own surface of Inertia. Use the root export when you only need the type. Use this subpath when you also need the runtime primitives.
 
 :::note You rarely need `Animated.View` as a host
-`Animated` is here for `createAnimatedComponent` on a **third-party** component, and for a rare custom need. You do **not** need `Animated.View` (or `Animated.Text`, …) to render an animated-style fragment from `useColorTransition`, `useShadow`, `useInterpolatedStyle`, or `useColorCascade`. A `Motion.View` with no props is already a [zero-cost plain host](../primitives#plain-host-zero-cost-pass-through) for that, with no extra Reanimated import. Use `Animated.*` only when you own a hand-written `useAnimatedStyle` or `useAnimatedProps` worklet (the case at the top of this page).
+`Animated` is here for `createAnimatedComponent` on a **third-party** component, and for a rare custom need. You do **not** need `Animated.View` (or `Animated.Text`, …) to render an animated-style fragment from `useColorTransition`, `useShadow`, `useInterpolatedStyle`, or `useColorCascade`. A `Motion.View` with no props is already a [zero-cost plain host](../primitives/index.md#plain-host-zero-cost-pass-through) for that, with no extra Reanimated import. Use `Animated.*` only when you own a hand-written `useAnimatedStyle` or `useAnimatedProps` worklet (the case at the top of this page).
 :::
 
 ## Why the names don't change

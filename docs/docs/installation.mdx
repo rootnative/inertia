@@ -16,7 +16,7 @@ Inertia is built on `react-native-reanimated`. Install Reanimated first: Inertia
 - `react-native-reanimated` `4.5.x` on React Native 0.86, `4.7.x` on React Native 0.88, or `4.8.x` on React Native 0.89
 - `react-native-worklets`, the worklet runtime of Reanimated 4: `0.10.x` with Reanimated 4.5, `0.13.x` with Reanimated 4.7, or `0.14.x` with Reanimated 4.8. It's a **peer** of both Reanimated and Inertia. npm and pnpm install a missing peer for you. Yarn doesn't, so with Yarn you add it by hand.
 
-Each release of `@rootnative/inertia` is bundled in an Expo app and in a bare React Native app with no Expo before it's published. Of the adapters, only `@rootnative/inertia-gradients` needs Expo: it runs on the Expo modules runtime. See [Gradients](./gradients).
+Each release of `@rootnative/inertia` is bundled in an Expo app and in a bare React Native app with no Expo before it's published. Of the adapters, only `@rootnative/inertia-gradients` needs Expo: it runs on the Expo modules runtime. See [Gradients](./gradients.mdx).
 
 Install the version that matches the Expo SDK of the app. `npx expo install` picks the Reanimated and worklets versions of the SDK for you.
 
@@ -54,9 +54,9 @@ npx expo install react-dom react-native-web
 
 Some behavior is different on web:
 
-- `gesture.hovered` works on web only. On iOS and Android it does nothing. See [Gestures](./gestures).
-- `layoutId` measures the DOM rect with `getBoundingClientRect()` on web. See [Layout](./layout).
-- A static web export writes each element at its `initial` values. Without the entrance guard, the page stays blank when the JavaScript bundle doesn't run. See [Static export](./static-export).
+- `gesture.hovered` works on web only. On iOS and Android it does nothing. See [Gestures](./gestures.md).
+- `layoutId` measures the DOM rect with `getBoundingClientRect()` on web. See [Layout](./layout.md).
+- A static web export writes each element at its `initial` values. Without the entrance guard, the page stays blank when the JavaScript bundle doesn't run. See [Static export](./static-export.md).
 
 The adapter packages use the web support of their peer dependency:
 
@@ -187,7 +187,7 @@ Drag, pan, and swipe hooks on [`react-native-gesture-handler`](https://docs.swma
 
 <PackageManagerTabs packages="@rootnative/inertia-gestures react-native-gesture-handler" />
 
-Then follow the [`react-native-gesture-handler` install guide](https://docs.swmansion.com/react-native-gesture-handler/docs/installation). It needs `<GestureHandlerRootView>` near the root of your app. See [Gestures adapter](./gestures-adapter) for the hooks.
+Then follow the [`react-native-gesture-handler` install guide](https://docs.swmansion.com/react-native-gesture-handler/docs/installation). It needs `<GestureHandlerRootView>` near the root of your app. See [Gestures adapter](./gestures-adapter.mdx) for the hooks.
 
 ### Gradients (`@rootnative/inertia-gradients`)
 
@@ -195,7 +195,7 @@ Then follow the [`react-native-gesture-handler` install guide](https://docs.swma
 
 <PackageManagerTabs packages="@rootnative/inertia-gradients expo-linear-gradient" />
 
-See [Gradients](./gradients) for the primitive.
+See [Gradients](./gradients.mdx) for the primitive.
 
 ### SVG (`@rootnative/inertia-svg`)
 
@@ -203,8 +203,8 @@ See [Gradients](./gradients) for the primitive.
 
 <PackageManagerTabs packages="@rootnative/inertia-svg react-native-svg" />
 
-See [SVG](./svg) for the primitive.
+See [SVG](./svg.mdx) for the primitive.
 
 ## Reduced motion
 
-Inertia follows the reduce-motion accessibility setting of the OS by default. You need no extra setup. To override the default for the whole app or a subtree, see [MotionConfig](./motion-config).
+Inertia follows the reduce-motion accessibility setting of the OS by default. You need no extra setup. To override the default for the whole app or a subtree, see [MotionConfig](./motion-config.md).

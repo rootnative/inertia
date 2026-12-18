@@ -47,7 +47,7 @@ Use `focused` for a state-layer fill (any focus, including click focus on web) a
 
 In the focus event, Inertia asks the focused element whether it matches `:focus-visible`. So the ring shows where the browser would draw its own focus outline, and an app that removes that outline loses no indicator. The browser knows cases that no input tracker sees. For example, after a click that focuses nothing, Chromium marks the next focus that a script moves as `:focus-visible`. A text input matches `:focus-visible` after a click too, because the browser draws its outline there.
 
-The input-modality tracker is the fallback in three cases: a call with no event, a focus event that a script dispatches (it moves no focus), and a browser without `:focus-visible`. If you call a [`useGesture`](./api/hooks#usegesturetransition) `onFocus` yourself, pass the event: `handlers.onFocus(event)`.
+The input-modality tracker is the fallback in three cases: a call with no event, a focus event that a script dispatches (it moves no focus), and a browser without `:focus-visible`. If you call a [`useGesture`](./api/hooks.md#usegesturetransition) `onFocus` yourself, pass the event: `handlers.onFocus(event)`.
 
 **In jsdom tests**, `:focus-visible` matches every focused element, so a test that calls `element.focus()` always sees the ring. `fireEvent.focus` moves no focus and gets the fallback: fire a `keydown` or a `pointerdown` on `document` first to set the modality.
 
@@ -144,7 +144,7 @@ Your `onPressIn` runs first, then the internal pressed-state setter. The same or
 
 ## When the prop isn't enough — `useGesture`
 
-The `gesture` prop animates the own style of the primitive. Sometimes the gesture state of one Pressable must drive **several** animated views: a focus ring as a sibling, an MD3 state-layer halo over the content, a separate icon-color animation. Then use [`useGesture`](./api/hooks#usegesturetransition), the hook form of this prop. It returns the progress shared values (0 to 1) for `pressed`, `focused`, `focusVisible`, and `hovered`, plus a set of handlers to spread on a `Pressable`. Feed the shared values into as many `useAnimatedStyle` blocks as you need.
+The `gesture` prop animates the own style of the primitive. Sometimes the gesture state of one Pressable must drive **several** animated views: a focus ring as a sibling, an MD3 state-layer halo over the content, a separate icon-color animation. Then use [`useGesture`](./api/hooks.md#usegesturetransition), the hook form of this prop. It returns the progress shared values (0 to 1) for `pressed`, `focused`, `focusVisible`, and `hovered`, plus a set of handlers to spread on a `Pressable`. Feed the shared values into as many `useAnimatedStyle` blocks as you need.
 
 ```tsx
 const { pressed, focused, hovered, handlers } = useGesture()
@@ -156,7 +156,7 @@ The prop and the hook share the layered-blend model, the `isFocusVisible()` rule
 
 ## When you want MD3 state-layer overlays — `useGestureLayer`
 
-The `gesture` prop composites states as a fixed **priority cascade**. When hovered and pressed are both fully active, the value converges to the `pressed` target, because `pressed` is highest in the cascade, whichever target is numerically stronger. An MD3 state-layer halo or an iOS translucent overlay wants a different model: **clamped-max**. There, hovered plus pressed shows the _stronger_ target per key, whatever its priority. [`useGestureLayer`](./api/hooks#usegesturelayerstates-options) at `@rootnative/inertia/gesture-layer` is the convenience layer for that model. You supply a target map per state (`rest`, `hovered`, `focused`, `focusVisible`, `pressed`, `disabled`). The hook owns the worklet, the disabled override, and the transition.
+The `gesture` prop composites states as a fixed **priority cascade**. When hovered and pressed are both fully active, the value converges to the `pressed` target, because `pressed` is highest in the cascade, whichever target is numerically stronger. An MD3 state-layer halo or an iOS translucent overlay wants a different model: **clamped-max**. There, hovered plus pressed shows the _stronger_ target per key, whatever its priority. [`useGestureLayer`](./api/hooks.md#usegesturelayerstates-options) at `@rootnative/inertia/gesture-layer` is the convenience layer for that model. You supply a target map per state (`rest`, `hovered`, `focused`, `focusVisible`, `pressed`, `disabled`). The hook owns the worklet, the disabled override, and the transition.
 
 ```tsx
 import { useGestureLayer } from '@rootnative/inertia/gesture-layer'
@@ -172,6 +172,6 @@ A numeric key composes with clamped-max. A color key composes with the priority 
 
 ## When you need drag, pan, or swipe
 
-The `gesture` prop covers Pressable-shaped states: active, inactive, focused, and hovered. For a continuous gesture with a value (a thumb that follows the finger, a sheet that flicks closed, a carousel with momentum), use the [gestures adapter](./gestures-adapter): `useDrag`, `usePan`, and `useSwipe`. It's an opt-in sibling package, so the core library has no `react-native-gesture-handler` peer for an app that only animates buttons.
+The `gesture` prop covers Pressable-shaped states: active, inactive, focused, and hovered. For a continuous gesture with a value (a thumb that follows the finger, a sheet that flicks closed, a carousel with momentum), use the [gestures adapter](./gestures-adapter.mdx): `useDrag`, `usePan`, and `useSwipe`. It's an opt-in sibling package, so the core library has no `react-native-gesture-handler` peer for an app that only animates buttons.
 
 A fully gesture-driven `Slider` is the canonical example that the core package can't build alone. The position of the thumb has to follow the touch X continuously, and that is what the adapter is for.

@@ -58,4 +58,4 @@ The throw is behind `__DEV__`, so a production build doesn't pay for the check. 
 - `gesture` is the only path. There is no separate pressable variant in the style of Moti. That is intentional.
 - `gesture.focused` works for any focusable Pressable (for example, with `accessible`, on TV, or with keyboard focus on web). When the platform sends no focus events, native ignores it with no error.
 
-See the full [gestures](../gestures) page for the sub-state priority and the type of the prop.
+See the full [gestures](../gestures.md) page for the sub-state priority and the type of the prop.

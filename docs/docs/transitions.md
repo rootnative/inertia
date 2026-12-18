@@ -44,7 +44,7 @@ An entry replaces the default whole. The two don't merge, so `opacity` above has
 
 ## Named transitions
 
-Every place that accepts a config object also accepts a name from the nearest [`<MotionConfig transitions>`](./motion-config#named-transitions). That covers the top-level transition, a per-property entry, a gesture layer, the `layout` prop, and the value-layer hooks:
+Every place that accepts a config object also accepts a name from the nearest [`<MotionConfig transitions>`](./motion-config.md#named-transitions). That covers the top-level transition, a per-property entry, a gesture layer, the `layout` prop, and the value-layer hooks:
 
 ```tsx
 <MotionConfig
@@ -61,7 +61,7 @@ Every place that accepts a config object also accepts a name from the nearest [`
 </MotionConfig>
 ```
 
-An unknown name warns in development and falls back to the default spring. See [MotionConfig → Named transitions](./motion-config#named-transitions) for the merge rules and the typed-name augmentation.
+An unknown name warns in development and falls back to the default spring. See [MotionConfig → Named transitions](./motion-config.md#named-transitions) for the merge rules and the typed-name augmentation.
 
 ## Types
 
@@ -146,7 +146,7 @@ transition={{
 
 The keywords map to their canonical css-easing-1 curves (`ease`, `ease-in`, `ease-out`, `ease-in-out`). `linear` maps to the identity easing. Invalid input throws at call time, so a malformed token fails at theme setup and doesn't animate with the wrong curve. As in the CSS spec, `x1` and `x2` must be within `[0, 1]`, and `y1` and `y2` can overshoot. The stepping keywords (`step-start`, `step-end`) and the CSS `linear(...)` function are not supported.
 
-Together with [named transitions](./motion-config#named-transitions), this is the recommended way to feed the motion tokens of a theme into Inertia:
+Together with [named transitions](./motion-config.md#named-transitions), this is the recommended way to feed the motion tokens of a theme into Inertia:
 
 ```tsx
 <MotionConfig
@@ -186,7 +186,7 @@ transition={{
 }}
 ```
 
-Reduced-motion mode also swaps every transition into this type. See [MotionConfig](./motion-config).
+Reduced-motion mode also swaps every transition into this type. See [MotionConfig](./motion-config.md).
 
 ## `delay`
 
@@ -198,7 +198,7 @@ transition={{ type: 'spring', delay: 200 }}
 
 ## `repeat`
 
-`repeat` has one shape, with no separate flags. See [sequences and repeat](./sequences#repeat) for the full table.
+`repeat` has one shape, with no separate flags. See [sequences and repeat](./sequences.md#repeat) for the full table.
 
 ## Defaults
 

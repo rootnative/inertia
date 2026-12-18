@@ -10,7 +10,7 @@ The hooks are the escape hatch. Use them when you need imperative control beyond
 The value-layer hooks (`useMotionValue`, `useSpring`, `useBooleanSpring`, `useTransform`, `useShadow`, `useColorTransition`, `useInterpolatedStyle`, `useScroll`, `useHideOnScroll`, `useInView`, `useValueChange`) compose with `useAnimatedStyle` and every other Reanimated primitive. They return real shared values, not wrapped abstractions. `useShadow`, `useColorTransition`, and `useInterpolatedStyle` return an animated style fragment instead. Use the hooks when a gesture or a scroll drives an animation, or when the animation must live outside the declarative `animate` flow.
 
 :::note Unmount cleanup
-`useMotionValue`, `useSpring`, `useBooleanSpring`, and `useAnimation` cancel an animation in flight on unmount. So an animation that still settles, or a `repeat: 'infinite'` animation, stops its worklet when its component is gone. You don't need a manual `cancelAnimation` cleanup effect for that case. To cancel while the component stays mounted, import `cancelAnimation` from the [`/reanimated`](./reanimated-interop) interop subpath and call it yourself. The `Motion.*` primitives get the same unmount cleanup for their internal shared values.
+`useMotionValue`, `useSpring`, `useBooleanSpring`, and `useAnimation` cancel an animation in flight on unmount. So an animation that still settles, or a `repeat: 'infinite'` animation, stops its worklet when its component is gone. You don't need a manual `cancelAnimation` cleanup effect for that case. To cancel while the component stays mounted, import `cancelAnimation` from the [`/reanimated`](./reanimated-interop.md) interop subpath and call it yourself. The `Motion.*` primitives get the same unmount cleanup for their internal shared values.
 :::
 
 ## `useMotionValue(initial)`
@@ -95,9 +95,9 @@ function Chained() {
 | ----------------------------------------------------------------------------------------------- | --------------------- |
 | `useSpring(target: number \| SharedValue<number>, config?: SpringTransition \| TransitionName)` | `SharedValue<number>` |
 
-`config` accepts every field of [`SpringTransition`](../transitions): `tension`, `friction`, `mass`, and `velocity`. The raw `stiffness` and `damping` names of Reanimated are never accepted. That conversion is private to the library.
+`config` accepts every field of [`SpringTransition`](../transitions.md): `tension`, `friction`, `mass`, and `velocity`. The raw `stiffness` and `damping` names of Reanimated are never accepted. That conversion is private to the library.
 
-`config` also accepts a [named transition](../motion-config#named-transitions). The hook is spring-only, so the name must be registered as a spring. A timing, decay, or no-animation name warns in dev and falls back to the default spring. Use `useAnimation` to honor the registered type. The same applies to `useBooleanSpring`.
+`config` also accepts a [named transition](../motion-config.md#named-transitions). The hook is spring-only, so the name must be registered as a spring. A timing, decay, or no-animation name warns in dev and falls back to the default spring. Use `useAnimation` to honor the registered type. The same applies to `useBooleanSpring`.
 
 The hook honours reduced motion. Under `<MotionConfig reducedMotion>`, the hook assigns the target to the output directly, with no spring, on both the plain-number path and the shared-value path. The same applies to `useBooleanSpring`.
 
@@ -306,7 +306,7 @@ The hook is a pure interpolator. It doesn't animate on its own. Drive `progress`
 
 ## `useColorCascade(rest, layers, options?)`
 
-Composites a **stack of color layers in priority order** over a base `rest` color. Each layer owns its own `progress` shared value and blends toward its color as that progress rises. At equal progress, a later layer wins over an earlier one. This is the value-layer form of the same fixed-priority cascade that the [`gesture` prop](../gestures) uses (Decision 5), for state colors that don't come from gestures: error, selected, activated, dragged.
+Composites a **stack of color layers in priority order** over a base `rest` color. Each layer owns its own `progress` shared value and blends toward its color as that progress rises. At equal progress, a later layer wins over an earlier one. This is the value-layer form of the same fixed-priority cascade that the [`gesture` prop](../gestures.md) uses (Decision 5), for state colors that don't come from gestures: error, selected, activated, dragged.
 
 ```tsx
 import { Motion, useBooleanSpring, useColorCascade } from '@rootnative/inertia'
@@ -464,7 +464,7 @@ The hook reads `from` once, on mount. To start a loop from an event instead of o
 
 The hook runs the animation again whenever `target` changes or the structural signature of the transition changes. A new literal on each render (`{ type: 'timing', duration: 200 }` rebuilt on every call) doesn't fire it again. Only a structural change does. Reduced motion (`<MotionConfig reducedMotion>`) collapses the transition to `'no-animation'` and snaps the value.
 
-`transition` also accepts a [named transition](../motion-config#named-transitions). Unlike the spring-only hooks, this hook honors the type of the registered config, whatever it is.
+`transition` also accepts a [named transition](../motion-config.md#named-transitions). Unlike the spring-only hooks, this hook honors the type of the registered config, whatever it is.
 
 **`useAnimation` vs `useSpring`.** They overlap on the spring case. `useAnimation(target, { type: 'spring', ... })` and `useSpring(target, { ... })` make the same animation. Prefer `useSpring` when you only want spring physics. It also accepts a `SharedValue<number>` as the target, for smoothing that reacts on the UI thread (a gesture-driven source). `useAnimation` is the general-purpose hook. It accepts any `TransitionConfig`, including `timing`, `decay`, `no-animation`, and `repeat`, but only the JS thread drives it.
 
@@ -492,7 +492,7 @@ function HoverCard() {
 
 It exists because the hand-written escape hatch, `value.value = resolveTransition(config, to)` from an event handler, has two traps that `useAnimator` closes:
 
-- **Named transitions resolve.** A [named transition](../motion-config#named-transitions) from the nearest `<MotionConfig transitions>` works here the same as on the `transition` prop or in `useAnimation`. A bare `resolveTransition` call can't reach the registry, because names resolve through context. So an imperative call site would otherwise rebuild a config that the provider already owns.
+- **Named transitions resolve.** A [named transition](../motion-config.md#named-transitions) from the nearest `<MotionConfig transitions>` works here the same as on the `transition` prop or in `useAnimation`. A bare `resolveTransition` call can't reach the registry, because names resolve through context. So an imperative call site would otherwise rebuild a config that the provider already owns.
 - **Reduced motion is respected.** The write goes through the same `'no-animation'` downgrade that `useAnimation` applies under `<MotionConfig reducedMotion>`. A hand-written `resolveTransition` write skips that accessibility setting with no warning. This hook fixes that correctness defect.
 
 The returned callback has a **stable identity for the lifetime of the component**. It reads the registry and the reduced-motion flag from refs at call time. So neither a provider that publishes a new `transitions` map nor a reduced-motion change gives you a new function. Put it in a memoized handler or a `useCallback` dependency list, and nothing churns. The read at call time also means that a write always resolves against the registry _when the event fires_, not the one from render.
@@ -558,7 +558,7 @@ const restingY = useDerivedValue(() =>
 
 Each scroll event updates the end, so a change of the content size shows at the next scroll event. On iOS, the end leaves out the safe-area inset that `contentInsetAdjustmentBehavior="automatic"` adds, because the scroll event doesn't carry it. Keep the default `'never'` and add the inset as padding in `contentContainerStyle`.
 
-Set `scrollEventThrottle={16}` on a `Motion.ScrollView` for steady 60 Hz updates. Without it, Android can send events less often than iOS. [`Motion.FlatList`](../primitives/flat-list) needs no such prop, because its default throttle is 1. Use `Motion.FlatList` when the list is so long that a mount of every row costs more than the animation.
+Set `scrollEventThrottle={16}` on a `Motion.ScrollView` for steady 60 Hz updates. Without it, Android can send events less often than iOS. [`Motion.FlatList`](../primitives/flat-list.md) needs no such prop, because its default throttle is 1. Use `Motion.FlatList` when the list is so long that a mount of every row costs more than the animation.
 
 ## `useHideOnScroll(offset, { distance })`
 
@@ -674,7 +674,7 @@ Options:
 
 On **web**, the hook uses `IntersectionObserver`, so the ref is all that it needs.
 
-On **native**, there is no such API, so the element must sit inside a [`Motion.ScrollView`](../primitives/scroll-view) or a [`Motion.FlatList`](../primitives/flat-list). Those publish their scroll offset and their visible length. The hook measures the element once and then does the arithmetic on the UI thread. The nesting depth doesn't matter. The measurement is in window coordinates, so an element at any depth reports correctly.
+On **native**, there is no such API, so the element must sit inside a [`Motion.ScrollView`](../primitives/scroll-view.md) or a [`Motion.FlatList`](../primitives/flat-list.md). Those publish their scroll offset and their visible length. The hook measures the element once and then does the arithmetic on the UI thread. The nesting depth doesn't matter. The measurement is in window coordinates, so an element at any depth reports correctly.
 
 The hook reads the offset from the animated ref of the container, not from its `onScroll` prop. That prop stays free, so `useScroll` and `useInView` can drive the same container.
 
@@ -696,7 +696,7 @@ The hook reads the offset from the animated ref of the container, not from its `
 
 ## `useGesture(transition?)`
 
-The hook form of the [`gesture` prop](../gestures). Use it when the gesture state of one Pressable must drive several animated views: a focus ring as a sibling, an MD3 state-layer halo over the content, a content tint and a separate icon-color animation. The prop form animates only the own style of the primitive. The hook gives you the progress shared values (0 to 1) to feed into any number of `useAnimatedStyle` blocks.
+The hook form of the [`gesture` prop](../gestures.md). Use it when the gesture state of one Pressable must drive several animated views: a focus ring as a sibling, an MD3 state-layer halo over the content, a content tint and a separate icon-color animation. The prop form animates only the own style of the primitive. The hook gives you the progress shared values (0 to 1) to feed into any number of `useAnimatedStyle` blocks.
 
 ```tsx
 import { useGesture } from '@rootnative/inertia'
@@ -773,7 +773,7 @@ The transitions have the same shape as the `transition` that goes with the `gest
 
 - `useGesture({ type: 'timing', duration: 150 })`: the same config for every layer.
 - `useGesture({ pressed: {...}, hovered: {...}, focused: {...}, focusVisible: {...} })`: one config per layer.
-- Both positions accept a [named transition](../motion-config#named-transitions): `useGesture('state-press')` or `useGesture({ pressed: 'state-press' })`.
+- Both positions accept a [named transition](../motion-config.md#named-transitions): `useGesture('state-press')` or `useGesture({ pressed: 'state-press' })`.
 - A layer with no explicit transition falls back to the library default spring.
 - The hook respects `<MotionConfig reducedMotion>`. When reduced motion is active, every transition collapses to `'no-animation'`, and the progress snaps instead of interpolating.
 
@@ -904,7 +904,7 @@ The controller keeps its identity. The hook returns the same object across rende
 
 Don't set `controller` and `animate` on the same primitive. The controller drives the animation, and the primitive ignores `animate` (with a warning in dev).
 
-See [Variants](../variants) for the props-side usage.
+See [Variants](../variants.md) for the props-side usage.
 
 ## `useMotionConfig()`
 
@@ -934,7 +934,7 @@ function MyVideoIntro() {
 }
 ```
 
-Every Motion primitive uses this hook to decide whether to swap transitions for `'no-animation'`. In `'user'` mode, it reads the OS setting once, at app start. A change of the setting while the app runs takes effect on the next launch. A change of the `reducedMotion` prop re-renders at once. See [Reading the resolved value](../motion-config#reading-the-resolved-value).
+Every Motion primitive uses this hook to decide whether to swap transitions for `'no-animation'`. In `'user'` mode, it reads the OS setting once, at app start. A change of the setting while the app runs takes effect on the next launch. A change of the `reducedMotion` prop re-renders at once. See [Reading the resolved value](../motion-config.md#reading-the-resolved-value).
 
 ## `usePresence()`
 
@@ -953,7 +953,7 @@ function CustomExitable() {
 
 A call to `usePresence()` also tells `<Presence>` that the child has a consumer. The child then stays mounted after it departs, until `safeToRemove()` runs or until every `Motion.*` under it finishes its exit. `Presence` removes a departing child with no consumer and no `Motion.*` at once. A component that reads only `isPresent`, and never calls `safeToRemove()`, doesn't hold a child that has a `Motion.*` inside it.
 
-See [Presence](../presence) for the higher-level prop-driven usage.
+See [Presence](../presence.md) for the higher-level prop-driven usage.
 
 ## `buildReleaseAnimation(transition, toValue, callback?)`
 

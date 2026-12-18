@@ -10,7 +10,7 @@ import RunnableExample from '@site/src/components/RunnableExample'
 
 Inertia (`@rootnative/inertia`) gives you declarative animations for React Native, built on `react-native-reanimated`. You write an animation as props on a component: no shared values, no worklets, no `useAnimatedStyle` boilerplate. The vocabulary takes ideas from **Framer Motion** (web) and **react-spring** (cross-platform).
 
-Inertia supports iOS, Android, and web (react-native-web). macOS, Windows, and Electron are not tested. See [Platforms](./installation#platforms).
+Inertia supports iOS, Android, and web (react-native-web). macOS, Windows, and Electron are not tested. See [Platforms](./installation.mdx#platforms).
 
 > **Status:** `0.1.3`. The example app covers the full surface: primitives, per-property transitions, sequences, variants, gestures, `<Presence>`, decay, `<MotionConfig>`, layout, shared elements, and the value-layer hooks. The [changelog](https://github.com/rootnative/inertia/blob/main/packages/core/CHANGELOG.md) names each breaking change.
 
@@ -29,7 +29,7 @@ Pick your package manager. Yarn is the default, and your choice applies to every
 
 <PackageManagerTabs packages="@rootnative/inertia react-native-reanimated react-native-worklets" />
 
-On Expo, there's nothing to configure: Expo adds the worklets Babel plugin for you. A bare React Native app adds `react-native-worklets/plugin` as the last Babel plugin. [Installation](./installation#install) has the `babel.config.js`.
+On Expo, there's nothing to configure: Expo adds the worklets Babel plugin for you. A bare React Native app adds `react-native-worklets/plugin` as the last Babel plugin. [Installation](./installation.mdx#install) has the `babel.config.js`.
 
 ## A first animation
 
@@ -80,17 +80,17 @@ Each docs page links to the matching screen of this same app, so you can try the
 
 ## Where to next
 
-- [Installation](./installation): install the peers, and set up the Babel plugin on bare React Native.
+- [Installation](./installation.mdx): install the peers, and set up the Babel plugin on bare React Native.
 - [Primitives](./primitives/index.md): `Motion.View`, `Motion.Text`, `Motion.Image`, `Motion.Pressable`, `Motion.ScrollView`, and `Motion.FlatList`.
-- [Transitions](./transitions): `spring` (default), `timing`, `decay`, and `no-animation`.
-- [Sequences & repeat](./sequences): keyframe arrays and the one `repeat` shape.
-- [Variants](./variants): named animation states and the `useVariants` controller.
-- [Gestures](./gestures): the `pressed`, `focused`, `focusVisible`, and `hovered` sub-states.
-- [Gestures adapter](./gestures-adapter): drag, pan, and swipe with `react-native-gesture-handler` (optional package).
-- [Gradients](./gradients): the animatable `MotionLinearGradient` on `expo-linear-gradient` (optional package).
-- [SVG](./svg): the animatable `MotionPath` on `react-native-svg` (optional package).
-- [Presence](./presence): mount and unmount transitions.
-- [Layout](./layout): animate a change of position or size.
-- [MotionConfig](./motion-config): the reduce-motion gate and named transitions.
-- [Hooks](./api/hooks) and [createMotionComponent](./api/create-motion-component): the escape hatches.
-- [AI agents & llms.txt](./ai): machine-readable API references for coding agents, hosted here and shipped in every npm package.
+- [Transitions](./transitions.md): `spring` (default), `timing`, `decay`, and `no-animation`.
+- [Sequences & repeat](./sequences.md): keyframe arrays and the one `repeat` shape.
+- [Variants](./variants.md): named animation states and the `useVariants` controller.
+- [Gestures](./gestures.md): the `pressed`, `focused`, `focusVisible`, and `hovered` sub-states.
+- [Gestures adapter](./gestures-adapter.mdx): drag, pan, and swipe with `react-native-gesture-handler` (optional package).
+- [Gradients](./gradients.mdx): the animatable `MotionLinearGradient` on `expo-linear-gradient` (optional package).
+- [SVG](./svg.mdx): the animatable `MotionPath` on `react-native-svg` (optional package).
+- [Presence](./presence.md): mount and unmount transitions.
+- [Layout](./layout.md): animate a change of position or size.
+- [MotionConfig](./motion-config.md): the reduce-motion gate and named transitions.
+- [Hooks](./api/hooks.md) and [createMotionComponent](./api/create-motion-component.md): the escape hatches.
+- [AI agents & llms.txt](./ai.md): machine-readable API references for coding agents, hosted here and shipped in every npm package.
