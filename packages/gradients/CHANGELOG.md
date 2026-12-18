@@ -6,6 +6,12 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-18
+
+### Added
+
+- **The package accepts the runtime of Expo SDK 57 again.** The peer ranges take React 19.2.3, React Native 0.86, Reanimated 4.5, `expo` 57 and `expo-linear-gradient` 57, next to the versions of Expo SDK 58 and 59. No API changed.
+
 ## [0.1.2] - 2026-12-17
 
 ### Added
@@ -195,7 +201,8 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 **First stable release**, in lockstep with `@rootnative/inertia@0.0.1`. `MotionLinearGradient` over `expo-linear-gradient`, with the `initial` / `animate` / `transition` shape of the core `Motion.*` primitives. It animates `colors`, `start`, `end`, and `locations`.
 
-[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.2...HEAD
+[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.3...HEAD
+[0.1.3]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.3
 [0.1.2]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.2
 [0.1.1]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.1
 [0.1.0]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.0

@@ -22,16 +22,16 @@ pnpm add @rootnative/inertia react-native-reanimated react-native-worklets
 
 On Expo, there's nothing to configure: Expo adds the worklets Babel plugin for you. A bare React Native app adds `react-native-worklets/plugin` as the last Babel plugin.
 
-**Peer dependencies:** `react >=19.3.0`, `react-native ~0.88.0 || ~0.89.0`, `react-native-reanimated ~4.7.0 || ~4.8.0`, `react-native-worklets ~0.13.0 || ~0.14.0`.
+**Peer dependencies:** `react ~19.2.3 || >=19.3.0 <20.0.0`, `react-native ~0.86.0 || ~0.88.0 || ~0.89.0`, `react-native-reanimated ~4.5.0 || ~4.7.0 || ~4.8.0`, `react-native-worklets ~0.10.0 || ~0.13.0 || ~0.14.0`.
 
-Install the version that matches the Expo SDK of your app. The current versions support SDK 58 and SDK 59.
+Install the version that matches the Expo SDK of your app. The current versions support SDK 57, 58 and 59. `@rootnative/inertia-gestures` needs Gesture Handler 3, so it supports SDK 58 and 59 only.
 
-| Expo SDK | `@rootnative/inertia` and the adapters                          |
-| -------- | --------------------------------------------------------------- |
-| 59       | `0.1.2` and later                                               |
-| 58       | `0.0.20` and later                                              |
-| 57       | `0.0.11` to `0.0.19` (`npm install @rootnative/inertia@0.0.19`) |
-| 54       | `0.0.10` and earlier, with a lockfile that already resolved     |
+| Expo SDK | `@rootnative/inertia` and the adapters                         |
+| -------- | -------------------------------------------------------------- |
+| 59       | `0.1.2` and later                                              |
+| 58       | `0.0.20` and later                                             |
+| 57       | `0.1.3` and later, except `-gestures`; or `0.0.11` to `0.0.19` |
+| 54       | `0.0.10` and earlier, with a lockfile that already resolved    |
 
 A breaking release starts a new line, such as `0.2.x` after `0.1.x`. When a
 new line drops an Expo SDK, the row of that SDK names the older line. The row
@@ -120,7 +120,7 @@ Every transition also takes `delay` and `repeat`. A per-property map can also ca
 
 - **`Motion.Pressable` doesn't support the function form of `style`.** The `Pressable` of React Native accepts `style={({ pressed }) => ...}` and runs it on each state change. Inertia uses the `createAnimatedComponent` wrapper of Reanimated, which drops that form with no error and no warning. Drive the press, focus, and hover styles through `gesture` instead, or compute a conditional style once in render. See [primitives/pressable](https://rootnative.org/inertia/docs/primitives/pressable#style-must-be-a-value-not-a-function).
 - **Inertia reads `initial` once, on mount.** A change of `initial` after the first render does nothing. Change the component `key`, remount through `<Presence>`, or drive the value through a controller. Pass `initial={false}` to skip the mount animation.
-- **Reanimated 4.5.0 to 4.5.2 could show a view at its `initial` value after its animation ends.** The SDK 58 band starts at Reanimated 4.7, which has the fix ([software-mansion/react-native-reanimated#9987](https://github.com/software-mansion/react-native-reanimated/pull/9987)). On SDK 57 with `0.0.19`, install Reanimated 4.5.3 or later in a development build or a store build. Expo Go 57 runs 4.5.1 and keeps the defect. See [installation](https://rootnative.org/inertia/installation#prerequisites).
+- **Reanimated 4.5.0 to 4.5.2 could show a view at its `initial` value after its animation ends.** Reanimated 4.7 and 4.8 have the fix ([software-mansion/react-native-reanimated#9987](https://github.com/software-mansion/react-native-reanimated/pull/9987)). On SDK 57, install Reanimated 4.5.3 or later in a development build or a store build. Expo Go 57 runs 4.5.1 and keeps the defect. See [installation](https://rootnative.org/inertia/installation#prerequisites).
 
 ## Animatable properties
 

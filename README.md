@@ -19,8 +19,8 @@
   <a href="https://github.com/rootnative/inertia/actions/workflows/compat.yml"><img src="https://github.com/rootnative/inertia/actions/workflows/compat.yml/badge.svg?branch=main" alt="Expo SDK compatibility status" /></a>
   <a href="https://github.com/rootnative/inertia/actions/workflows/deploy-web.yml"><img src="https://github.com/rootnative/inertia/actions/workflows/deploy-web.yml/badge.svg?branch=main" alt="Docs and demo deploy status" /></a>
   <a href="https://www.npmjs.com/package/@rootnative/inertia"><img src="https://img.shields.io/npm/v/@rootnative/inertia?label=npm&logo=npm&color=4F46E5" alt="npm version of @rootnative/inertia" /></a>
-  <img src="https://img.shields.io/badge/Expo_SDK-58_%7C_59-000020?logo=expo&logoColor=white" alt="Expo SDK 58 and 59" />
-  <img src="https://img.shields.io/badge/Reanimated-4.7_%7C_4.8-4F46E5" alt="Reanimated 4.7 and 4.8" />
+  <img src="https://img.shields.io/badge/Expo_SDK-57_%7C_58_%7C_59-000020?logo=expo&logoColor=white" alt="Expo SDK 57, 58 and 59" />
+  <img src="https://img.shields.io/badge/Reanimated-4.5_%7C_4.7_%7C_4.8-4F46E5" alt="Reanimated 4.5, 4.7 and 4.8" />
   <img src="https://img.shields.io/badge/platforms-iOS_%7C_Android_%7C_Web-4F46E5" alt="Platforms: iOS, Android, and web" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-4F46E5" alt="MIT license" /></a>
 </p>
@@ -144,7 +144,8 @@ npx expo install @rootnative/inertia-svg react-native-svg                   # Mo
 
 > [!IMPORTANT]
 > Install the version that matches the Expo SDK of your app. An app on SDK 57
-> needs `0.0.19`. See [Expo SDK compatibility](#-expo-sdk-compatibility).
+> needs `0.1.3` or later, and `-gestures` doesn't run on it. See
+> [Expo SDK compatibility](#-expo-sdk-compatibility).
 
 > [!TIP]
 > For the web, run `npx expo install react-dom react-native-web`. A bundler
@@ -231,14 +232,15 @@ same version of each `@rootnative/inertia*` package that you use.
 ## 📅 Expo SDK compatibility
 
 Install the version that matches the Expo SDK of your app. The current
-versions support SDK 58 and SDK 59.
+versions support SDK 57, 58 and 59. `@rootnative/inertia-gestures` needs
+Gesture Handler 3, so it supports SDK 58 and 59 only.
 
-| Expo SDK | `@rootnative/inertia` and the adapters                          |
-| -------- | --------------------------------------------------------------- |
-| 59       | `0.1.2` and later                                               |
-| 58       | `0.0.20` and later                                              |
-| 57       | `0.0.11` to `0.0.19` (`npm install @rootnative/inertia@0.0.19`) |
-| 54       | `0.0.10` and earlier, with a lockfile that already resolved     |
+| Expo SDK | `@rootnative/inertia` and the adapters                         |
+| -------- | -------------------------------------------------------------- |
+| 59       | `0.1.2` and later                                              |
+| 58       | `0.0.20` and later                                             |
+| 57       | `0.1.3` and later, except `-gestures`; or `0.0.11` to `0.0.19` |
+| 54       | `0.0.10` and earlier, with a lockfile that already resolved    |
 
 A breaking release starts a new line, such as `0.2.x` after `0.1.x`. When a
 new line drops an Expo SDK, the row of that SDK names the older line. The row
@@ -283,16 +285,16 @@ has a `CLAUDE.md` snippet to copy.
 
 ## 🧰 Tech stack
 
-| Layer           | Technology                                                                 |
-| --------------- | -------------------------------------------------------------------------- |
-| Runtime         | React 19.3, React Native 0.88 or 0.89, Expo SDK 58 or 59                   |
-| Animation       | `react-native-reanimated` 4.7 or 4.8 and `react-native-worklets`, as peers |
-| Language        | TypeScript 5, strict mode                                                  |
-| Build           | tsup for the packages, Turborepo for the tasks                             |
-| Package manager | pnpm 10, with the workspace protocol                                       |
-| Tests           | Jest 29 and `@testing-library/react-native`                                |
-| Docs            | Docusaurus 3                                                               |
-| Delivery        | GitHub Actions, GitHub Pages, and npm with trusted publishing              |
+| Layer           | Technology                                                                      |
+| --------------- | ------------------------------------------------------------------------------- |
+| Runtime         | React 19.2 or 19.3, React Native 0.86, 0.88 or 0.89, Expo SDK 57, 58 or 59      |
+| Animation       | `react-native-reanimated` 4.5, 4.7 or 4.8 and `react-native-worklets`, as peers |
+| Language        | TypeScript 5, strict mode                                                       |
+| Build           | tsup for the packages, Turborepo for the tasks                                  |
+| Package manager | pnpm 10, with the workspace protocol                                            |
+| Tests           | Jest 29 and `@testing-library/react-native`                                     |
+| Docs            | Docusaurus 3                                                                    |
+| Delivery        | GitHub Actions, GitHub Pages, and npm with trusted publishing                   |
 
 ## 🔧 Development
 

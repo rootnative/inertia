@@ -4,6 +4,12 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-18
+
+### Added
+
+- **Inertia accepts the runtime of Expo SDK 57 again.** The peer ranges take React 19.2.3, React Native 0.86, Reanimated 4.5 and `react-native-worklets` 0.10, next to the versions of Expo SDK 58 and 59. No API changed. Each range has one more part (`react-native ~0.86.0 || ~0.88.0 || ~0.89.0`), so keep Reanimated and worklets on the versions of one SDK: Reanimated 4.5 needs worklets 0.10. On SDK 57, install Reanimated 4.5.3 or later in a development build or a store build: Reanimated 4.5.0 to 4.5.2 can show a view at its `initial` value after its animation ends. `@rootnative/inertia-gestures` still needs Gesture Handler 3, so it doesn't run on SDK 57.
+
 ## [0.1.2] - 2026-12-17
 
 ### Added
@@ -607,7 +613,8 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 
 - **`useShadow` now interpolates CSS `boxShadow`.** The classic `shadow*`/`elevation` keys never reach the web renderer, so a `useShadow` elevation crossfade silently dropped its shadow on web — the platform where hover, its most common driver, matters most. `ShadowConfig` gains `boxShadow?: string | BoxShadowLayer[]`: pass the CSS string form design systems store elevation tokens in (px lengths only; parsed once on the JS thread, `cubicBezier`-style — malformed tokens throw at setup rather than warning) or structured layers mirroring RN's `BoxShadowValue`. Multi-layer shadows interpolate per layer with CSS-transition padding semantics (shorter side padded with invisible layers; a genuine `inset` mismatch throws); blur clamps at 0 under springy overshoot. Emitted as a `boxShadow` style string — passed through as CSS by react-native-web and rendered natively on RN 0.76+ new architecture; keep `shadow*`/`elevation` alongside it for old-arch native. New `BoxShadowLayer` type exported from the root.
 
-[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.2...HEAD
+[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.3...HEAD
+[0.1.3]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.3
 [0.1.2]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.2
 [0.1.1]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.1
 [0.1.0]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.0

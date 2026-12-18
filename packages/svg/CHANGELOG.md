@@ -6,6 +6,12 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-18
+
+### Added
+
+- **The package accepts the runtime of Expo SDK 57 again.** The peer ranges take React 19.2.3, React Native 0.86, Reanimated 4.5 and `react-native-svg` 15.15.4, next to the versions of Expo SDK 58 and 59. No API changed.
+
 ## [0.1.2] - 2026-12-17
 
 ### Added
@@ -207,7 +213,8 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 **First stable release**, in lockstep with `@rootnative/inertia@0.0.1`. `MotionPath` over `react-native-svg` animates `d` (on paths with the same commands), `fill`, `stroke`, `strokeWidth`, the opacities, and `strokeDashoffset`. The `createMotionSvgComponent` factory gives any `react-native-svg` element the same surface, and `MotionCircle`, `MotionRect`, and `MotionLine` are built on it.
 
-[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.2...HEAD
+[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.3...HEAD
+[0.1.3]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.3
 [0.1.2]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.2
 [0.1.1]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.1
 [0.1.0]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.0
