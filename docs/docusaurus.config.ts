@@ -1,6 +1,7 @@
 import path from 'path'
 import type * as Preset from '@docusaurus/preset-classic'
 import type { Config } from '@docusaurus/types'
+import { analyticsScript } from './analytics'
 
 // Docusaurus resolves `baseUrl` for `favicon` and `themeConfig.image`, but not
 // for `headTags` hrefs — those are emitted verbatim, so they have to be built
@@ -79,6 +80,11 @@ const config: Config = {
         rel: 'stylesheet',
         href: 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap',
       },
+    },
+    {
+      tagName: 'script',
+      attributes: {},
+      innerHTML: analyticsScript,
     },
   ],
 
