@@ -4,6 +4,10 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 
 ## [Unreleased]
 
+### Fixed
+
+- **A detail that opens a second time over the same card FLIPs again.** A `layoutId` source that stays mounted, such as a list card under a detail screen, was a source for the first mount only. That mount took the card's entry away, and the card records its rect again only when the rect changes. So the second open found no source, or the rect of the closed detail itself, and the hero appeared at its final place. Each mounted element now keeps its own entry. A new mount takes the newest mounted element as its source and leaves its entry in place. With no mounted element, the rect recorded on unmount is the source, as before.
+
 ## [0.1.3] - 2026-12-18
 
 ### Added

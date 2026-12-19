@@ -131,8 +131,59 @@ describe('sharedRegistry', () => {
     registerLayout('hero', par(10, 20, 100, 200))
     expect(peekSharedLayout('hero')).toEqual(par(10, 20, 100, 200))
     expect(consumeLayout('hero')?.rect).toEqual(par(10, 20, 100, 200))
-    // Consumed entry is removed — second consume returns undefined.
+  })
+
+  it('a released rect is consumed once', () => {
+    releaseLayout('hero', par(10, 20, 100, 200))
+    expect(consumeLayout('hero')?.rect).toEqual(par(10, 20, 100, 200))
     expect(consumeLayout('hero')).toBeUndefined()
+  })
+
+  it('a mounted owner stays a source after a consume', () => {
+    // The card stays mounted under the detail. It doesn't register again
+    // unless its rect changes, so a consume must not take its entry away.
+    const card = {}
+    registerLayout('hero', par(0, 0, 50, 50), undefined, undefined, card)
+    expect(consumeLayout('hero', {})?.rect).toEqual(par(0, 0, 50, 50))
+    expect(consumeLayout('hero', {})?.rect).toEqual(par(0, 0, 50, 50))
+  })
+
+  it('a consume skips the caller’s own entry', () => {
+    const owner = {}
+    registerLayout('hero', par(0, 0, 50, 50), undefined, undefined, owner)
+    expect(consumeLayout('hero', owner)).toBeUndefined()
+  })
+
+  it('a mounted owner wins over a released rect', () => {
+    const card = {}
+    const detail = {}
+    registerLayout('hero', par(0, 0, 50, 50), undefined, undefined, card)
+    registerLayout('hero', par(0, 100, 200, 150), undefined, undefined, detail)
+    releaseLayout('hero', par(0, 100, 200, 150), undefined, detail)
+    expect(consumeLayout('hero', {})?.rect).toEqual(par(0, 0, 50, 50))
+  })
+
+  it('the owner that registered last is the source', () => {
+    const card = {}
+    const detail = {}
+    registerLayout('hero', par(0, 0, 50, 50), undefined, undefined, card)
+    registerLayout('hero', par(0, 100, 200, 150), undefined, undefined, detail)
+    // A new layout of the card keeps its place in the order.
+    registerLayout('hero', par(0, 10, 50, 50), undefined, undefined, card)
+    expect(consumeLayout('hero', {})?.rect).toEqual(par(0, 100, 200, 150))
+    expect(peekSharedLayout('hero')).toEqual(par(0, 100, 200, 150))
+  })
+
+  it('releaseLayout removes only its own owner’s entry', () => {
+    const card = {}
+    const detail = {}
+    registerLayout('hero', par(0, 0, 50, 50), undefined, undefined, card)
+    registerLayout('hero', par(0, 100, 200, 150), undefined, undefined, detail)
+    releaseLayout('hero', par(0, 100, 200, 150), undefined, detail)
+    expect(__sharedRegistrySize()).toBe(2)
+    releaseLayout('hero', par(0, 0, 50, 50), undefined, card)
+    expect(__sharedRegistrySize()).toBe(1)
+    expect(consumeLayout('hero')?.rect).toEqual(par(0, 0, 50, 50))
   })
 
   it('expired released entries are dropped on consume', () => {
@@ -877,6 +928,67 @@ describe('layoutId — the target claims the source when it mounts', () => {
     })
 
     expect(withSpring).toHaveBeenCalledTimes(4)
+  })
+})
+
+// A list card stays mounted under the detail it opens, as a stack navigator
+// keeps the screen below. The detail opens, closes and opens again.
+describe('layoutId — a source that stays mounted', () => {
+  const heroStyle = { width: 200, height: 150 }
+  const CARD = { x: 0, y: 0, width: 50, height: 50 }
+  const HERO = { x: 0, y: 100, width: 200, height: 150 }
+  // Card centre (25, 25), hero centre (100, 175): dx, dy, sx, sy.
+  const FROM_CARD = [-75, -150, 0.25, 50 / 150]
+  let now = 0
+
+  beforeEach(() => {
+    now = 1000
+    __setSharedLayoutClock(() => now)
+  })
+
+  function Gallery({ open }: { open: boolean }) {
+    return (
+      <>
+        <Motion.View testID="card" layoutId="photo" style={boxStyle} />
+        {open ? (
+          <Motion.View testID="hero" layoutId="photo" style={heroStyle} />
+        ) : null}
+      </>
+    )
+  }
+
+  function openDetail(view: ReturnType<typeof render>) {
+    view.rerender(<Gallery open />)
+    fireLayout(view.getByTestId('hero') as never, HERO)
+  }
+
+  it('FLIPs again when the detail opens a second time', () => {
+    const withSpring = jest.spyOn(Reanimated, 'withSpring')
+    const view = render(<Gallery open={false} />)
+    fireLayout(view.getByTestId('card') as never, CARD)
+
+    openDetail(view)
+    expect(withSpring).toHaveBeenCalledTimes(4)
+
+    view.rerender(<Gallery open={false} />)
+    now += SHARED_LAYOUT_TTL_MS + 1
+    openDetail(view)
+    expect(withSpring).toHaveBeenCalledTimes(8)
+  })
+
+  it('a quick second open FLIPs from the card, not from the closed detail', () => {
+    const withTiming = jest.spyOn(Reanimated, 'withTiming')
+    const view = render(<Gallery open={false} />)
+    fireLayout(view.getByTestId('card') as never, CARD)
+
+    openDetail(view)
+    view.rerender(<Gallery open={false} />)
+    now += 100
+    openDetail(view)
+
+    const snaps = flipSnapValues(withTiming)
+    expect(snaps.slice(0, 4)).toEqual(FROM_CARD)
+    expect(snaps.slice(4, 8)).toEqual(FROM_CARD)
   })
 })
 

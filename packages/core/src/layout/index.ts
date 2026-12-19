@@ -9,6 +9,7 @@ export {
   __setSharedLayoutClock,
   __sharedRegistrySize,
   type CoordinateSpace,
+  type LayoutOwner,
   type SharedLayoutSource,
   type SharedRect,
   type SharedStyleSnapshot,

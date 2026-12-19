@@ -6,6 +6,7 @@ import {
   useLayoutEffect,
   useMemo,
   useRef,
+  useState,
 } from 'react'
 import { type LayoutChangeEvent } from 'react-native'
 import {
@@ -24,6 +25,7 @@ import { type SpringTransition, type TransitionConfig } from '../types'
 import { measureWindowRect } from './measureWindow'
 import {
   consumeLayout,
+  type LayoutOwner,
   registerLayout,
   releaseLayout,
   type SharedLayoutSource,
@@ -184,6 +186,8 @@ export function useSharedLayout(options: {
   // a later mount asks it to re-measure as a FLIP source.
   const nodeRef = useRef<unknown>(null)
 
+  const [owner] = useState<LayoutOwner>(() => ({}))
+
   const transitionRef = useRef(transition)
   transitionRef.current = transition
   const reducedMotionRef = useRef(shouldReduceMotion)
@@ -258,12 +262,12 @@ export function useSharedLayout(options: {
         ({ x, y, width, height, space: 'parent' } as SharedRect)
 
       lastRectRef.current = rect
-      registerLayout(layoutId, rect, remeasure, snapshotStyles)
+      registerLayout(layoutId, rect, remeasure, snapshotStyles, owner)
 
       if (!source) return
       startTransition(source, rect)
     },
-    [layoutId, userOnLayout, remeasure, snapshotStyles, startTransition],
+    [layoutId, userOnLayout, remeasure, snapshotStyles, startTransition, owner],
   )
 
   // Claim the source when the element mounts or its id changes, not on its
@@ -280,7 +284,7 @@ export function useSharedLayout(options: {
   // one frame before it jumped back to the source. A node that can't be
   // measured yet keeps the claim for its first `onLayout`.
   useLayoutEffect(() => {
-    const source = layoutId ? consumeLayout(layoutId) : undefined
+    const source = layoutId ? consumeLayout(layoutId, owner) : undefined
     claimedRef.current = source
     if (!source) return
     const rect = measureWindowRect(nodeRef.current)
@@ -288,7 +292,7 @@ export function useSharedLayout(options: {
     claimedRef.current = undefined
     lastRectRef.current = rect
     startTransition(source, rect)
-  }, [layoutId, startTransition])
+  }, [layoutId, startTransition, owner])
 
   // On unmount, hand a final rect — and a final snapshot of the carried style
   // keys — to the registry under this id so the next mount can consume them.
@@ -309,9 +313,9 @@ export function useSharedLayout(options: {
       if (!layoutId) return
       const rect = measureWindowRect(nodeRef.current) ?? lastRectRef.current
       if (!rect) return
-      releaseLayout(layoutId, rect, snapshotStyles())
+      releaseLayout(layoutId, rect, snapshotStyles(), owner)
     }
-  }, [layoutId, snapshotStyles])
+  }, [layoutId, snapshotStyles, owner])
 
   // Mark unmounted and stop any in-flight FLIP. The mounted flag is what keeps
   // an asynchronous measurement callback from writing to shared values the

@@ -8,12 +8,17 @@
  *
  * Lifecycle, per id:
  *   1. While a Motion primitive with `layoutId={id}` is mounted, every
- *      `onLayout` updates the rect via `registerLayout`.
- *   2. When that primitive unmounts, the same rect is left behind under a
- *      TTL via `releaseLayout` so a subsequent mount can consume it.
- *   3. The next mount calls `consumeLayout(id)` — if a fresh entry exists
- *      it becomes the FLIP source rect; the entry is removed so a third
- *      mount with the same id doesn't re-animate from a stale snapshot.
+ *      `onLayout` updates its own entry via `registerLayout`. Each mounted
+ *      element keeps an entry of its own, so a list card under a detail
+ *      screen and the detail's hero are both on record.
+ *   2. When that primitive unmounts, `releaseLayout` removes its entry and
+ *      leaves its last rect behind under a TTL, so a later mount can
+ *      consume it.
+ *   3. The next mount calls `consumeLayout(id)`. A still-mounted element is
+ *      the FLIP source if there is one, and it stays on record: a detail
+ *      that opens again over the same card FLIPs from it again. Else a
+ *      fresh released rect is the source, and it is removed, so a third
+ *      mount doesn't re-animate from a stale snapshot.
  *
  * Rects are stored in **window coordinates** when the host node can be
  * measured synchronously, and in the parent-relative coordinates `onLayout`
@@ -89,15 +94,36 @@ export interface SharedLayoutSource {
   readStyles?: () => SharedStyleSnapshot | undefined
 }
 
-interface Entry {
+/**
+ * The identity of one mounted element in the registry. Any object works; the
+ * registry compares it by reference.
+ */
+export type LayoutOwner = object
+
+interface LiveEntry {
   rect: SharedRect
-  expiresAt: number
   remeasure?: () => SharedRect | undefined
-  styles?: SharedStyleSnapshot
   readStyles?: () => SharedStyleSnapshot | undefined
 }
 
-const REGISTRY = new Map<string, Entry>()
+interface ReleasedEntry {
+  rect: SharedRect
+  expiresAt: number
+  styles?: SharedStyleSnapshot
+}
+
+/** The owner of a call that names none. Such calls act as one element. */
+const ANONYMOUS_OWNER: LayoutOwner = {}
+
+/**
+ * The mounted elements of each id, in the order they first registered. A
+ * consume must not take a mounted element's entry away: the element doesn't
+ * register again unless its rect changes, so a taken entry stays gone, and the
+ * next open of the same detail found no source.
+ */
+const LIVE = new Map<string, Map<LayoutOwner, LiveEntry>>()
+
+const RELEASED = new Map<string, ReleasedEntry>()
 
 /**
  * How long (ms) a *released* rect remains consumable. A mount in the same
@@ -136,8 +162,8 @@ let lastSweep = 0
  * (`layoutId={`photo-${item.id}`}`).
  *
  * A *live* element's entry carries no expiry, so the sweep never touches it;
- * on unmount `releaseLayout` replaces it with a timed one. The sweep only ever
- * drops released rects that no incoming mount picked up.
+ * on unmount `releaseLayout` removes it and records a timed one. The sweep only
+ * ever drops released rects that no incoming mount picked up.
  *
  * Time-gated so a burst of layout events doesn't turn into a burst of full
  * scans — worst case an expired entry survives one extra TTL window.
@@ -145,9 +171,27 @@ let lastSweep = 0
 function sweepExpired(at: number): void {
   if (at - lastSweep < SHARED_LAYOUT_TTL_MS) return
   lastSweep = at
-  for (const [id, entry] of REGISTRY) {
-    if (entry.expiresAt < at) REGISTRY.delete(id)
+  for (const [id, entry] of RELEASED) {
+    if (entry.expiresAt < at) RELEASED.delete(id)
   }
+}
+
+/**
+ * The entry of the element that registered last among the mounted owners of
+ * `id`, leaving out `except`. The newest element is the one a person acted on:
+ * the detail over the card, not the card under it.
+ */
+function newestLiveEntry(
+  id: string,
+  except?: LayoutOwner,
+): LiveEntry | undefined {
+  const owners = LIVE.get(id)
+  if (!owners) return undefined
+  let newest: LiveEntry | undefined
+  for (const [owner, entry] of owners) {
+    if (owner !== except) newest = entry
+  }
+  return newest
 }
 
 /**
@@ -160,26 +204,29 @@ function sweepExpired(at: number): void {
  * `remeasure` and `readStyles` are the still-mounted owner's offer to be read
  * again on demand — pass them while the element is live so a consumer can
  * prefer fresh values over whatever this call recorded.
+ *
+ * `owner` tells the mounted elements of one id apart. Each one keeps its own
+ * entry until it calls `releaseLayout` with the same owner.
  */
 export function registerLayout(
   id: string,
   rect: SharedRect,
   remeasure?: () => SharedRect | undefined,
   readStyles?: () => SharedStyleSnapshot | undefined,
+  owner: LayoutOwner = ANONYMOUS_OWNER,
 ): void {
-  const at = now()
-  sweepExpired(at)
-  REGISTRY.set(id, {
-    rect,
-    expiresAt: Number.POSITIVE_INFINITY,
-    remeasure,
-    readStyles,
-  })
+  sweepExpired(now())
+  let owners = LIVE.get(id)
+  if (!owners) {
+    owners = new Map()
+    LIVE.set(id, owners)
+  }
+  owners.set(owner, { rect, remeasure, readStyles })
 }
 
 /**
- * Record the rect for `id` on unmount so the next mount can consume it as
- * the FLIP source.
+ * Remove the entry of `owner` on unmount, and record its rect for `id` so the
+ * next mount can consume it as the FLIP source.
  *
  * Deliberately drops any `remeasure` / `readStyles` hook the mounted entry
  * carried: the node is on its way out, and measuring a detached view yields
@@ -190,47 +237,64 @@ export function releaseLayout(
   id: string,
   rect: SharedRect,
   styles?: SharedStyleSnapshot,
+  owner: LayoutOwner = ANONYMOUS_OWNER,
 ): void {
   const at = now()
   sweepExpired(at)
-  REGISTRY.set(id, { rect, expiresAt: at + SHARED_LAYOUT_TTL_MS, styles })
+  const owners = LIVE.get(id)
+  if (owners?.delete(owner) && owners.size === 0) LIVE.delete(id)
+  RELEASED.set(id, { rect, expiresAt: at + SHARED_LAYOUT_TTL_MS, styles })
 }
 
 /**
- * Take the recorded source for `id` if it exists and hasn't expired. The
- * entry is removed in either case — at most one incoming mount consumes
- * a given release, and an expired entry is dropped so it can't poison a
- * later transition. Returns `undefined` when no fresh source is available,
- * in which case the caller should mount without a layout animation.
+ * Find the FLIP source for a mount of `id`, or `undefined` when there is
+ * none, in which case the caller should mount without a layout animation.
+ *
+ * A still-mounted element wins: the newest one other than `caller`, with its
+ * `remeasure` and `readStyles`. Its entry stays, because the element is still
+ * there to be the source of the next mount. With no such element, a released
+ * rect that hasn't expired is the source. A released rect is removed in either
+ * case — at most one incoming mount consumes a given release, and an expired
+ * one is dropped so it can't poison a later transition.
  */
-export function consumeLayout(id: string): SharedLayoutSource | undefined {
-  const entry = REGISTRY.get(id)
-  if (!entry) return undefined
-  REGISTRY.delete(id)
-  if (entry.expiresAt < now()) return undefined
-  return {
-    rect: entry.rect,
-    remeasure: entry.remeasure,
-    styles: entry.styles,
-    readStyles: entry.readStyles,
+export function consumeLayout(
+  id: string,
+  caller?: LayoutOwner,
+): SharedLayoutSource | undefined {
+  const live = newestLiveEntry(id, caller)
+  if (live) {
+    return {
+      rect: live.rect,
+      remeasure: live.remeasure,
+      readStyles: live.readStyles,
+    }
   }
+  const released = RELEASED.get(id)
+  if (!released) return undefined
+  RELEASED.delete(id)
+  if (released.expiresAt < now()) return undefined
+  return { rect: released.rect, styles: released.styles }
 }
 
 /** Drop all entries. Tests use this to isolate between cases. */
 export function clearSharedRegistry(): void {
-  REGISTRY.clear()
+  LIVE.clear()
+  RELEASED.clear()
   lastSweep = 0
 }
 
 /**
- * Inspect a registry entry without consuming it. Intended for tests and
- * dev tooling; production code should go through `consumeLayout`.
+ * Inspect the rect the next mount of `id` would get, without consuming it.
+ * Intended for tests and dev tooling; production code should go through
+ * `consumeLayout`.
  */
 export function peekSharedLayout(id: string): SharedRect | undefined {
-  const entry = REGISTRY.get(id)
-  if (!entry) return undefined
-  if (entry.expiresAt < now()) return undefined
-  return entry.rect
+  const live = newestLiveEntry(id)
+  if (live) return live.rect
+  const released = RELEASED.get(id)
+  if (!released) return undefined
+  if (released.expiresAt < now()) return undefined
+  return released.rect
 }
 
 /**
@@ -252,5 +316,7 @@ export function __setSharedLayoutClock(fn: (() => number) | undefined): void {
  * exported from the package root — reachable only from inside the workspace.
  */
 export function __sharedRegistrySize(): number {
-  return REGISTRY.size
+  let size = RELEASED.size
+  for (const owners of LIVE.values()) size += owners.size
+  return size
 }
