@@ -21,7 +21,9 @@
     "expo",
     "framer-motion",
     "react-spring",
-    "declarative"
+    "declarative",
+    "animations",
+    "web"
   ],
   "sideEffects": false,
   "main": "./dist/index.js",
