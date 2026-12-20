@@ -1,14 +1,5 @@
 {
   "$schema": "https://context7.com/schema/context7.json",
   "url": "https://context7.com/rootnative/inertia",
-  "public_key": "pk_oqlIeDoUdiIjK1KEjhKWv",
-  "projectTitle": "Inertia by Root Native",
-  "description": "Declarative animations for React Native, built on Reanimated. The npm package is @rootnative/inertia. It isn't related to Inertia.js.",
-  "folders": ["docs/docs", "packages"],
-  "excludeFiles": ["CHANGELOG.md", "llms.txt", "llms-full.txt"],
-  "rules": [
-    "Install react-native-reanimated and react-native-worklets with @rootnative/inertia, and keep both on the versions of one Expo SDK.",
-    "On Expo, don't add the worklets Babel plugin: Expo adds it. A bare React Native app adds react-native-worklets/plugin as the last Babel plugin.",
-    "A static web export needs the entrance guard from @rootnative/inertia/static-export."
-  ]
+  "public_key": "pk_oqlIeDoUdiIjK1KEjhKWv"
 }
