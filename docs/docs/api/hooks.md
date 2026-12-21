@@ -894,11 +894,17 @@ console.log(controller.current) // 'open'
 
 Returns `{ current, transitionTo, subscribe }`:
 
-| Field          | Type                               | Notes                                                            |
-| -------------- | ---------------------------------- | ---------------------------------------------------------------- |
-| `current`      | `keyof V & string`                 | Active variant key. Read-only — change it via `transitionTo`.    |
-| `transitionTo` | `(next: keyof V & string) => void` | No-op if `next === current`. Warns on unknown keys in dev.       |
-| `subscribe`    | `(listener) => () => void`         | Internal. Motion primitives subscribe via the `controller` prop. |
+| Field          | Type                                             | Notes                                                                              |
+| -------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `current`      | `keyof V & string`                               | Active variant key. Read-only — change it via `transitionTo`.                      |
+| `transitionTo` | `(next: keyof V & string) => TransitionToResult` | Returns `{ finished }`. No-op if `next === current`. Warns on unknown keys in dev. |
+| `subscribe`    | `(listener) => () => void`                       | Internal. Motion primitives subscribe via the `controller` prop.                   |
+
+`finished` is a `Promise<boolean>`: `true` when each Motion primitive that holds the controller has settled on the variant, `false` when a newer `transitionTo` call interrupts it. It never rejects. See [Await a transition](../variants.md#await-a-transition) for each rule.
+
+```ts
+if (await controller.transitionTo('closed').finished) onClosed()
+```
 
 The controller keeps its identity. The hook returns the same object across renders. It also pins the `variants` map from the first render. If a later render passes a different map object, the controller still checks keys against the first one. Define the map once (at module scope or in `useMemo`), not inline in render.
 

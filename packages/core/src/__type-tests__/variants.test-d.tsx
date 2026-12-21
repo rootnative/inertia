@@ -16,6 +16,8 @@
  */
 
 import { Motion } from '../motion'
+import { useVariants } from '../values'
+import type { TransitionToResult, VariantController } from '../types'
 
 const variants = {
   open: { opacity: 1, translateY: 0 },
@@ -70,6 +72,31 @@ const _exitRejectsTypo = (
 const _exitStyleObject = (
   <Motion.View variants={variants} animate="open" exit={{ opacity: 0 }} />
 )
+
+// ─── `useVariants`: `transitionTo` returns `{ finished }` ───────────────────
+
+// Exported: a hook needs a component name, and the export keeps it "used".
+export function UseVariantsProbe() {
+  const controller = useVariants(variants, 'closed')
+  const result: TransitionToResult = controller.transitionTo('open')
+  const finished: Promise<boolean> = result.finished
+  // @ts-expect-error 'opne' is not a key of `variants`
+  controller.transitionTo('opne')
+  // A hand-written controller with a `void` `transitionTo` still fits the
+  // `controller` prop.
+  const handWritten: VariantController<'open' | 'closed'> = {
+    current: 'open',
+    transitionTo() {},
+    subscribe: () => () => {},
+  }
+  return (
+    <>
+      <Motion.View variants={variants} controller={controller} />
+      <Motion.View variants={variants} controller={handWritten} />
+      {String(finished)}
+    </>
+  )
+}
 
 // ─── No variants → string stays open (back-compat) ──────────────────────────
 

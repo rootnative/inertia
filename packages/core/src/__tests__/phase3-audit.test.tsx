@@ -240,10 +240,12 @@ describe('useVariants().transitionTo drives a primitive', () => {
 
     act(() => probe.current!.transitionTo('open'))
     expect(probe.current!.current).toBe('open')
+    // The settle callback is there because `transitionTo(...).finished`
+    // waits for it.
     expect(withTiming).toHaveBeenLastCalledWith(
       1,
       expect.objectContaining({ duration: 120 }),
-      undefined,
+      expect.any(Function),
     )
     // The mock runs the style worklet once per render, so a re-render is
     // needed to read the value the effect wrote into the shared value.

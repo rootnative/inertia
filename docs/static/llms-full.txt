@@ -1224,6 +1224,23 @@ export function SaveButton() {
 
 `useVariants(variants, initial?)` returns a `{ current, transitionTo }` controller. `current` is the active key. `transitionTo(next)` applies the matching variant on every Motion primitive that holds the controller. The controller also carries an internal `subscribe` for the primitives. `subscribe` is not part of the public contract.
 
+### Await a transition
+
+`transitionTo(next)` returns `{ finished }`. `finished` is a promise, the same as `Animation.finished` on the web. It gives `true` when each primitive that holds the controller has settled on the variant, and `false` when a newer `transitionTo` call interrupts it:
+
+```tsx
+async function dismiss() {
+  if (await controller.transitionTo('closed').finished) onClosed()
+}
+```
+
+- A key with an endless `repeat` doesn't count, and a primitive that unmounts counts as settled.
+- `finished` gives `true` at once when no primitive holds the controller, when reduced motion is on, or when `next` is the current key and nothing runs.
+- A key that isn't in the map gives `false`, with a warning in development.
+- The promise never rejects.
+
+The result itself isn't a promise. So `act(() => controller.transitionTo('open'))` in a test stays synchronous, and a lint rule for floating promises doesn't flag a call that you don't await.
+
 When a primitive has both `controller` and `animate`, the controller wins. Don't mix them. The typed contract is: drive a primitive from a controller, or from `animate`, not both.
 
 ## Variant transitions
@@ -4269,11 +4286,17 @@ console.log(controller.current) // 'open'
 
 Returns `{ current, transitionTo, subscribe }`:
 
-| Field          | Type                               | Notes                                                            |
-| -------------- | ---------------------------------- | ---------------------------------------------------------------- |
-| `current`      | `keyof V & string`                 | Active variant key. Read-only — change it via `transitionTo`.    |
-| `transitionTo` | `(next: keyof V & string) => void` | No-op if `next === current`. Warns on unknown keys in dev.       |
-| `subscribe`    | `(listener) => () => void`         | Internal. Motion primitives subscribe via the `controller` prop. |
+| Field          | Type                                             | Notes                                                                              |
+| -------------- | ------------------------------------------------ | ---------------------------------------------------------------------------------- |
+| `current`      | `keyof V & string`                               | Active variant key. Read-only — change it via `transitionTo`.                      |
+| `transitionTo` | `(next: keyof V & string) => TransitionToResult` | Returns `{ finished }`. No-op if `next === current`. Warns on unknown keys in dev. |
+| `subscribe`    | `(listener) => () => void`                       | Internal. Motion primitives subscribe via the `controller` prop.                   |
+
+`finished` is a `Promise<boolean>`: `true` when each Motion primitive that holds the controller has settled on the variant, `false` when a newer `transitionTo` call interrupts it. It never rejects. See [Await a transition](https://rootnative.org/inertia/variants/#await-a-transition) for each rule.
+
+```ts
+if (await controller.transitionTo('closed').finished) onClosed()
+```
 
 The controller keeps its identity. The hook returns the same object across renders. It also pins the `variants` map from the first render. If a later render passes a different map object, the controller still checks keys against the first one. Define the map once (at module scope or in `useMemo`), not inline in render.
 
@@ -4946,7 +4969,7 @@ See [Animatable properties](https://rootnative.org/inertia/primitives/#animatabl
 
 ### `VariantController<K>`
 
-The value that [`useVariants`](https://rootnative.org/inertia/api/hooks/#usevariantsvariants-initial) returns, and the type of the `controller` prop. `K` is the union of the variant names.
+The type of the `controller` prop. `K` is the union of the variant names.
 
 ```ts
 interface VariantController<K extends string = string> {
@@ -4956,6 +4979,22 @@ interface VariantController<K extends string = string> {
 ```
 
 The interface has one more member, `subscribe`. It's internal. Don't call it.
+
+### `UseVariantsResult<K>`
+
+The value that [`useVariants`](https://rootnative.org/inertia/api/hooks/#usevariantsvariants-initial) returns. It extends `VariantController<K>`, so it fits the `controller` prop, and its `transitionTo` returns a `TransitionToResult`.
+
+```ts
+interface UseVariantsResult<
+  K extends string = string,
+> extends VariantController<K> {
+  transitionTo(next: K): TransitionToResult
+}
+```
+
+### `TransitionToResult`
+
+`{ finished: Promise<boolean> }`. `finished` gives `true` when each primitive that holds the controller has settled on the variant, and `false` when a newer `transitionTo` call interrupts it. See [Await a transition](https://rootnative.org/inertia/variants/#await-a-transition).
 
 ### `GestureSubStates<C>`
 

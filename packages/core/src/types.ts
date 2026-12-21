@@ -437,6 +437,38 @@ export interface VariantController<K extends string = string> {
 }
 
 /**
+ * What `transitionTo` of a `useVariants` controller returns.
+ *
+ * `finished` is a promise, the same as `Animation.finished` on the web:
+ *
+ * - `true` when each Motion primitive that holds the controller has settled
+ *   on the new variant. A key with an endless `repeat` doesn't count, and a
+ *   primitive that unmounts counts as settled.
+ * - `true` at once when no primitive holds the controller, when reduced motion
+ *   is on, or when `next` is the current key and nothing runs.
+ * - `false` when a newer `transitionTo` call interrupts it, or when `next`
+ *   isn't a key of the map.
+ *
+ * The promise never rejects. The result itself isn't a promise, so
+ * `act(() => controller.transitionTo('open'))` in a test stays synchronous.
+ */
+export interface TransitionToResult {
+  finished: Promise<boolean>
+}
+
+/**
+ * The controller that `useVariants` returns. Its `transitionTo` gives a
+ * `TransitionToResult`: `await controller.transitionTo('open').finished`. The
+ * type extends `VariantController`, so it fits the `controller` prop.
+ */
+export interface UseVariantsResult<
+  K extends string = string,
+> extends VariantController<K> {
+  // Method shorthand, for the same bivariance as `VariantController`.
+  transitionTo(next: K): TransitionToResult
+}
+
+/**
  * Props injected onto every Motion primitive.
  *
  * The second type parameter `V` is the concrete `variants` map. It is inferred

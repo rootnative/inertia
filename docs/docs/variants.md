@@ -88,6 +88,23 @@ export function SaveButton() {
 
 `useVariants(variants, initial?)` returns a `{ current, transitionTo }` controller. `current` is the active key. `transitionTo(next)` applies the matching variant on every Motion primitive that holds the controller. The controller also carries an internal `subscribe` for the primitives. `subscribe` is not part of the public contract.
 
+### Await a transition
+
+`transitionTo(next)` returns `{ finished }`. `finished` is a promise, the same as `Animation.finished` on the web. It gives `true` when each primitive that holds the controller has settled on the variant, and `false` when a newer `transitionTo` call interrupts it:
+
+```tsx
+async function dismiss() {
+  if (await controller.transitionTo('closed').finished) onClosed()
+}
+```
+
+- A key with an endless `repeat` doesn't count, and a primitive that unmounts counts as settled.
+- `finished` gives `true` at once when no primitive holds the controller, when reduced motion is on, or when `next` is the current key and nothing runs.
+- A key that isn't in the map gives `false`, with a warning in development.
+- The promise never rejects.
+
+The result itself isn't a promise. So `act(() => controller.transitionTo('open'))` in a test stays synchronous, and a lint rule for floating promises doesn't flag a call that you don't await.
+
 When a primitive has both `controller` and `animate`, the controller wins. Don't mix them. The typed contract is: drive a primitive from a controller, or from `animate`, not both.
 
 ## Variant transitions

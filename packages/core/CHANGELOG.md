@@ -7,6 +7,7 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 ### Added
 
 - **`initial` and `exit` take a key of `variants`, the same as `animate`.** `<Motion.View variants={variants} initial="closed" animate="open" exit="closed" />` keeps each state of an element in one map. The keys autocomplete, and a typo is a compile error. A key that isn't in `variants` warns one time in development, and the prop then does nothing.
+- **You can await `transitionTo` of a `useVariants` controller.** It returns `{ finished }`, a promise, the same as `Animation.finished` on the web: `if (await controller.transitionTo('closed').finished) onClosed()`. `finished` gives `true` when each Motion primitive that holds the controller has settled on the variant, and `false` when a newer `transitionTo` call interrupts it. It never rejects. The return value itself isn't a promise, so `act(() => controller.transitionTo('open'))` in a test stays synchronous. New types: `UseVariantsResult` and `TransitionToResult`. A hand-written `VariantController` still fits the `controller` prop.
 
 ### Fixed
 

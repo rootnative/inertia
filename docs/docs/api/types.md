@@ -71,7 +71,7 @@ See [Animatable properties](../primitives/index.md#animatable-properties) for th
 
 ### `VariantController<K>`
 
-The value that [`useVariants`](./hooks.md#usevariantsvariants-initial) returns, and the type of the `controller` prop. `K` is the union of the variant names.
+The type of the `controller` prop. `K` is the union of the variant names.
 
 ```ts
 interface VariantController<K extends string = string> {
@@ -81,6 +81,22 @@ interface VariantController<K extends string = string> {
 ```
 
 The interface has one more member, `subscribe`. It's internal. Don't call it.
+
+### `UseVariantsResult<K>`
+
+The value that [`useVariants`](./hooks.md#usevariantsvariants-initial) returns. It extends `VariantController<K>`, so it fits the `controller` prop, and its `transitionTo` returns a `TransitionToResult`.
+
+```ts
+interface UseVariantsResult<
+  K extends string = string,
+> extends VariantController<K> {
+  transitionTo(next: K): TransitionToResult
+}
+```
+
+### `TransitionToResult`
+
+`{ finished: Promise<boolean> }`. `finished` gives `true` when each primitive that holds the controller has settled on the variant, and `false` when a newer `transitionTo` call interrupts it. See [Await a transition](../variants.md#await-a-transition).
 
 ### `GestureSubStates<C>`
 

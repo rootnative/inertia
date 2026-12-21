@@ -39,6 +39,10 @@ import {
   normalizeAnimatableColorTarget,
   TRANSPARENT,
 } from '../internal/color'
+import {
+  variantRunChannelOf,
+  type VariantRunChannel,
+} from '../internal/variantRun'
 import { warnOnce } from '../internal/warnOnce'
 import {
   resolveLayoutTransition,
@@ -605,6 +609,7 @@ export function createMotionComponent<C extends ComponentType<any>>(
       // `controller` and `animate` — controller drives the animation in that
       // mode). When `animate` is a string and `variants` exist, look it up.
       const variantKey = useControllerKey(controller)
+      const variantRun = useVariantRunReport(controller)
       const resolvedAnimate = resolveAnimateInput(
         animate as AnimateStyle<unknown> | string | undefined,
         variants as VariantsMap<unknown> | undefined,
@@ -996,6 +1001,7 @@ export function createMotionComponent<C extends ComponentType<any>>(
       safeToRemoveRef.current = presence?.safeToRemove
 
       useEffect(() => {
+        variantRun.inFlight = 0
         // Exit fast-path: nothing to animate (or no exit prop), tell <Presence>
         // immediately so the unmount isn't gated on a phantom animation.
         if (
@@ -1006,19 +1012,32 @@ export function createMotionComponent<C extends ComponentType<any>>(
           return
         }
 
+        // Count the keys that settle: <Presence> waits for them on exit, and
+        // a `useVariants` controller waits for them on `transitionTo`. Under
+        // reduced motion each key snaps, so a variant run has nothing to wait
+        // for.
+        const trackSettle =
+          isExiting || (variantRun.channel !== undefined && !shouldReduceMotion)
+
         // `done` doubles as the run token. When this effect re-runs, the
         // cleanup below sets it, so the callbacks of the superseded animations
         // — which Reanimated fires with `finished: false` as they are replaced
         // — cannot drain this run's counter and release <Presence> early.
+        // `counting` holds the release until the loop has counted each key: a
+        // `no-animation` key settles while the loop runs.
         let pending = 0
         let done = false
+        let counting = true
+        const finish = () => {
+          done = true
+          if (isExiting) safeToRemoveRef.current?.()
+          flushVariantRun(variantRun)
+        }
         const onSettle = () => {
           if (done) return
           pending--
-          if (pending <= 0) {
-            done = true
-            if (isExiting) safeToRemoveRef.current?.()
-          }
+          variantRun.inFlight = Math.max(pending, 0)
+          if (pending <= 0 && !counting) finish()
         }
 
         // Per-key transition resolution, hoisted out of the loop below so the
@@ -1082,7 +1101,7 @@ export function createMotionComponent<C extends ComponentType<any>>(
             const shadowTarget = baseRecord.boxShadow
             if (shadowTarget === undefined) continue
             const cfg = configFor('boxShadow')
-            if (isExiting && reachesTerminalPhase(cfg)) pending++
+            if (trackSettle && reachesTerminalPhase(cfg)) pending++
             driveBoxShadow(
               sharedValues.boxShadow,
               boxShadowInsets,
@@ -1097,7 +1116,7 @@ export function createMotionComponent<C extends ComponentType<any>>(
                 shadowTarget,
                 onAnimationEndRef,
                 { stepCount: 1, totalIterations: totalIterationsOf(cfg) },
-                isExiting ? onSettle : undefined,
+                trackSettle ? onSettle : undefined,
                 undefined,
               ),
             )
@@ -1124,7 +1143,7 @@ export function createMotionComponent<C extends ComponentType<any>>(
           // `safeToRemove` and the child would stay mounted forever. Finite
           // keys still gate the unmount; if every exit key is endless, the
           // post-loop `pending === 0` release fires immediately.
-          if (isExiting && reachesTerminalPhase(cfg)) pending++
+          if (trackSettle && reachesTerminalPhase(cfg)) pending++
           const factory = makeKeyCallbackFactory(
             key,
             sharedValues[key],
@@ -1134,7 +1153,7 @@ export function createMotionComponent<C extends ComponentType<any>>(
               stepCount: stepCountOf(target),
               totalIterations: totalIterationsOf(cfg),
             },
-            isExiting ? onSettle : undefined,
+            trackSettle ? onSettle : undefined,
             TRANSFORM_KEY_SET.has(key) ? transformGroup : undefined,
           )
           // Normalized for the driver only, and after `targetEndValue` above:
@@ -1159,14 +1178,26 @@ export function createMotionComponent<C extends ComponentType<any>>(
         // No exit-targeted keys (only `animate` keys present, no `exit`)
         // → release immediately rather than wait for animations that aren't
         // headed toward an exit value.
-        if (isExiting && pending === 0) {
-          safeToRemoveRef.current?.()
-        }
+        counting = false
+        variantRun.inFlight = Math.max(pending, 0)
+        if (pending <= 0) finish()
         return () => {
           done = true
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, [baseSig, transitionSig, hasAnimationEnd])
+
+      // Owe a report for each new `transitionTo` run of a `useVariants`
+      // controller. Declared after the value-driving effect, so that effect
+      // has counted the keys of the new variant first. A variant whose values
+      // match the current target starts no animation, and reports when the
+      // animation in flight settles.
+      const variantRunId = variantRun.channel?.run
+      useEffect(() => {
+        if (!variantRunId) return
+        variantRun.owed = variantRunId
+        flushVariantRun(variantRun)
+      }, [variantRunId, variantRun])
 
       // Per-layer progress: when a sub-state activation flips, animate its
       // progress SV 0↔1 with the layer's own transition (or the parent
@@ -1938,6 +1969,43 @@ function useControllerKey(
     return unsub
   }, [controller])
   return controller?.current
+}
+
+/**
+ * What a primitive owes the `transitionTo` promise of a `useVariants`
+ * controller. The object is also the primitive's token in the run channel.
+ */
+interface VariantRunReport {
+  /** `undefined` for a hand-written controller, or with no controller. */
+  channel: VariantRunChannel | undefined
+  /** Keys of the latest value-driving run that haven't settled yet. */
+  inFlight: number
+  /** The newest run that this primitive hasn't reported yet. */
+  owed: number | undefined
+}
+
+function useVariantRunReport(
+  controller: VariantController | undefined,
+): VariantRunReport {
+  const channel = variantRunChannelOf(controller)
+  const report = useRef<VariantRunReport>({
+    channel,
+    inFlight: 0,
+    owed: undefined,
+  }).current
+  report.channel = channel
+  // An unmount, or a new controller, counts as settled for the run in
+  // progress.
+  useEffect(() => channel?.hold(report), [channel, report])
+  return report
+}
+
+/** Report the owed run once no key of the latest run is in flight. */
+function flushVariantRun(report: VariantRunReport): void {
+  if (report.owed === undefined || report.inFlight > 0) return
+  const owed = report.owed
+  report.owed = undefined
+  report.channel?.settle(report, owed)
 }
 
 /**

@@ -132,6 +132,8 @@ export type {
   TransitionConfig,
   TransitionInput,
   TransitionName,
+  TransitionToResult,
+  UseVariantsResult,
   VariantController,
   VariantsMap,
 } from './types'
