@@ -6,6 +6,8 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-22
+
 ### Changed
 
 - **`useDrag`, `useSwipe` and `usePan` follow `<MotionConfig reducedMotion>`.** Under reduced motion, a release lands at its target at once, and `usePan` stops where the finger leaves it, with no momentum. `onSwipeEnd` still fires, with `finished: true`. Before, only the reduce-motion setting of the OS applied, through Reanimated, and the `never` and `always` modes had no effect on a release.
@@ -207,7 +209,8 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 **First stable release**, in lockstep with `@rootnative/inertia@0.0.1`. An optional adapter on `react-native-gesture-handler`: `useDrag`, whose `onRelease` worklet returns a transition for each axis (a snap spring, or a decay with bounds), and `useSwipe` and `usePan`. Each one works with any `Motion.*` primitive through `<GestureDetector>`. The core needs no gesture-handler dependency.
 
-[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.3...HEAD
+[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.4...HEAD
+[0.1.4]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.4
 [0.1.3]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.3
 [0.1.2]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.2
 [0.1.1]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.1
