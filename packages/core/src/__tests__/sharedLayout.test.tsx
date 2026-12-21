@@ -88,7 +88,9 @@ function flipSnapValues(withTiming: jest.SpyInstance): number[] {
 function freezeAtSnapFrame(): void {
   jest
     .spyOn(Reanimated, 'withSequence')
-    .mockImplementation((...args: unknown[]) => args[0] as never)
+    // The first argument is the `reduceMotion` of the sequence, and the
+    // second is the snap leg.
+    .mockImplementation((...args: unknown[]) => args[1] as never)
 }
 
 /** Flattened style of a rendered node, style-array and all. */
@@ -281,6 +283,32 @@ describe('Motion.* — layoutId integration', () => {
     // Four withSequence(snap, withSpring(toIdentity)) pairs — dx, dy, sx, sy.
     expect(withSequence).toHaveBeenCalledTimes(4)
     expect(withSpring).toHaveBeenCalledTimes(4)
+  })
+
+  it('leaves reduced motion to Inertia on each FLIP driver', () => {
+    // A driver with no `reduceMotion` reads the OS setting itself, so a FLIP
+    // under `<MotionConfig reducedMotion="never">` snapped on native.
+    const never = Reanimated.ReduceMotion.Never
+    const withSpring = jest.spyOn(Reanimated, 'withSpring')
+    const withTiming = jest.spyOn(Reanimated, 'withTiming')
+    const withSequence = jest.spyOn(Reanimated, 'withSequence')
+    registerLayout('hero', par(0, 0, 50, 50))
+
+    const view = render(
+      <Motion.View testID="el" layoutId="hero" style={boxStyle} />,
+    )
+    fireLayout(view.getByTestId('el') as never, {
+      x: 100,
+      y: 100,
+      width: 100,
+      height: 100,
+    })
+
+    expect(withSequence).toHaveBeenCalledTimes(4)
+    for (const call of withSequence.mock.calls) expect(call[0]).toBe(never)
+    for (const call of [...withSpring.mock.calls, ...withTiming.mock.calls]) {
+      expect(call[1]).toMatchObject({ reduceMotion: never })
+    }
   })
 
   it('a timing FLIP passes easing and delay to the second leg', () => {

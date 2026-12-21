@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
 import { renderHook } from '@testing-library/react-native'
 import * as Reanimated from 'react-native-reanimated'
+import { MotionConfig } from '@rootnative/inertia'
 import { useDrag } from '../useDrag'
 
 describe('useDrag', () => {
@@ -321,5 +323,53 @@ describe('useDrag — elastic snap-back', () => {
     expect(result.current.dragY.value).toBe(10)
     expect(withSpring).toHaveBeenCalledTimes(1)
     expect(result.current.dragX.value).toBe(100)
+  })
+})
+
+describe('useDrag — reduced motion', () => {
+  beforeEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  type Handlers = Record<string, (e: unknown) => void>
+
+  function Always({ children }: { children: ReactNode }) {
+    return <MotionConfig reducedMotion="always">{children}</MotionConfig>
+  }
+
+  it('lands a release transition at once under reduced motion', () => {
+    const withSpring = jest.spyOn(Reanimated, 'withSpring')
+    const onRelease = () => {
+      'worklet'
+      return { x: { type: 'spring' as const, to: 100 } }
+    }
+    const { result } = renderHook(() => useDrag({ axis: 'x', onRelease }), {
+      wrapper: Always,
+    })
+    const h = (result.current.gesture as unknown as { config: Handlers }).config
+    h.onActivate?.({})
+    h.onUpdate?.({ translationX: 30, translationY: 0 })
+    h.onDeactivate?.({ velocityX: 800, velocityY: 0 })
+    expect(withSpring).not.toHaveBeenCalled()
+    expect(result.current.dragX.value).toBe(100)
+  })
+
+  it('lands an elastic overshoot on its bound at once under reduced motion', () => {
+    const withSpring = jest.spyOn(Reanimated, 'withSpring')
+    const { result } = renderHook(
+      () =>
+        useDrag({
+          axis: 'x',
+          constraints: { left: 0, right: 50 },
+          elastic: 0.5,
+        }),
+      { wrapper: Always },
+    )
+    const h = (result.current.gesture as unknown as { config: Handlers }).config
+    h.onActivate?.({})
+    h.onUpdate?.({ translationX: 100, translationY: 0 })
+    h.onDeactivate?.({ velocityX: 800, velocityY: 0 })
+    expect(withSpring).not.toHaveBeenCalled()
+    expect(result.current.dragX.value).toBe(50)
   })
 })

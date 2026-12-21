@@ -5,6 +5,7 @@ import {
   type PanResponderInstance,
 } from 'react-native'
 import { useSharedValue, type SharedValue } from 'react-native-reanimated'
+import { useShouldReduceMotion } from '../config'
 import { buildReleaseAnimation } from '../transitions'
 import {
   useTranslateStyle,
@@ -12,6 +13,9 @@ import {
 } from '../values/useTranslateStyle'
 import { applyBounds } from './applyBounds'
 import type { TransitionConfig } from '../types'
+
+/** A release under reduced motion: the value lands at its target at once. */
+const SNAP: TransitionConfig = { type: 'no-animation' }
 
 /**
  * Same drag-result shape as `useDrag` from `@rootnative/inertia-gestures`,
@@ -186,6 +190,10 @@ export function useTouchDrag(
   // callbacks run on the JS thread, so a ref read is safe here.
   const callbacksRef = useRef(options)
   callbacksRef.current = options
+  // Read at release time too, so a change of `<MotionConfig reducedMotion>`
+  // reaches the next release without a new PanResponder.
+  const reduceRef = useRef(false)
+  reduceRef.current = useShouldReduceMotion()
 
   const responder = useMemo(
     () => buildResponder(),
@@ -205,6 +213,7 @@ export function useTouchDrag(
       const vx = g.vx * 1000
       const vy = g.vy * 1000
       const { onRelease, onDragEnd } = callbacksRef.current
+      const reduce = reduceRef.current
       let releasedX = false
       let releasedY = false
       if (onRelease) {
@@ -213,7 +222,7 @@ export function useTouchDrag(
           if (result.x && lockX) {
             const toX = 'to' in result.x ? result.x.to : x
             dragX.value = buildReleaseAnimation(
-              result.x,
+              reduce ? SNAP : result.x,
               toX,
             ) as unknown as number
             releasedX = true
@@ -221,7 +230,7 @@ export function useTouchDrag(
           if (result.y && lockY) {
             const toY = 'to' in result.y ? result.y.to : y
             dragY.value = buildReleaseAnimation(
-              result.y,
+              reduce ? SNAP : result.y,
               toY,
             ) as unknown as number
             releasedY = true
@@ -235,7 +244,7 @@ export function useTouchDrag(
         const restX = applyBounds(x, left, right, 0)
         if (restX !== x) {
           dragX.value = buildReleaseAnimation(
-            { type: 'spring', velocity: vx },
+            reduce ? SNAP : { type: 'spring', velocity: vx },
             restX,
           ) as unknown as number
         }
@@ -244,7 +253,7 @@ export function useTouchDrag(
         const restY = applyBounds(y, top, bottom, 0)
         if (restY !== y) {
           dragY.value = buildReleaseAnimation(
-            { type: 'spring', velocity: vy },
+            reduce ? SNAP : { type: 'spring', velocity: vy },
             restY,
           ) as unknown as number
         }

@@ -1,5 +1,8 @@
 import { LinearTransition } from 'react-native-reanimated'
-import { DEFAULT_LAYOUT_DURATION } from '../transitions/constants'
+import {
+  DEFAULT_LAYOUT_DURATION,
+  DRIVER_REDUCE_MOTION,
+} from '../transitions/constants'
 import { ensureWorkletEasing } from '../transitions/easing'
 import { DEFAULT_SPRING, springToReanimated } from '../transitions/spring'
 import { type TransitionConfig } from '../types'
@@ -37,7 +40,7 @@ export function resolveLayoutTransition(
   if (cfg.type === 'timing') {
     let builder = LinearTransition.duration(
       cfg.duration ?? DEFAULT_LAYOUT_DURATION,
-    )
+    ).reduceMotion(DRIVER_REDUCE_MOTION)
     const easing = ensureWorkletEasing(cfg.easing)
     if (easing) builder = builder.easing(easing)
     if (cfg.delay) builder = builder.delay(cfg.delay)
@@ -53,6 +56,7 @@ export function resolveLayoutTransition(
     .stiffness(stiffness)
     .damping(damping)
     .mass(mass)
+    .reduceMotion(DRIVER_REDUCE_MOTION)
   if ('delay' in spring && spring.delay) builder = builder.delay(spring.delay)
   return builder
 }

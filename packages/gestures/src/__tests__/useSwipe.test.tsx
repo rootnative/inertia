@@ -385,3 +385,40 @@ describe('useSwipe — commit exit (onCommit / onSwipeEnd)', () => {
     expect(latest.mock.calls[0]![0]).toBe('right')
   })
 })
+
+describe('useSwipe — reduced motion', () => {
+  beforeEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  function Always({ children }: { children: ReactNode }) {
+    return <MotionConfig reducedMotion="always">{children}</MotionConfig>
+  }
+
+  it('lands the snap-back at once under reduced motion', () => {
+    const withSpring = jest.spyOn(Reanimated, 'withSpring')
+    const { result } = renderHook(() => useSwipe(), { wrapper: Always })
+    const h = getHandlers(result.current.gesture)
+    h.onActivate?.({})
+    h.onUpdate?.({ translationX: 20, translationY: 0 })
+    h.onDeactivate?.(NO_COMMIT)
+    expect(withSpring).not.toHaveBeenCalled()
+    expect(result.current.swipeX.value).toBe(0)
+  })
+
+  it('lands a commit exit at once under reduced motion', () => {
+    const withTiming = jest.spyOn(Reanimated, 'withTiming')
+    const onCommit = jest.fn(() => ({
+      x: { type: 'timing', to: 480, duration: 200 } as const,
+    }))
+    const { result } = renderHook(() => useSwipe({ onCommit }), {
+      wrapper: Always,
+    })
+    const h = getHandlers(result.current.gesture)
+    h.onActivate?.({})
+    h.onUpdate?.({ translationX: 200, translationY: 10 })
+    h.onDeactivate?.(COMMIT_RIGHT)
+    expect(withTiming).not.toHaveBeenCalled()
+    expect(result.current.swipeX.value).toBe(480)
+  })
+})

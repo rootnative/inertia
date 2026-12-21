@@ -6,7 +6,7 @@ import {
   withSpring,
   withTiming,
 } from 'react-native-reanimated'
-import { DEFAULT_TIMING_DURATION } from './constants'
+import { DEFAULT_TIMING_DURATION, DRIVER_REDUCE_MOTION } from './constants'
 import { ensureWorkletEasing } from './easing'
 import { springToReanimated } from './spring'
 import { warnOnce } from '../internal/warnOnce'
@@ -44,7 +44,11 @@ function buildSpring(
   toValue: number | string,
   cb?: AnimationCallback,
 ) {
-  return withSpring(toValue as number, springToReanimated(cfg), cb as never)
+  return withSpring(
+    toValue as number,
+    { ...springToReanimated(cfg), reduceMotion: DRIVER_REDUCE_MOTION },
+    cb as never,
+  )
 }
 
 function buildTiming(
@@ -57,6 +61,7 @@ function buildTiming(
     {
       duration: cfg.duration ?? DEFAULT_TIMING_DURATION,
       easing: ensureWorkletEasing(cfg.easing) ?? Easing.inOut(Easing.ease),
+      reduceMotion: DRIVER_REDUCE_MOTION,
     },
     cb as never,
   )
@@ -68,6 +73,7 @@ function buildDecay(cfg: DecayTransition, cb?: AnimationCallback) {
       velocity: cfg.velocity ?? 0,
       deceleration: cfg.deceleration,
       clamp: cfg.clamp,
+      reduceMotion: DRIVER_REDUCE_MOTION,
     },
     cb as never,
   )
@@ -186,9 +192,21 @@ export function applyRepeat(
           'reverse steps to the sequence to alternate.',
       )
     }
-    return withRepeat(animation as never, count, false)
+    return withRepeat(
+      animation as never,
+      count,
+      false,
+      undefined,
+      DRIVER_REDUCE_MOTION,
+    )
   }
-  return withRepeat(animation as never, count, r.alternate)
+  return withRepeat(
+    animation as never,
+    count,
+    r.alternate,
+    undefined,
+    DRIVER_REDUCE_MOTION,
+  )
 }
 
 /**
@@ -199,7 +217,7 @@ export function applyRepeat(
  */
 export function applyDelay(animation: unknown, delay: number | undefined) {
   if (!delay || delay <= 0) return animation
-  return withDelay(delay, animation as never)
+  return withDelay(delay, animation as never, DRIVER_REDUCE_MOTION)
 }
 
 /**

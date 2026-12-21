@@ -6,6 +6,10 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+### Changed
+
+- **`useDrag`, `useSwipe` and `usePan` follow `<MotionConfig reducedMotion>`.** Under reduced motion, a release lands at its target at once, and `usePan` stops where the finger leaves it, with no momentum. `onSwipeEnd` still fires, with `finished: true`. Before, only the reduce-motion setting of the OS applied, through Reanimated, and the `never` and `always` modes had no effect on a release.
+
 ## [0.1.3] - 2026-12-18
 
 **Lockstep version bump** alongside `@rootnative/inertia@0.1.3`, which accepts Expo SDK 57 again. No change in this adapter, and it doesn't accept Expo SDK 57: it needs Gesture Handler 3, and SDK 57 bundles Gesture Handler 2. The `@rootnative/inertia` peer range moves to `>=0.1.3 <0.2.0`.

@@ -41,6 +41,8 @@ function useGlow(active: boolean, transition?: TransitionConfig) {
 }
 ```
 
+`resolveTransition` doesn't read [`<MotionConfig reducedMotion>`](../motion-config.md), and Reanimated doesn't read the OS setting for it. To respect reduced motion, pass `{ type: 'no-animation' }` when `useShouldReduceMotion()` gives `true`, or use [`useAnimator`](./hooks.md#useanimator).
+
 The return type is `unknown`, because the animation objects of Reanimated aren't part of the public type surface of Inertia. Cast the result to the type of the shared value at the assignment (`as number` or `as string`), the same as the adapter packages do.
 
 A color target works. Pass a color string as `toValue`, and the value setter of Reanimated interpolates the packed RGBA values natively. Seed the shared value with a color string, so that Reanimated treats the slot as a color from the first frame.

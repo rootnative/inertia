@@ -1,4 +1,5 @@
 import { withSequence, withTiming } from 'react-native-reanimated'
+import { DRIVER_REDUCE_MOTION } from './constants'
 import {
   applyRepeat,
   repeatOf,
@@ -14,7 +15,7 @@ import {
 } from '../types'
 
 /** A zero-length timing, for a snapped step inside an animated sequence. */
-const INSTANT = { duration: 0 } as const
+const INSTANT = { duration: 0, reduceMotion: DRIVER_REDUCE_MOTION } as const
 
 /**
  * True when a resolved step is a bare target rather than a Reanimated
@@ -86,6 +87,7 @@ export function resolveAnimatableValue<V extends number | string>(
     // owns its slot in the order, so it becomes an instant timing rather than
     // being dropped.
     const seq = withSequence(
+      DRIVER_REDUCE_MOTION,
       ...(animations.map((a) =>
         isSnapped(a) ? withTiming(a as number, INSTANT) : a,
       ) as never[]),

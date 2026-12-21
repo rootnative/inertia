@@ -12,6 +12,7 @@ import {
   useShouldReduceMotion,
 } from '../config'
 import { warnOnce } from '../internal/warnOnce'
+import { DRIVER_REDUCE_MOTION } from '../transitions/constants'
 import { springToReanimated } from '../transitions/spring'
 import {
   type NamedTransitions,
@@ -53,7 +54,10 @@ export function useSpring(
   // is fine: it's the resolved config that's invariant across UI-thread
   // ticks, not a JS-thread reference that would go stale.
   const reanimConfig = useMemo(
-    () => springToReanimated(spring ?? {}),
+    () => ({
+      ...springToReanimated(spring ?? {}),
+      reduceMotion: DRIVER_REDUCE_MOTION,
+    }),
     // Keyed on the resolved primitive fields rather than the `config` object
     // identity: callers routinely pass a fresh object literal each render, so
     // depending on `config` itself would rebuild the Reanimated config on

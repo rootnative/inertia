@@ -13,11 +13,13 @@ import {
   buildReleaseAnimation,
   resolveNamedTransition,
   useNamedTransitions,
+  useShouldReduceMotion,
   useTranslateStyle,
   type TransitionConfig,
   type TransitionName,
   type TranslateStyle,
 } from '@rootnative/inertia'
+import { SNAP } from './snap'
 import { useLatestCallback } from './useLatestCallback'
 import type { ReleaseInfo, ReleaseResult, SnapBackTransition } from './types'
 
@@ -207,7 +209,11 @@ export function useSwipe(options: SwipeOptions = {}): UseSwipeResult {
   // Resolve a named snap-back on the JS thread, at the nearest provider —
   // the worklet captures the resolved plain config.
   const registry = useNamedTransitions()
+  // `<MotionConfig reducedMotion>` reaches the release: a reduced snap-back
+  // or exit lands at once.
+  const reduce = useShouldReduceMotion()
   const snapBack = useMemo(() => {
+    if (reduce) return SNAP
     const cfg =
       resolveNamedTransition(releaseTransition, registry) ?? DEFAULT_SNAP_BACK
     if (cfg.type === 'decay') {
@@ -224,7 +230,7 @@ export function useSwipe(options: SwipeOptions = {}): UseSwipeResult {
       return DEFAULT_SNAP_BACK
     }
     return cfg
-  }, [releaseTransition, registry])
+  }, [releaseTransition, registry, reduce])
 
   // JS-thread callbacks are read through stable wrappers so an inline arrow
   // in `options` does not rebuild the gesture every render. `onCommit` is a
@@ -302,7 +308,7 @@ export function useSwipe(options: SwipeOptions = {}): UseSwipeResult {
         // reset continues the finger's momentum.
         if (exitX) {
           swipeX.value = buildReleaseAnimation(
-            exitX,
+            reduce ? SNAP : exitX,
             'to' in exitX ? exitX.to : swipeX.value,
             settleX,
           ) as unknown as number
@@ -315,7 +321,7 @@ export function useSwipe(options: SwipeOptions = {}): UseSwipeResult {
         }
         if (exitY) {
           swipeY.value = buildReleaseAnimation(
-            exitY,
+            reduce ? SNAP : exitY,
             'to' in exitY ? exitY.to : swipeY.value,
             settleY,
           ) as unknown as number
@@ -340,6 +346,7 @@ export function useSwipe(options: SwipeOptions = {}): UseSwipeResult {
       allowUp,
       allowDown,
       snapBack,
+      reduce,
       hasSwipe,
       hasSwipeEnd,
       fireSwipe,

@@ -22,6 +22,7 @@ describe('buildReleaseAnimation', () => {
         velocity: 1200,
         deceleration: 0.997,
         clamp: [-50, 50],
+        reduceMotion: Reanimated.ReduceMotion.Never,
       },
       undefined,
     )
@@ -30,7 +31,10 @@ describe('buildReleaseAnimation', () => {
   it('omits deceleration / clamp from the decay config when not provided', () => {
     const withDecay = jest.spyOn(Reanimated, 'withDecay')
     buildReleaseAnimation({ type: 'decay', velocity: 500 }, 0)
-    expect(withDecay).toHaveBeenCalledWith({ velocity: 500 }, undefined)
+    expect(withDecay).toHaveBeenCalledWith(
+      { velocity: 500, reduceMotion: Reanimated.ReduceMotion.Never },
+      undefined,
+    )
   })
 
   it('translates react-spring vocabulary to Reanimated stiffness/damping', () => {

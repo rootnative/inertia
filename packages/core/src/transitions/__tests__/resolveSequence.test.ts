@@ -68,7 +68,9 @@ describe('sequence (array of steps)', () => {
     const withSpring = jest.spyOn(Reanimated, 'withSpring')
     resolveAnimatableValue([0, 100, 0], { type: 'spring' })
     expect(withSequence).toHaveBeenCalledTimes(1)
-    expect(withSequence.mock.calls[0]).toHaveLength(3)
+    // The first argument is the `reduceMotion` of the sequence.
+    expect(withSequence.mock.calls[0]).toHaveLength(4)
+    expect(withSequence.mock.calls[0]?.[0]).toBe(Reanimated.ReduceMotion.Never)
     expect(withSpring).toHaveBeenCalledTimes(3)
   })
 
@@ -93,7 +95,13 @@ describe('sequence (array of steps)', () => {
     // `reverse` is not forwarded for a sequence: Reanimated only swaps the
     // wrapped animation's `toValue`, which a sequence ignores.
     expect(withRepeat).toHaveBeenCalledTimes(1)
-    expect(withRepeat).toHaveBeenCalledWith(expect.anything(), 2, false)
+    expect(withRepeat).toHaveBeenCalledWith(
+      expect.anything(),
+      2,
+      false,
+      undefined,
+      Reanimated.ReduceMotion.Never,
+    )
   })
 
   it('does not forward alternate for a sequence and warns when it is explicit', () => {

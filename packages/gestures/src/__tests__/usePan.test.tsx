@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
 import { renderHook } from '@testing-library/react-native'
 import * as Reanimated from 'react-native-reanimated'
+import { MotionConfig } from '@rootnative/inertia'
 import { usePan } from '../usePan'
 
 type Handlers = Record<string, (e: unknown) => void>
@@ -93,11 +95,13 @@ describe('usePan', () => {
       velocity: 1200,
       deceleration: 0.995,
       clamp: [-100, 100],
+      reduceMotion: Reanimated.ReduceMotion.Never,
     })
     // The y axis has no bounds, so no `clamp` key is sent.
     expect(withDecay.mock.calls[1]![0]).toEqual({
       velocity: -300,
       deceleration: 0.995,
+      reduceMotion: Reanimated.ReduceMotion.Never,
     })
   })
 
@@ -110,6 +114,7 @@ describe('usePan', () => {
     expect(withDecay.mock.calls[1]![0]).toEqual({
       velocity: 500,
       clamp: [0, Number.POSITIVE_INFINITY],
+      reduceMotion: Reanimated.ReduceMotion.Never,
     })
   })
 
@@ -121,5 +126,27 @@ describe('usePan', () => {
     h.onDeactivate?.({ velocityX: 1200, velocityY: 0 })
     expect(withDecay).not.toHaveBeenCalled()
     expect(result.current.isPanning.value).toBe(false)
+  })
+})
+
+describe('usePan — reduced motion', () => {
+  beforeEach(() => {
+    jest.restoreAllMocks()
+  })
+
+  function Always({ children }: { children: ReactNode }) {
+    return <MotionConfig reducedMotion="always">{children}</MotionConfig>
+  }
+
+  it('stops where the finger left it under reduced motion', () => {
+    const withDecay = jest.spyOn(Reanimated, 'withDecay')
+    const { result } = renderHook(() => usePan(), { wrapper: Always })
+    const h = getHandlers(result.current.gesture)
+    h.onActivate?.({})
+    h.onUpdate?.({ translationX: 80, translationY: -20 })
+    h.onDeactivate?.({ velocityX: 1200, velocityY: -300 })
+    expect(withDecay).not.toHaveBeenCalled()
+    expect(result.current.panX.value).toBe(80)
+    expect(result.current.panY.value).toBe(-20)
   })
 })

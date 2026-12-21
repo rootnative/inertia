@@ -5,11 +5,16 @@ import {
   type PanGestureConfig,
 } from 'react-native-gesture-handler'
 import {
+  ReduceMotion,
   useSharedValue,
   withDecay,
   type SharedValue,
 } from 'react-native-reanimated'
-import { useTranslateStyle, type TranslateStyle } from '@rootnative/inertia'
+import {
+  useShouldReduceMotion,
+  useTranslateStyle,
+  type TranslateStyle,
+} from '@rootnative/inertia'
 import type { DragConstraints } from './types'
 
 export interface PanOptions {
@@ -69,6 +74,10 @@ export interface UsePanResult {
  */
 export function usePan(options: PanOptions = {}): UsePanResult {
   const { constraints, deceleration, disableMomentum = false } = options
+  // `<MotionConfig reducedMotion>` reaches the release: under reduced motion
+  // the pan stops where the finger left it, with no momentum.
+  const reduce = useShouldReduceMotion()
+  const noMomentum = disableMomentum || reduce
 
   const panX = useSharedValue(0)
   const panY = useSharedValue(0)
@@ -98,7 +107,7 @@ export function usePan(options: PanOptions = {}): UsePanResult {
       onDeactivate: (e) => {
         'worklet'
         isPanning.value = false
-        if (disableMomentum) return
+        if (noMomentum) return
         const clampX = boundsTuple(left, right)
         const clampY = boundsTuple(top, bottom)
         panX.value = withDecay(decayConfig(e.velocityX, decel, clampX))
@@ -115,7 +124,7 @@ export function usePan(options: PanOptions = {}): UsePanResult {
       top,
       bottom,
       decel,
-      disableMomentum,
+      noMomentum,
       panX,
       panY,
       startX,
@@ -166,12 +175,16 @@ function decayConfig(
   clamp: [number, number] | undefined,
 ) {
   'worklet'
+  // Inertia decides reduced motion (the gate above), so the driver doesn't
+  // read the OS setting a second time.
   const cfg: {
     velocity: number
     deceleration?: number
     clamp?: [number, number]
+    reduceMotion: ReduceMotion
   } = {
     velocity,
+    reduceMotion: ReduceMotion.Never,
   }
   if (deceleration !== undefined) cfg.deceleration = deceleration
   if (clamp !== undefined) cfg.clamp = clamp

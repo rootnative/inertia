@@ -983,6 +983,8 @@ A decay transition ignores the second argument. A decay slows down from the curr
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `buildReleaseAnimation(transition: TransitionConfig, toValue: number, callback?: AnimationCallback)` | Reanimated animation value (assign to a `SharedValue<number>` directly). |
 
+`buildReleaseAnimation` doesn't read [`<MotionConfig reducedMotion>`](../motion-config.md), and Reanimated doesn't read the OS setting for it. Read `useShouldReduceMotion()` on the JS thread, capture the result in the worklet, and pass `{ type: 'no-animation' }` when it's `true`.
+
 Most apps use `useDrag({ onRelease })` from `@rootnative/inertia-gestures` instead. It wraps this builder behind a return shape per axis. Use `buildReleaseAnimation` directly when you write a custom `onDeactivate` worklet for a Gesture Handler hook outside the adapter hooks.
 
 ## `useTranslateStyle(x, y)`
@@ -1066,6 +1068,8 @@ function Slider({ ticks }: { ticks: number[] }) {
 | `onRelease`   | `(info) => ReleaseResult \| void`              | none     | JS-thread release transition. Same shape as the gesture-handler `useDrag`'s `onRelease`.                        |
 
 The hook returns `{ panHandlers, animatedStyle, dragX, dragY, isDragging }`.
+
+**Reduced motion.** The hook follows [`<MotionConfig reducedMotion>`](../motion-config.md). Under reduced motion, an `onRelease` transition and the spring back from an `elastic` overshoot land at their target at once.
 
 **When the bounds change.** A new `constraints` value applies from the next drag. An element at rest outside the new bounds stays there, and it jumps at the first move of the next drag. To move it at once, write `dragX` or `dragY` when you change the bounds. For example, after a rotate changes the width of a slider track, set the thumb to the same fraction of the new track.
 

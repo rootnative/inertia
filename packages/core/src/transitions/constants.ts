@@ -1,3 +1,16 @@
+import { ReduceMotion } from 'react-native-reanimated'
+
+/**
+ * The `reduceMotion` value of each Reanimated driver that Inertia builds
+ * (`withSpring`, `withTiming`, `withDecay`, `withSequence`, `withRepeat`,
+ * `withDelay`, and the `layout` builder). Inertia makes the reduced-motion
+ * decision alone, through `<MotionConfig reducedMotion>`: a gated path
+ * resolves to `no-animation` and builds no driver. A driver with no
+ * `reduceMotion` reads Reanimated's own copy of the OS setting when it starts,
+ * so `reducedMotion="never"` snapped on native while the OS setting was on.
+ */
+export const DRIVER_REDUCE_MOTION = ReduceMotion.Never
+
 /**
  * Default `duration` for a `timing` transition that does not set one, in ms.
  * Shared by the JS-thread resolver (`resolve.ts`) and the UI-thread builder

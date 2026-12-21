@@ -23,7 +23,12 @@ describe('decay resolver', () => {
     )
     expect(withDecay).toHaveBeenCalledTimes(1)
     expect(withDecay).toHaveBeenCalledWith(
-      { velocity: 800, deceleration: 0.998, clamp: [0, 600] },
+      {
+        velocity: 800,
+        deceleration: 0.998,
+        clamp: [0, 600],
+        reduceMotion: Reanimated.ReduceMotion.Never,
+      },
       cb,
     )
   })
@@ -87,13 +92,25 @@ describe('repeat config', () => {
   it('number → withRepeat(anim, count, true)', () => {
     const withRepeat = jest.spyOn(Reanimated, 'withRepeat')
     resolveTransition({ type: 'spring', repeat: 3 }, 100)
-    expect(withRepeat).toHaveBeenCalledWith(expect.anything(), 3, true)
+    expect(withRepeat).toHaveBeenCalledWith(
+      expect.anything(),
+      3,
+      true,
+      undefined,
+      Reanimated.ReduceMotion.Never,
+    )
   })
 
   it("'infinite' → withRepeat(anim, -1, true)", () => {
     const withRepeat = jest.spyOn(Reanimated, 'withRepeat')
     resolveTransition({ type: 'spring', repeat: 'infinite' }, 100)
-    expect(withRepeat).toHaveBeenCalledWith(expect.anything(), -1, true)
+    expect(withRepeat).toHaveBeenCalledWith(
+      expect.anything(),
+      -1,
+      true,
+      undefined,
+      Reanimated.ReduceMotion.Never,
+    )
   })
 
   it('{ count, alternate: false } honors alternate flag', () => {
@@ -102,19 +119,37 @@ describe('repeat config', () => {
       { type: 'spring', repeat: { count: 3, alternate: false } },
       100,
     )
-    expect(withRepeat).toHaveBeenCalledWith(expect.anything(), 3, false)
+    expect(withRepeat).toHaveBeenCalledWith(
+      expect.anything(),
+      3,
+      false,
+      undefined,
+      Reanimated.ReduceMotion.Never,
+    )
   })
 
   it("{ count: 'infinite' } maps to -1", () => {
     const withRepeat = jest.spyOn(Reanimated, 'withRepeat')
     resolveTransition({ type: 'spring', repeat: { count: 'infinite' } }, 100)
-    expect(withRepeat).toHaveBeenCalledWith(expect.anything(), -1, true)
+    expect(withRepeat).toHaveBeenCalledWith(
+      expect.anything(),
+      -1,
+      true,
+      undefined,
+      Reanimated.ReduceMotion.Never,
+    )
   })
 
   it('alternate defaults to true on object form', () => {
     const withRepeat = jest.spyOn(Reanimated, 'withRepeat')
     resolveTransition({ type: 'spring', repeat: { count: 2 } }, 100)
-    expect(withRepeat).toHaveBeenCalledWith(expect.anything(), 2, true)
+    expect(withRepeat).toHaveBeenCalledWith(
+      expect.anything(),
+      2,
+      true,
+      undefined,
+      Reanimated.ReduceMotion.Never,
+    )
   })
 })
 
@@ -141,7 +176,13 @@ describe('repeat count validation', () => {
   it('repeat: 1 is forwarded as one iteration', () => {
     const withRepeat = jest.spyOn(Reanimated, 'withRepeat')
     resolveTransition({ type: 'spring', repeat: 1 }, 100)
-    expect(withRepeat).toHaveBeenCalledWith(expect.anything(), 1, true)
+    expect(withRepeat).toHaveBeenCalledWith(
+      expect.anything(),
+      1,
+      true,
+      undefined,
+      Reanimated.ReduceMotion.Never,
+    )
   })
 
   it('repeatIterationsOf agrees with the resolver', () => {

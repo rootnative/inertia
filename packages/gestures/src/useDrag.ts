@@ -12,9 +12,11 @@ import {
 import {
   applyBounds,
   buildReleaseAnimation,
+  useShouldReduceMotion,
   useTranslateStyle,
   type TranslateStyle,
 } from '@rootnative/inertia'
+import { SNAP } from './snap'
 import { useLatestCallback } from './useLatestCallback'
 import type { DragConstraints, DragOptions } from './types'
 
@@ -85,6 +87,9 @@ export function useDrag(options: DragOptions = {}): UseDragResult {
   const top = constraints?.top
   const bottom = constraints?.bottom
   const elasticCoef = elastic
+  // `<MotionConfig reducedMotion>` reaches the release: a reduced release
+  // lands at once.
+  const reduce = useShouldReduceMotion()
 
   // JS-thread callbacks are read through stable wrappers so an inline arrow
   // in `options` does not rebuild the gesture every render. `onRelease` is a
@@ -141,7 +146,7 @@ export function useDrag(options: DragOptions = {}): UseDragResult {
             if (result.x && lockX) {
               const toX = 'to' in result.x ? result.x.to : x
               dragX.value = buildReleaseAnimation(
-                result.x,
+                reduce ? SNAP : result.x,
                 toX,
               ) as unknown as number
               releasedX = true
@@ -149,7 +154,7 @@ export function useDrag(options: DragOptions = {}): UseDragResult {
             if (result.y && lockY) {
               const toY = 'to' in result.y ? result.y.to : y
               dragY.value = buildReleaseAnimation(
-                result.y,
+                reduce ? SNAP : result.y,
                 toY,
               ) as unknown as number
               releasedY = true
@@ -163,7 +168,7 @@ export function useDrag(options: DragOptions = {}): UseDragResult {
           const restX = applyBounds(x, left, right, 0)
           if (restX !== x) {
             dragX.value = buildReleaseAnimation(
-              { type: 'spring', velocity: vx },
+              reduce ? SNAP : { type: 'spring', velocity: vx },
               restX,
             ) as unknown as number
           }
@@ -172,7 +177,7 @@ export function useDrag(options: DragOptions = {}): UseDragResult {
           const restY = applyBounds(y, top, bottom, 0)
           if (restY !== y) {
             dragY.value = buildReleaseAnimation(
-              { type: 'spring', velocity: vy },
+              reduce ? SNAP : { type: 'spring', velocity: vy },
               restY,
             ) as unknown as number
           }
@@ -190,6 +195,7 @@ export function useDrag(options: DragOptions = {}): UseDragResult {
       top,
       bottom,
       elasticCoef,
+      reduce,
       hasDragStart,
       hasDragEnd,
       fireDragStart,

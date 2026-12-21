@@ -7,6 +7,12 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 ### Fixed
 
 - **A detail that opens a second time over the same card FLIPs again.** A `layoutId` source that stays mounted, such as a list card under a detail screen, was a source for the first mount only. That mount took the card's entry away, and the card records its rect again only when the rect changes. So the second open found no source, or the rect of the closed detail itself, and the hero appeared at its final place. Each mounted element now keeps its own entry. A new mount takes the newest mounted element as its source and leaves its entry in place. With no mounted element, the rect recorded on unmount is the source, as before.
+- **`<MotionConfig reducedMotion="never">` animates on iOS and Android while the reduce-motion setting of the OS is on.** Reanimated read its own copy of the OS setting when each animation started, so a `never` subtree snapped. Inertia now gives each Reanimated animation that it builds `reduceMotion: never`, and decides reduced motion alone.
+
+### Changed
+
+- **`useTouchDrag` follows `<MotionConfig reducedMotion>`.** Under reduced motion, an `onRelease` transition and the spring back from an `elastic` overshoot land at their target at once. Before, only the OS setting applied, through Reanimated, and the `never` and `always` modes had no effect on a release.
+- **`resolveTransition`, `buildReleaseAnimation` and `applyDelay` don't read reduced motion.** On iOS and Android, Reanimated snapped them while the OS setting was on. A direct call now animates in each case. To respect reduced motion, pass `{ type: 'no-animation' }` when `useShouldReduceMotion()` gives `true`, or use `useAnimator` for a write from an event handler.
 
 ## [0.1.3] - 2026-12-18
 

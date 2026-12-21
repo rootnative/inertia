@@ -1806,6 +1806,16 @@ export function App() {
 
 A nested provider **inherits** from its ancestor. A provider that omits `reducedMotion` keeps the mode of the ancestor, and the `transitions` maps merge per name, with the child first. A provider with only `transitions` in the middle of the tree never disturbs an outer `reducedMotion` override.
 
+## What follows the mode
+
+Inertia makes the decision alone. Reanimated doesn't read the OS setting a second time, so `'never'` animates on iOS and Android with the OS setting on.
+
+- The `Motion.*` primitives, `layout`, `layoutId`, `<Stagger>`, and the components of `-svg` and `-gradients`.
+- The value hooks, such as `useAnimation`, `useAnimator`, `useSpring` and `useGesture`.
+- The drag hooks: `useTouchDrag`, and `useDrag`, `useSwipe` and `usePan` of `@rootnative/inertia-gestures`. Under reduced motion, a release lands at its target at once, and `usePan` stops where the finger leaves it.
+
+The building blocks don't read the mode: `resolveTransition`, `buildReleaseAnimation` and `applyDelay`. When you call one yourself, pass `{ type: 'no-animation' }` when [`useShouldReduceMotion()`](#reading-the-resolved-value) gives `true`. For a write from an event handler, [`useAnimator`](https://rootnative.org/inertia/api/hooks/#useanimator) does this for you.
+
 ## Named transitions
 
 `transitions` registers named transition configs for the subtree. Every place that accepts a `TransitionConfig` also accepts a registered name: the `transition` prop (top-level, per property, **and** per gesture layer), the `layout` prop, and the value-layer hooks (`useAnimation`, `useSpring`, `useBooleanSpring`, `useGesture`, `useGestureLayer`).
@@ -2132,6 +2142,16 @@ return (
 For elastic constraints, use `useDrag({ elastic })`. `usePan` hard-clamps because it uses the `clamp` parameter of `withDecay`, which has no overshoot mode.
 
 **When the bounds change.** A new `constraints` value applies from the next pan. An element at rest outside the new bounds stays there, and it jumps at the first move of the next pan. To move it at once, write `panX` or `panY` when you change the bounds.
+
+## Reduced motion
+
+`useDrag`, `useSwipe` and `usePan` follow [`<MotionConfig reducedMotion>`](https://rootnative.org/inertia/motion-config/). Under reduced motion, a release doesn't animate:
+
+- `useDrag`: an `onRelease` transition and the spring back from an `elastic` overshoot land at their target at once.
+- `useSwipe`: the snap-back and an `onCommit` exit land at once. `onSwipeEnd` still fires, with `finished: true`.
+- `usePan`: the pan stops where the finger leaves it, with no momentum.
+
+The drag itself follows the finger in each mode.
 
 ## When to pick which
 
@@ -4315,6 +4335,8 @@ A decay transition ignores the second argument. A decay slows down from the curr
 | ---------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
 | `buildReleaseAnimation(transition: TransitionConfig, toValue: number, callback?: AnimationCallback)` | Reanimated animation value (assign to a `SharedValue<number>` directly). |
 
+`buildReleaseAnimation` doesn't read [`<MotionConfig reducedMotion>`](https://rootnative.org/inertia/motion-config/), and Reanimated doesn't read the OS setting for it. Read `useShouldReduceMotion()` on the JS thread, capture the result in the worklet, and pass `{ type: 'no-animation' }` when it's `true`.
+
 Most apps use `useDrag({ onRelease })` from `@rootnative/inertia-gestures` instead. It wraps this builder behind a return shape per axis. Use `buildReleaseAnimation` directly when you write a custom `onDeactivate` worklet for a Gesture Handler hook outside the adapter hooks.
 
 ## `useTranslateStyle(x, y)`
@@ -4398,6 +4420,8 @@ function Slider({ ticks }: { ticks: number[] }) {
 | `onRelease`   | `(info) => ReleaseResult \| void`              | none     | JS-thread release transition. Same shape as the gesture-handler `useDrag`'s `onRelease`.                        |
 
 The hook returns `{ panHandlers, animatedStyle, dragX, dragY, isDragging }`.
+
+**Reduced motion.** The hook follows [`<MotionConfig reducedMotion>`](https://rootnative.org/inertia/motion-config/). Under reduced motion, an `onRelease` transition and the spring back from an `elastic` overshoot land at their target at once.
 
 **When the bounds change.** A new `constraints` value applies from the next drag. An element at rest outside the new bounds stays there, and it jumps at the first move of the next drag. To move it at once, write `dragX` or `dragY` when you change the bounds. For example, after a rotate changes the width of a slider track, set the thumb to the same fraction of the new track.
 
@@ -4501,6 +4525,8 @@ function useGlow(active: boolean, transition?: TransitionConfig) {
   return intensity
 }
 ```
+
+`resolveTransition` doesn't read [`<MotionConfig reducedMotion>`](https://rootnative.org/inertia/motion-config/), and Reanimated doesn't read the OS setting for it. To respect reduced motion, pass `{ type: 'no-animation' }` when `useShouldReduceMotion()` gives `true`, or use [`useAnimator`](https://rootnative.org/inertia/api/hooks/#useanimator).
 
 The return type is `unknown`, because the animation objects of Reanimated aren't part of the public type surface of Inertia. Cast the result to the type of the shared value at the assignment (`as number` or `as string`), the same as the adapter packages do.
 

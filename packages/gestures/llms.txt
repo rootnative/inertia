@@ -243,6 +243,16 @@ For elastic constraints, use `useDrag({ elastic })`. `usePan` hard-clamps becaus
 
 **When the bounds change.** A new `constraints` value applies from the next pan. An element at rest outside the new bounds stays there, and it jumps at the first move of the next pan. To move it at once, write `panX` or `panY` when you change the bounds.
 
+## Reduced motion
+
+`useDrag`, `useSwipe` and `usePan` follow [`<MotionConfig reducedMotion>`](https://rootnative.org/inertia/motion-config/). Under reduced motion, a release doesn't animate:
+
+- `useDrag`: an `onRelease` transition and the spring back from an `elastic` overshoot land at their target at once.
+- `useSwipe`: the snap-back and an `onCommit` exit land at once. `onSwipeEnd` still fires, with `finished: true`.
+- `usePan`: the pan stops where the finger leaves it, with no momentum.
+
+The drag itself follows the finger in each mode.
+
 ## When to pick which
 
 | Gesture    | Snap back on release?                   | Momentum on release?         | Typical UX                                         |

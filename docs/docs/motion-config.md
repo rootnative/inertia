@@ -49,6 +49,16 @@ export function App() {
 
 A nested provider **inherits** from its ancestor. A provider that omits `reducedMotion` keeps the mode of the ancestor, and the `transitions` maps merge per name, with the child first. A provider with only `transitions` in the middle of the tree never disturbs an outer `reducedMotion` override.
 
+## What follows the mode
+
+Inertia makes the decision alone. Reanimated doesn't read the OS setting a second time, so `'never'` animates on iOS and Android with the OS setting on.
+
+- The `Motion.*` primitives, `layout`, `layoutId`, `<Stagger>`, and the components of `-svg` and `-gradients`.
+- The value hooks, such as `useAnimation`, `useAnimator`, `useSpring` and `useGesture`.
+- The drag hooks: `useTouchDrag`, and `useDrag`, `useSwipe` and `usePan` of `@rootnative/inertia-gestures`. Under reduced motion, a release lands at its target at once, and `usePan` stops where the finger leaves it.
+
+The building blocks don't read the mode: `resolveTransition`, `buildReleaseAnimation` and `applyDelay`. When you call one yourself, pass `{ type: 'no-animation' }` when [`useShouldReduceMotion()`](#reading-the-resolved-value) gives `true`. For a write from an event handler, [`useAnimator`](./api/hooks.md#useanimator) does this for you.
+
 ## Named transitions
 
 `transitions` registers named transition configs for the subtree. Every place that accepts a `TransitionConfig` also accepts a registered name: the `transition` prop (top-level, per property, **and** per gesture layer), the `layout` prop, and the value-layer hooks (`useAnimation`, `useSpring`, `useBooleanSpring`, `useGesture`, `useGestureLayer`).

@@ -17,7 +17,10 @@ import {
   withSpring,
   withTiming,
 } from 'react-native-reanimated'
-import { DEFAULT_LAYOUT_DURATION } from '../transitions/constants'
+import {
+  DEFAULT_LAYOUT_DURATION,
+  DRIVER_REDUCE_MOTION,
+} from '../transitions/constants'
 import { ensureWorkletEasing } from '../transitions/easing'
 import { applyDelay } from '../transitions/resolve'
 import { DEFAULT_SPRING, springToReanimated } from '../transitions/spring'
@@ -364,6 +367,9 @@ export function useSharedLayout(options: {
  * A `delay` wraps the second leg only, so the element still jumps to the
  * source rect at once and waits there. `repeat` does not apply to a FLIP.
  */
+/** The instant first leg of a FLIP: jump to the source rect. */
+const SNAP_LEG = { duration: 0, reduceMotion: DRIVER_REDUCE_MOTION } as const
+
 function legBuilder(
   transition: TransitionConfig | undefined,
 ): (from: number, to: number) => number {
@@ -373,11 +379,16 @@ function legBuilder(
     const delay = transition.delay
     return (from, to) =>
       withSequence(
-        withTiming(from, { duration: 0 }),
+        DRIVER_REDUCE_MOTION,
+        withTiming(from, SNAP_LEG),
         applyDelay(
           easing
-            ? withTiming(to, { duration, easing })
-            : withTiming(to, { duration }),
+            ? withTiming(to, {
+                duration,
+                easing,
+                reduceMotion: DRIVER_REDUCE_MOTION,
+              })
+            : withTiming(to, { duration, reduceMotion: DRIVER_REDUCE_MOTION }),
           delay,
         ) as number,
       )
@@ -388,11 +399,15 @@ function legBuilder(
     transition?.type === 'spring'
       ? { ...DEFAULT_SPRING, ...transition }
       : { type: 'spring', ...DEFAULT_SPRING }
-  const springParams = springToReanimated(springCfg)
+  const springParams = {
+    ...springToReanimated(springCfg),
+    reduceMotion: DRIVER_REDUCE_MOTION,
+  }
   const delay = transition?.type === 'spring' ? transition.delay : undefined
   return (from, to) =>
     withSequence(
-      withTiming(from, { duration: 0 }),
+      DRIVER_REDUCE_MOTION,
+      withTiming(from, SNAP_LEG),
       applyDelay(withSpring(to, springParams), delay) as number,
     )
 }
