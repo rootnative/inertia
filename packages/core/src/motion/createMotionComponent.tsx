@@ -633,6 +633,19 @@ export function createMotionComponent<C extends ComponentType<any>>(
           ) as InternalAnimateRecord | undefined)
         : undefined
 
+      // A variant target, or `exit`, can carry its own `transition`. While
+      // that target is active, it replaces the per-key part of the
+      // `transition` prop, whole. The gesture layers and the `layoutId` FLIP
+      // keep the prop.
+      const targetTransition =
+        isExiting && exitRecord?.transition !== undefined
+          ? exitRecord.transition
+          : animateRecord.transition
+      const keyTransition =
+        targetTransition === undefined
+          ? transition
+          : resolveNamedTransitionProp(targetTransition, namedTransitions)
+
       // Gesture sub-state activation tracked as JS state. Activation flips drive
       // the per-layer progress shared values (0↔1); they intentionally do NOT
       // re-run the value-driving effect — gesture sub-state targets live on the
@@ -988,7 +1001,7 @@ export function createMotionComponent<C extends ComponentType<any>>(
         stableSig(baseRecord) +
         (isExiting ? '|exit' : '') +
         (shouldReduceMotion ? '|rm' : '')
-      const transitionSig = stableSig(transition)
+      const transitionSig = stableSig(keyTransition)
       // The callback factory skips callback installation when there is no
       // `onAnimationEnd` and nothing to settle, so a handler that appears
       // after mount needs the effect to run again. Keyed on presence, not
@@ -1054,7 +1067,7 @@ export function createMotionComponent<C extends ComponentType<any>>(
                 SHADOW_OFFSET_KEY_SET.has(key)
                   ? ('shadowOffset' as keyof typeof baseRecord)
                   : key,
-                transition,
+                keyTransition,
               )
 
         // <Stagger> delay for this run, wrapped around each key's fully
@@ -1742,6 +1755,9 @@ type InternalAnimateRecord = Partial<
   // Kept out of the mapped half above so the two don't intersect into an
   // uninhabitable `AnimatableValue<number | string> & BoxShadowInput`.
   boxShadow?: BoxShadowInput
+  // The `transition` of a variant target or of `exit`. Not a style key: the
+  // per-key loop reads `ALL_KEYS` only, so it never animates this.
+  transition?: Transition<Record<string, unknown>>
 }
 
 type InternalInitialRecord = Partial<Record<ScalarKey, number | string>> & {

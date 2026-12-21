@@ -136,4 +136,6 @@ export type {
   UseVariantsResult,
   VariantController,
   VariantsMap,
+  VariantTarget,
+  VariantTransition,
 } from './types'

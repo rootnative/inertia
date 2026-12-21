@@ -4,6 +4,10 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 
 ## [Unreleased]
 
+### Added
+
+- **A variant target and `exit` take their own `transition`.** `{ open: { opacity: 1, transition: { type: 'spring' } } }` and `exit={{ opacity: 0, transition: { type: 'timing', duration: 120 } }}`. While the target is active, its `transition` replaces the per-property part of the `transition` prop, whole, with no merge. It takes a config, a registered name, or a map per property. The gesture layers and the `layoutId` FLIP keep the `transition` prop. `<Presence>` holds an exiting child for the length of the exit's own transition. New types: `VariantTarget` and `VariantTransition`; `VariantsMap` takes `VariantTarget` values.
+
 ## [0.1.4] - 2026-12-22
 
 ### Added

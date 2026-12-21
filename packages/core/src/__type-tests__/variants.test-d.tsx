@@ -73,6 +73,35 @@ const _exitStyleObject = (
   <Motion.View variants={variants} animate="open" exit={{ opacity: 0 }} />
 )
 
+// ─── `transition` inside a variant target and inside `exit` ─────────────────
+
+const timedVariants = {
+  open: { opacity: 1, transition: { type: 'timing', duration: 200 } },
+  closed: { opacity: 0, transition: { opacity: { type: 'spring' } } },
+} as const
+const _variantTransition = (
+  <Motion.View variants={timedVariants} animate="open" exit="closed" />
+)
+const _exitTransition = (
+  <Motion.View
+    animate={{ opacity: 1 }}
+    exit={{ opacity: 0, transition: { type: 'timing', duration: 200 } }}
+  />
+)
+const _animateRejectsTransition = (
+  // @ts-expect-error the object form of `animate` has no `transition`
+  <Motion.View animate={{ opacity: 1, transition: { type: 'timing' } }} />
+)
+const _targetRejectsGestureLayer = (
+  <Motion.View
+    variants={{
+      // @ts-expect-error a gesture layer keeps the `transition` prop
+      a: { opacity: 1, transition: { pressed: { type: 'timing' } } },
+    }}
+    animate="a"
+  />
+)
+
 // ─── `useVariants`: `transitionTo` returns `{ finished }` ───────────────────
 
 // Exported: a hook needs a component name, and the export keeps it "used".
@@ -119,6 +148,10 @@ export type _VariantTypeAssertions = [
   typeof _exitKnownKey,
   typeof _exitRejectsTypo,
   typeof _exitStyleObject,
+  typeof _variantTransition,
+  typeof _exitTransition,
+  typeof _animateRejectsTransition,
+  typeof _targetRejectsGestureLayer,
   typeof _noVariantsAnyString,
   typeof _noVariantsStyleObject,
 ]

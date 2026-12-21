@@ -109,7 +109,7 @@ When a primitive has both `controller` and `animate`, the controller wins. Don't
 
 ## Variant transitions
 
-`transition` comes from the Motion primitive, not from each variant. One transition on the primitive applies to every variant target:
+The `transition` of the Motion primitive applies to every variant target:
 
 ```tsx
 <Motion.View
@@ -122,4 +122,29 @@ When a primitive has both `controller` and `animate`, the controller wins. Don't
 />
 ```
 
-A different transition per variant target isn't supported. If you need that, switch the `transition` of the primitive on the active key.
+### A transition for each variant
+
+A variant target can carry its own `transition`. It applies while the element moves to that target:
+
+```tsx
+const variants = {
+  open: {
+    translateY: 0,
+    opacity: 1,
+    transition: { type: 'spring', tension: 220, friction: 22 },
+  },
+  closed: {
+    translateY: 100,
+    opacity: 0,
+    transition: { type: 'timing', duration: 150 },
+  },
+} as const
+```
+
+- It takes a config, a [named transition](./motion-config.md#named-transitions), or a map per property.
+- It replaces the per-property part of the `transition` prop, whole. The two don't merge: a key that the target's map leaves out gets the library default, not the prop's entry.
+- A target with no `transition` uses the prop.
+- The gesture layers (`pressed`, `hovered`, and so on) and the `layoutId` FLIP keep the `transition` prop. So a target's map has no gesture-layer entries.
+- The object form of `animate` has no `transition` key: the `transition` prop does that job.
+
+`exit` takes a `transition` key the same way, inside a style object or a variant: `exit={{ opacity: 0, transition: { type: 'timing', duration: 120 } }}`. `<Presence>` holds the child for the length of that transition. A key with an endless `repeat` doesn't hold it.

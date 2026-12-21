@@ -1245,7 +1245,7 @@ When a primitive has both `controller` and `animate`, the controller wins. Don't
 
 ## Variant transitions
 
-`transition` comes from the Motion primitive, not from each variant. One transition on the primitive applies to every variant target:
+The `transition` of the Motion primitive applies to every variant target:
 
 ```tsx
 <Motion.View
@@ -1258,7 +1258,32 @@ When a primitive has both `controller` and `animate`, the controller wins. Don't
 />
 ```
 
-A different transition per variant target isn't supported. If you need that, switch the `transition` of the primitive on the active key.
+### A transition for each variant
+
+A variant target can carry its own `transition`. It applies while the element moves to that target:
+
+```tsx
+const variants = {
+  open: {
+    translateY: 0,
+    opacity: 1,
+    transition: { type: 'spring', tension: 220, friction: 22 },
+  },
+  closed: {
+    translateY: 100,
+    opacity: 0,
+    transition: { type: 'timing', duration: 150 },
+  },
+} as const
+```
+
+- It takes a config, a [named transition](https://rootnative.org/inertia/motion-config/#named-transitions), or a map per property.
+- It replaces the per-property part of the `transition` prop, whole. The two don't merge: a key that the target's map leaves out gets the library default, not the prop's entry.
+- A target with no `transition` uses the prop.
+- The gesture layers (`pressed`, `hovered`, and so on) and the `layoutId` FLIP keep the `transition` prop. So a target's map has no gesture-layer entries.
+- The object form of `animate` has no `transition` key: the `transition` prop does that job.
+
+`exit` takes a `transition` key the same way, inside a style object or a variant: `exit={{ opacity: 0, transition: { type: 'timing', duration: 120 } }}`. `<Presence>` holds the child for the length of that transition. A key with an endless `repeat` doesn't hold it.
 
 ---
 
@@ -1462,7 +1487,7 @@ export function Toast({ visible }: { visible: boolean }) {
 }
 ```
 
-`exit` takes a style object, or a key of `variants`: `exit="closed"`. See [Variants](https://rootnative.org/inertia/variants/#initial-and-exit).
+`exit` takes a style object, or a key of `variants`: `exit="closed"`. See [Variants](https://rootnative.org/inertia/variants/#initial-and-exit). It can carry its own `transition`, which applies to the exit only: see [A transition for each variant](https://rootnative.org/inertia/variants/#a-transition-for-each-variant).
 
 ## How it works
 
@@ -4965,7 +4990,15 @@ See [Animatable properties](https://rootnative.org/inertia/primitives/#animatabl
 
 ### `VariantsMap<C>`
 
-`Record<string, AnimateStyle<C>>`. The type of the `variants` prop: state names to animate targets. See [Variants](https://rootnative.org/inertia/variants/).
+`Record<string, VariantTarget<C>>`. The type of the `variants` prop: state names to variant targets. See [Variants](https://rootnative.org/inertia/variants/).
+
+### `VariantTarget<C>`
+
+`AnimateStyle<C> & { transition?: VariantTransition<AnimateStyle<C>> }`. A variant target, or the value of `exit`: the style values, plus an optional `transition` that replaces the per-property part of the `transition` prop while the target is active. See [A transition for each variant](https://rootnative.org/inertia/variants/#a-transition-for-each-variant).
+
+### `VariantTransition<S>`
+
+`TransitionInput | PerPropertyTransition<S>`. The `transition` of a variant target: a config, a registered name, or a map per property. It has no gesture-layer entries.
 
 ### `VariantController<K>`
 

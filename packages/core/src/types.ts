@@ -365,9 +365,26 @@ export interface AnimationCallbackInfo<S> {
 }
 
 /**
- * A variants map: string state names → animate target objects.
+ * The `transition` of a variant target or of `exit`: one config, a registered
+ * name, or a map per property. It has no gesture-layer entries, because the
+ * gesture layers keep the `transition` prop.
  */
-export type VariantsMap<C> = Record<string, AnimateStyle<C>>
+export type VariantTransition<S> = TransitionInput | PerPropertyTransition<S>
+
+/**
+ * A variant target, or the value of `exit`: the style values, plus an
+ * optional `transition`. While the target is active, its `transition`
+ * replaces the per-property part of the `transition` prop, whole, with no
+ * merge.
+ */
+export type VariantTarget<C> = AnimateStyle<C> & {
+  transition?: VariantTransition<AnimateStyle<C>>
+}
+
+/**
+ * A variants map: string state names → variant targets.
+ */
+export type VariantsMap<C> = Record<string, VariantTarget<C>>
 
 /**
  * Gesture sub-states accepted by the `gesture` prop on every Motion primitive.
@@ -497,9 +514,10 @@ export interface MotionProps<C, V extends VariantsMap<C> = VariantsMap<C>> {
   animate?: AnimateStyle<C> | (keyof V & string)
   /**
    * Values applied while the component exits via `<Presence>`: a style
-   * object, or a variant key (when `variants` is supplied).
+   * object, or a variant key (when `variants` is supplied). The object can
+   * carry its own `transition`, which applies to the exit only.
    */
-  exit?: AnimateStyle<C> | (keyof V & string)
+  exit?: VariantTarget<C> | (keyof V & string)
   /**
    * Named animation states. With `variants` set, `animate`, `initial` and
    * `exit` accept a key from this map.

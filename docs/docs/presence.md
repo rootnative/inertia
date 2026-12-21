@@ -28,7 +28,7 @@ export function Toast({ visible }: { visible: boolean }) {
 }
 ```
 
-`exit` takes a style object, or a key of `variants`: `exit="closed"`. See [Variants](./variants.md#initial-and-exit).
+`exit` takes a style object, or a key of `variants`: `exit="closed"`. See [Variants](./variants.md#initial-and-exit). It can carry its own `transition`, which applies to the exit only: see [A transition for each variant](./variants.md#a-transition-for-each-variant).
 
 ## How it works
 

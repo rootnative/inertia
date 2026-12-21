@@ -67,7 +67,15 @@ See [Animatable properties](../primitives/index.md#animatable-properties) for th
 
 ### `VariantsMap<C>`
 
-`Record<string, AnimateStyle<C>>`. The type of the `variants` prop: state names to animate targets. See [Variants](../variants.md).
+`Record<string, VariantTarget<C>>`. The type of the `variants` prop: state names to variant targets. See [Variants](../variants.md).
+
+### `VariantTarget<C>`
+
+`AnimateStyle<C> & { transition?: VariantTransition<AnimateStyle<C>> }`. A variant target, or the value of `exit`: the style values, plus an optional `transition` that replaces the per-property part of the `transition` prop while the target is active. See [A transition for each variant](../variants.md#a-transition-for-each-variant).
+
+### `VariantTransition<S>`
+
+`TransitionInput | PerPropertyTransition<S>`. The `transition` of a variant target: a config, a registered name, or a map per property. It has no gesture-layer entries.
 
 ### `VariantController<K>`
 
