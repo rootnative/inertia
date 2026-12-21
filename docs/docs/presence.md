@@ -46,6 +46,66 @@ When a child starts its exit animation, Inertia merges `pointerEvents: 'none'` i
 
 If a key reappears in `children` while its child exits, the exit animation reverses toward the `animate` values. The component instance stays alive through the round trip, with no remount and no flicker.
 
+## Options
+
+| Prop             | Type               | Default  | What it does                                                                                                                                                                        |
+| ---------------- | ------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `onExitComplete` | `() => void`       | none     | Called after `Presence` removes the last exiting child. A child that comes back during its exit isn't a removal.                                                                    |
+| `initial`        | `boolean`          | `true`   | `false`: a child that is there on the first render skips its `initial`, and each `Motion.*` under it starts at its `animate` target. A child that enters later plays its `initial`. |
+| `mode`           | `'sync' \| 'wait'` | `'sync'` | `'wait'`: a new child mounts only after `Presence` removes each exiting child. `'sync'`: it mounts at once, next to them.                                                           |
+
+The type of the props is `PresenceProps`.
+
+### Swap one child for another with `mode="wait"`
+
+A loading state that gives way to its content is the common case. With `mode="wait"`, the content mounts only after the spinner has faded out, so the two never overlap:
+
+```tsx
+<Presence mode="wait">
+  {loading ? (
+    <Motion.View
+      key="spinner"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+    >
+      <Spinner />
+    </Motion.View>
+  ) : (
+    <Motion.View
+      key="content"
+      initial={{ opacity: 0, translateY: 8 }}
+      animate={{ opacity: 1, translateY: 0 }}
+    >
+      <Content />
+    </Motion.View>
+  )}
+</Presence>
+```
+
+- A child that comes back during its exit reverses at once, in both modes.
+- A new child that leaves again before it mounts plays no exit, because it never entered.
+- `mode="wait"` delays the mount of a `layoutId` target until the exit ends. The exiting child can be the source: it stays a source while it's mounted. A source that unmounts when the exit starts keeps its rect for 1 second only. If the exit takes longer, the target finds no source, and no FLIP runs. Keep that exit short, or keep that source mounted.
+
+### Skip the first entrance with `initial={false}`
+
+A list that is already on the screen when the screen opens doesn't need to animate in. `initial={false}` starts those rows at rest, and a row that the user adds later still plays its `initial`:
+
+```tsx
+<Presence initial={false}>
+  {rows.map((row) => (
+    <Motion.View
+      key={row.id}
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+    >
+      <Row row={row} />
+    </Motion.View>
+  ))}
+</Presence>
+```
+
 ## Multiple children
 
 `Presence` handles lists too:
@@ -132,5 +192,6 @@ function MyExitable() {
   // presence is null when no <Presence> ancestor exists
   // presence?.isPresent flips false when the parent removes us
   // presence?.safeToRemove() once the exit animation finishes
+  // presence?.initial is false on the first render of <Presence initial={false}>
 }
 ```

@@ -11,10 +11,13 @@ import { PresenceRegistryContext } from './PresenceRegistry'
  *   until `safeToRemove` is called.
  * - `safeToRemove`: callback the child invokes when its exit animation has
  *   settled. `<Presence>` then drops the snapshot entry and unmounts.
+ * - `initial`: `false` during the first render of a `<Presence initial={false}>`.
+ *   A `Motion.*` that mounts then skips its `initial`. `undefined` otherwise.
  */
 export interface PresenceContextValue {
   isPresent: boolean
   safeToRemove: () => void
+  initial?: false
 }
 
 export const PresenceContext = createContext<PresenceContextValue | null>(null)

@@ -32,7 +32,7 @@ export type {
   ReducedMotion,
 } from './config'
 export { Presence, usePresence } from './presence'
-export type { PresenceContextValue } from './presence'
+export type { PresenceContextValue, PresenceProps } from './presence'
 export { Stagger, useStaggerDelay } from './stagger'
 export type { StaggerProps } from './stagger'
 export {

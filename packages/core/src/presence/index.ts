@@ -1,4 +1,4 @@
-export { Presence } from './Presence'
+export { Presence, type PresenceProps } from './Presence'
 export {
   PresenceContext,
   usePresence,

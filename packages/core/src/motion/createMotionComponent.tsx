@@ -499,7 +499,7 @@ export function createMotionComponent<C extends ComponentType<any>>(
   const MotionAnimated = forwardRef<unknown, Props>(
     function MotionAnimated(props, ref) {
       const {
-        initial,
+        initial: initialProp,
         animate,
         exit,
         transition: transitionProp,
@@ -520,6 +520,17 @@ export function createMotionComponent<C extends ComponentType<any>>(
         onLayout?: (event: LayoutChangeEvent) => void
         dataSet?: Record<string, string | number | boolean>
       }
+
+      // <Presence> contract: when an ancestor flips `isPresent` to false the
+      // child stays rendered until `safeToRemove` is called, giving the exit
+      // animation time to play. `null` when there is no <Presence> ancestor.
+      const presence = useMotionPresence()
+      const isExiting = presence !== null && presence.isPresent === false
+      // `<Presence initial={false}>` skips `initial` on its first render, so
+      // the element starts at its `animate` target. Read once, at this mount:
+      // a `Motion.*` that mounts later plays its own `initial`.
+      const [presenceSkipsInitial] = useState(() => presence?.initial === false)
+      const initial = presenceSkipsInitial ? false : initialProp
 
       // ─── Static-export guard (web only) ──────────────────────────────────
       //
@@ -577,12 +588,6 @@ export function createMotionComponent<C extends ComponentType<any>>(
             'etc.) to drive state-dependent styling instead.',
         )
       }
-
-      // <Presence> contract: when an ancestor flips `isPresent` to false the
-      // child stays rendered until `safeToRemove` is called, giving the exit
-      // animation time to play. `null` when there is no <Presence> ancestor.
-      const presence = useMotionPresence()
-      const isExiting = presence !== null && presence.isPresent === false
 
       // Resolved reduced-motion preference for this subtree. When true, every
       // per-key transition is replaced with `no-animation` below, so values

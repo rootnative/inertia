@@ -5,6 +5,7 @@ import {
   type ReactElement,
   type ReactNode,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -21,6 +22,28 @@ interface RenderEntry {
   key: Key
   element: ReactElement
   isPresent: boolean
+}
+
+export interface PresenceProps {
+  children?: ReactNode
+  /**
+   * Called after `<Presence>` removes the last exiting child. A child that
+   * comes back during its exit isn't a removal, so it doesn't count.
+   */
+  onExitComplete?: () => void
+  /**
+   * `false`: a child that is there on the first render of `<Presence>` skips
+   * its `initial`, and each `Motion.*` under it starts at its `animate`
+   * target. A child that enters later plays its `initial`. Default `true`.
+   */
+  initial?: boolean
+  /**
+   * `'sync'` (default): a new child mounts at once, next to the exiting
+   * ones. `'wait'`: a new child mounts only after `<Presence>` removes each
+   * exiting child. A child that comes back during its exit reverses at once
+   * in both modes.
+   */
+  mode?: 'sync' | 'wait'
 }
 
 /**
@@ -44,7 +67,12 @@ interface RenderEntry {
  * `safeToRemove` still removes the child at once, and its presence alone
  * keeps a departing child mounted until it does.
  */
-export function Presence({ children }: { children: ReactNode }) {
+export function Presence({
+  children,
+  onExitComplete,
+  initial = true,
+  mode = 'sync',
+}: PresenceProps) {
   const incoming = useMemo(() => {
     const out: ReactElement[] = []
     Children.forEach(children, (child) => {
@@ -79,6 +107,10 @@ export function Presence({ children }: { children: ReactNode }) {
   // is the only record of where it sat among its siblings.
   const orderRef = useRef<Key[]>([])
 
+  // Set when a removal empties the exiting set, so `onExitComplete` fires
+  // for a removal and not for a child that comes back.
+  const emptiedByRemovalRef = useRef(false)
+
   // The exiting map this render should actually render with. On the render
   // that detects a departure, `exiting` state is still the pre-departure map —
   // `setExiting` below schedules the update but doesn't apply it here. Ordering
@@ -98,10 +130,12 @@ export function Presence({ children }: { children: ReactNode }) {
       return next
     }
 
-    // Departures: in prev but not in current → snapshot for exit.
+    // Departures: in prev but not in current → snapshot for exit. A key that
+    // `mode="wait"` held back never rendered, so it has no exit to play.
+    const rendered = new Set(orderRef.current)
     for (const oldEl of prev) {
       const key = oldEl.key as Key
-      if (!incomingKeys.has(key) && !exiting.has(key)) {
+      if (!incomingKeys.has(key) && !exiting.has(key) && rendered.has(key)) {
         ensureMutable().set(key, oldEl)
       }
     }
@@ -119,6 +153,10 @@ export function Presence({ children }: { children: ReactNode }) {
     if (next) {
       pendingExiting = next
       setExiting(next)
+      // A new exit starts: an earlier removal no longer ends the set.
+      if ((next as Map<Key, ReactElement>).size > 0) {
+        emptiedByRemovalRef.current = false
+      }
     }
   }
 
@@ -129,9 +167,26 @@ export function Presence({ children }: { children: ReactNode }) {
       if (!prev.has(key)) return prev
       const next = new Map(prev)
       next.delete(key)
+      if (next.size === 0) emptiedByRemovalRef.current = true
       return next
     })
   }, [])
+
+  const onExitCompleteRef = useRef(onExitComplete)
+  onExitCompleteRef.current = onExitComplete
+  useEffect(() => {
+    if (exiting.size > 0 || !emptiedByRemovalRef.current) return
+    emptiedByRemovalRef.current = false
+    onExitCompleteRef.current?.()
+  }, [exiting])
+
+  // `initial={false}` holds only for the children of the first render.
+  const isFirstRenderRef = useRef(true)
+  useEffect(() => {
+    isFirstRenderRef.current = false
+  }, [])
+  const childInitial =
+    initial === false && isFirstRenderRef.current ? false : undefined
 
   // Single combined render list. Putting `incoming` and `exiting` entries in
   // one array (rather than two `.map` calls inside a fragment) ensures React
@@ -147,8 +202,13 @@ export function Presence({ children }: { children: ReactNode }) {
   const byKey = new Map<Key, ReactElement>()
   const presentKeys = new Set<Key>()
   const order: Key[] = []
+  // `mode="wait"` holds back a key that wasn't rendered before while any
+  // child exits. A key that comes back mid-exit was rendered, so it stays.
+  const previouslyRendered = new Set(orderRef.current)
+  const holdNewKeys = mode === 'wait' && activeExiting.size > 0
   for (const el of incoming) {
     const key = el.key as Key
+    if (holdNewKeys && !previouslyRendered.has(key)) continue
     byKey.set(key, el)
     presentKeys.add(key)
     order.push(key)
@@ -202,6 +262,7 @@ export function Presence({ children }: { children: ReactNode }) {
           key={key}
           itemKey={key}
           isPresent={isPresent}
+          initial={childInitial}
           onRemove={handleRemove}
         >
           {element}
@@ -214,11 +275,13 @@ export function Presence({ children }: { children: ReactNode }) {
 function PresenceItem({
   itemKey,
   isPresent,
+  initial,
   onRemove,
   children,
 }: {
   itemKey: Key
   isPresent: boolean
+  initial: false | undefined
   onRemove: (key: Key) => void
   children: ReactNode
 }) {
@@ -226,8 +289,9 @@ function PresenceItem({
     () => ({
       isPresent,
       safeToRemove: () => onRemove(itemKey),
+      initial,
     }),
-    [isPresent, itemKey, onRemove],
+    [isPresent, itemKey, initial, onRemove],
   )
 
   // Released state per registered `Motion.*`. Refs, not state: a release must

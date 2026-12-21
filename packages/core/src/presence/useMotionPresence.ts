@@ -28,6 +28,7 @@ export function useMotionPresence(): PresenceContextValue | null {
     return {
       isPresent: presence.isPresent,
       safeToRemove: () => registry.release(id),
+      initial: presence.initial,
     }
   }, [presence, registry, id])
 }
