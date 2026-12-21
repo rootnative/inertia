@@ -448,13 +448,14 @@ export interface VariantController<K extends string = string> {
  */
 export interface MotionProps<C, V extends VariantsMap<C> = VariantsMap<C>> {
   /**
-   * Initial values applied on mount. Read once on mount and intentionally
+   * Initial values applied on mount: a style object, or a variant key (when
+   * `variants` is supplied). Read once on mount and intentionally
    * non-reactive — to reset after a state change, change the component `key`,
    * remount via `<Presence>`, or drive the value through a controller.
    *
    * Pass `false` to skip the initial-mount animation entirely.
    */
-  initial?: AnimateStyle<C> | false
+  initial?: AnimateStyle<C> | false | (keyof V & string)
   /**
    * The animation target. A style object, a variant key (when `variants` is
    * supplied), or an array of sequence steps. When `variants` is set, the
@@ -463,12 +464,13 @@ export interface MotionProps<C, V extends VariantsMap<C> = VariantsMap<C>> {
    */
   animate?: AnimateStyle<C> | (keyof V & string)
   /**
-   * Values applied while the component exits via `<Presence>`.
+   * Values applied while the component exits via `<Presence>`: a style
+   * object, or a variant key (when `variants` is supplied).
    */
-  exit?: AnimateStyle<C>
+  exit?: AnimateStyle<C> | (keyof V & string)
   /**
-   * Named animation states. With `variants` set, `animate` accepts a key from
-   * this map.
+   * Named animation states. With `variants` set, `animate`, `initial` and
+   * `exit` accept a key from this map.
    */
   variants?: V
   /**

@@ -115,6 +115,19 @@ describe('the entrance marker on web', () => {
     expect(getByTestId('card').props.dataSet).toEqual({ entrance: 'true' })
   })
 
+  it('is written for an `initial` that names a variant', () => {
+    const { getByTestId } = render(
+      <Motion.View
+        testID="card"
+        variants={{ hidden: { opacity: 0 }, shown: { opacity: 1 } }}
+        initial="hidden"
+        animate="shown"
+      />,
+    )
+
+    expect(getByTestId('card').props.dataSet).toEqual({ entrance: 'true' })
+  })
+
   it('merges into a consumer’s own dataSet rather than replacing it', () => {
     // `dataSet` is a react-native-web prop; React Native's own `ViewProps`
     // does not declare it, so a web-targeting consumer casts here exactly as

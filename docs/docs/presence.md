@@ -28,6 +28,8 @@ export function Toast({ visible }: { visible: boolean }) {
 }
 ```
 
+`exit` takes a style object, or a key of `variants`: `exit="closed"`. See [Variants](./variants.md#initial-and-exit).
+
 ## How it works
 
 When a child disappears from the `children` array, `Presence` takes a snapshot of it and holds the snapshot in a JS-thread map. `Presence` unmounts the child after the child finishes its exit animation and calls `safeToRemove()`. `Presence` does **not** use the `entering` and `exiting` lifecycle of Reanimated. The exit frames are ordinary Motion animations that the `exit` prop of the child drives. That design lets an interrupted exit reverse smoothly when the child re-enters.

@@ -4,6 +4,10 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 
 ## [Unreleased]
 
+### Added
+
+- **`initial` and `exit` take a key of `variants`, the same as `animate`.** `<Motion.View variants={variants} initial="closed" animate="open" exit="closed" />` keeps each state of an element in one map. The keys autocomplete, and a typo is a compile error. A key that isn't in `variants` warns one time in development, and the prop then does nothing.
+
 ### Fixed
 
 - **A detail that opens a second time over the same card FLIPs again.** A `layoutId` source that stays mounted, such as a list card under a detail screen, was a source for the first mount only. That mount took the card's entry away, and the card records its rect again only when the rect changes. So the second open found no source, or the rect of the closed detail itself, and the hero appeared at its final place. Each mounted element now keeps its own entry. A new mount takes the newest mounted element as its source and leaves its entry in place. With no mounted element, the rect recorded on unmount is the source, as before.

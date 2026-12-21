@@ -1,5 +1,6 @@
 /**
- * Compile-time gate for variant-key narrowing on `animate`.
+ * Compile-time gate for variant-key narrowing on `animate`, `initial` and
+ * `exit`.
  *
  * CLAUDE.md Principle 5 / line 43: "Variant string keys must autocomplete on
  * `animate`." That requires the `variants` map to be inferred at the JSX call
@@ -47,6 +48,29 @@ const _inlineVariantsReject = (
   <Motion.View variants={inlineVariants} animate="c" />
 )
 
+// ─── `initial` and `exit` take the same keys ────────────────────────────────
+
+const _initialKnownKey = (
+  <Motion.View variants={variants} initial="closed" animate="open" />
+)
+const _initialRejectsTypo = (
+  // @ts-expect-error 'clsoed' is not a key of `variants`
+  <Motion.View variants={variants} initial="clsoed" animate="open" />
+)
+const _initialFalseStillWorks = (
+  <Motion.View variants={variants} initial={false} animate="open" />
+)
+const _exitKnownKey = (
+  <Motion.View variants={variants} animate="open" exit="closed" />
+)
+const _exitRejectsTypo = (
+  // @ts-expect-error 'clsoed' is not a key of `variants`
+  <Motion.View variants={variants} animate="open" exit="clsoed" />
+)
+const _exitStyleObject = (
+  <Motion.View variants={variants} animate="open" exit={{ opacity: 0 }} />
+)
+
 // ─── No variants → string stays open (back-compat) ──────────────────────────
 
 // Without `variants`, the string form is unconstrained, so this must NOT error
@@ -62,6 +86,12 @@ export type _VariantTypeAssertions = [
   typeof _acceptsStyleObject,
   typeof _inlineVariantsNarrow,
   typeof _inlineVariantsReject,
+  typeof _initialKnownKey,
+  typeof _initialRejectsTypo,
+  typeof _initialFalseStillWorks,
+  typeof _exitKnownKey,
+  typeof _exitRejectsTypo,
+  typeof _exitStyleObject,
   typeof _noVariantsAnyString,
   typeof _noVariantsStyleObject,
 ]

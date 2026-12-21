@@ -1167,6 +1167,27 @@ export function Sheet({ isOpen }: { isOpen: boolean }) {
 
 The variant keys autocomplete on `animate`, and a typo is a compile error. You need no type annotation: TypeScript infers the keys of the map at the JSX call site. `as const` is optional. Add it only when you also want the variant _values_ readonly.
 
+## `initial` and `exit`
+
+`initial` and `exit` take a variant key too. One map then holds each state of the element: where it starts, where it rests, and where it goes when it leaves.
+
+```tsx
+<Presence>
+  {isOpen ? (
+    <Motion.View
+      key="sheet"
+      variants={variants}
+      initial="closed"
+      animate="open"
+      exit="closed"
+      style={sheetStyles.sheet}
+    />
+  ) : null}
+</Presence>
+```
+
+The keys autocomplete, and a typo is a compile error, the same as on `animate`. A key that isn't in `variants` warns one time in development, and the prop then does nothing. `initial={false}` still skips the mount animation.
+
 ## Programmatic — `useVariants`
 
 Use a controller when you chain states, await a transition, or set a variant from code outside React (an event handler, a gesture callback, a network response). Build the controller with `useVariants` and pass it through the `controller` prop:
@@ -1423,6 +1444,8 @@ export function Toast({ visible }: { visible: boolean }) {
   )
 }
 ```
+
+`exit` takes a style object, or a key of `variants`: `exit="closed"`. See [Variants](https://rootnative.org/inertia/variants/#initial-and-exit).
 
 ## How it works
 

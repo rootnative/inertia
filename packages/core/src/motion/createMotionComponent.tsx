@@ -614,9 +614,19 @@ export function createMotionComponent<C extends ComponentType<any>>(
       const animateRecord = (resolvedAnimate ?? {}) as InternalAnimateRecord
       const initialRecord =
         initial && initial !== false
-          ? (initial as InternalInitialRecord)
+          ? (resolveVariantInput(
+              'initial',
+              initial as AnimateStyle<unknown> | string,
+              variants as VariantsMap<unknown> | undefined,
+            ) as InternalInitialRecord | undefined)
           : undefined
-      const exitRecord = exit ? (exit as InternalAnimateRecord) : undefined
+      const exitRecord = exit
+        ? (resolveVariantInput(
+            'exit',
+            exit as AnimateStyle<unknown> | string,
+            variants as VariantsMap<unknown> | undefined,
+          ) as InternalAnimateRecord | undefined)
+        : undefined
 
       // Gesture sub-state activation tracked as JS state. Activation flips drive
       // the per-layer progress shared values (0↔1); they intentionally do NOT
@@ -1952,15 +1962,27 @@ function resolveAnimateInput(
   if (controllerKey !== undefined && variants && controllerKey in variants) {
     return variants[controllerKey]
   }
-  if (typeof animate === 'string') {
-    if (variants && animate in variants) return variants[animate]
-    warnOnce(
-      `missing-variant:${animate}`,
-      `[inertia] animate="${animate}" but no matching variant. Did you forget to pass \`variants\`?`,
-    )
-    return undefined
-  }
-  return animate as AnimateStyle<unknown> | undefined
+  if (animate === undefined) return undefined
+  return resolveVariantInput('animate', animate, variants)
+}
+
+/**
+ * Resolve `animate`, `initial` or `exit`: a string is a key of `variants`, and
+ * anything else is the target itself. An unknown key warns once in dev and
+ * resolves to `undefined`, so the prop does nothing.
+ */
+function resolveVariantInput(
+  prop: 'animate' | 'initial' | 'exit',
+  input: AnimateStyle<unknown> | string,
+  variants: VariantsMap<unknown> | undefined,
+): AnimateStyle<unknown> | undefined {
+  if (typeof input !== 'string') return input
+  if (variants && input in variants) return variants[input]
+  warnOnce(
+    `missing-variant:${prop}:${input}`,
+    `[inertia] ${prop}="${input}" but no matching variant. Did you forget to pass \`variants\`?`,
+  )
+  return undefined
 }
 
 declare const __DEV__: boolean
