@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useRef } from 'react'
 import {
   cancelAnimation,
   useSharedValue,
@@ -9,16 +9,26 @@ import {
   useNamedTransitions,
   useShouldReduceMotion,
 } from '../config'
-import { resolveTransition, stableSig } from '../transitions'
-import { type TransitionInput } from '../types'
+import {
+  repeatIterationsOf,
+  resolveTransition,
+  stableSig,
+} from '../transitions'
+import { type TransitionConfig, type TransitionInput } from '../types'
 
 export interface UseAnimationOptions {
   /**
    * The value to start from on mount. The first run then animates
-   * `from → target`, and a loop runs from `from` each turn. Read once, on
+   * `from → target`, and a loop runs from `from` each turn. When reduced
+   * motion turns off, an endless loop starts again from it. Read once, on
    * mount; a later change does nothing. Defaults to `target`.
    */
   from?: number
+}
+
+function isEndless(cfg: TransitionConfig): boolean {
+  if (cfg.type === 'no-animation' || cfg.type === 'decay') return false
+  return !Number.isFinite(repeatIterationsOf(cfg.repeat))
 }
 
 /**
@@ -81,6 +91,8 @@ export function useAnimation(
   options?: UseAnimationOptions,
 ): SharedValue<number> {
   const output = useSharedValue<number>(options?.from ?? target)
+  const fromRef = useRef(options?.from)
+  const reducedLastRunRef = useRef(false)
   const shouldReduceMotion = useShouldReduceMotion()
   const resolved = resolveNamedTransition(transition, useNamedTransitions())
   const cfgSig = stableSig(resolved)
@@ -89,6 +101,12 @@ export function useAnimation(
     const cfg = shouldReduceMotion
       ? ({ type: 'no-animation' } as const)
       : (resolved ?? ({ type: 'spring' } as const))
+    // Reduced motion left a loop at its target, where a turn doesn't move.
+    const from = fromRef.current
+    if (reducedLastRunRef.current && from !== undefined && isEndless(cfg)) {
+      output.value = from
+    }
+    reducedLastRunRef.current = shouldReduceMotion
     output.value = resolveTransition(cfg, target) as never
     // `output` is identity-stable per hook instance.
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -2030,7 +2030,7 @@ function MyComponent() {
 }
 ```
 
-Every Motion primitive uses `useShouldReduceMotion()` internally. In `'user'` mode, it follows the OS setting, and a component that calls it re-renders when the setting changes. When the setting turns on, a running animation snaps to its target, and an endless loop stops. When it turns off, the next change animates. Inertia starts to listen when the first component that reads the setting mounts. A change before that applies at the next launch. `'never'` and `'always'` don't consult the OS at all. A change of the `reducedMotion` prop itself re-renders normally.
+Every Motion primitive uses `useShouldReduceMotion()` internally. In `'user'` mode, it follows the OS setting, and a component that calls it re-renders when the setting changes. When the setting turns on, a running animation snaps to its target, and an endless loop stops. When it turns off, the next change animates, and an endless loop starts again from its `initial`. A loop with no `initial` stays at its target. Inertia starts to listen when the first component that reads the setting mounts. A change before that applies at the next launch. `'never'` and `'always'` don't consult the OS at all. A change of the `reducedMotion` prop itself re-renders normally, and follows the same rules.
 
 ---
 
@@ -3934,7 +3934,7 @@ const slide = useAnimation(
 )
 ```
 
-The hook reads `from` once, on mount. To start a loop from an event instead of on mount, use [`useAnimator`](#useanimator) on a `useMotionValue(0)`.
+The hook reads `from` once, on mount. When reduced motion turns off, an endless loop starts again from `from`. To start a loop from an event instead of on mount, use [`useAnimator`](#useanimator) on a `useMotionValue(0)`.
 
 | Signature                                                                                           | Returns               |
 | --------------------------------------------------------------------------------------------------- | --------------------- |

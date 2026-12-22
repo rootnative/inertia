@@ -593,7 +593,8 @@ export function createMotionComponent<C extends ComponentType<any>>(
       // per-key transition is replaced with `no-animation` below, so values
       // snap to target without interpolation. In 'user' mode it follows the OS
       // setting live: a change re-runs the value-driving effect through
-      // `baseSig`, so a running loop snaps and stops.
+      // `baseSig`, so a running loop snaps and stops, and starts again from
+      // `initial` when reduced motion turns off.
       const shouldReduceMotion = useShouldReduceMotion()
 
       // Per-child delay assigned by the nearest <Stagger> ancestor; 0 outside
@@ -1018,6 +1019,8 @@ export function createMotionComponent<C extends ComponentType<any>>(
       const safeToRemoveRef = useRef<(() => void) | undefined>(undefined)
       safeToRemoveRef.current = presence?.safeToRemove
 
+      const reducedLastRunRef = useRef(false)
+
       useEffect(() => {
         variantRun.inFlight = 0
         // Exit fast-path: nothing to animate (or no exit prop), tell <Presence>
@@ -1028,6 +1031,26 @@ export function createMotionComponent<C extends ComponentType<any>>(
         ) {
           safeToRemoveRef.current?.()
           return
+        }
+
+        // A loop that reduced motion snapped sits at its target, and a run
+        // from the target to the target doesn't move. So when reduced motion
+        // turns off, each endless key starts again from its `initial`.
+        const restartLoops =
+          reducedLastRunRef.current && !shouldReduceMotion && !isExiting
+        reducedLastRunRef.current = shouldReduceMotion
+        const initialValueOf = (key: AnimatableKey): unknown => {
+          const value = SHADOW_OFFSET_KEY_SET.has(key)
+            ? shadowOffsetAxisValue(
+                initialRecord?.shadowOffset as
+                  { width?: number; height?: number } | undefined,
+                shadowOffsetAxisFor(key as ShadowOffsetKey),
+              )
+            : initialRecord?.[key]
+          if (value === undefined) return undefined
+          return COLOR_KEY_SET.has(key)
+            ? normalizeAnimatableColor(value)
+            : value
         }
 
         // Count the keys that settle: <Presence> waits for them on exit, and
@@ -1119,6 +1142,15 @@ export function createMotionComponent<C extends ComponentType<any>>(
             const shadowTarget = baseRecord.boxShadow
             if (shadowTarget === undefined) continue
             const cfg = configFor('boxShadow')
+            if (
+              restartLoops &&
+              !reachesTerminalPhase(cfg) &&
+              initialRecord?.boxShadow !== undefined
+            ) {
+              const seed = normalizeBoxShadow(initialRecord.boxShadow)
+              sharedValues.boxShadow.value = layersToPayload(seed.layers)
+              boxShadowInsets.value = seed.insets
+            }
             if (trackSettle && reachesTerminalPhase(cfg)) pending++
             driveBoxShadow(
               sharedValues.boxShadow,
@@ -1181,6 +1213,10 @@ export function createMotionComponent<C extends ComponentType<any>>(
           // `'no-animation'` (and so under reduced motion) it is assigned
           // straight into the slot, and the next animation would start from a
           // value that can't be parsed.
+          if (restartLoops && !reachesTerminalPhase(cfg)) {
+            const from = initialValueOf(key)
+            if (from !== undefined) sharedValues[key].value = from as never
+          }
           sharedValues[key].value = applyDelay(
             resolveAnimatableValue(
               COLOR_KEY_SET.has(key)

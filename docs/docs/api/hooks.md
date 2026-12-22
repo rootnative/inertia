@@ -456,7 +456,7 @@ const slide = useAnimation(
 )
 ```
 
-The hook reads `from` once, on mount. To start a loop from an event instead of on mount, use [`useAnimator`](#useanimator) on a `useMotionValue(0)`.
+The hook reads `from` once, on mount. When reduced motion turns off, an endless loop starts again from `from`. To start a loop from an event instead of on mount, use [`useAnimator`](#useanimator) on a `useMotionValue(0)`.
 
 | Signature                                                                                           | Returns               |
 | --------------------------------------------------------------------------------------------------- | --------------------- |

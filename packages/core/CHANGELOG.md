@@ -11,7 +11,7 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 
 ### Changed
 
-- **Reduced motion follows a change of the OS setting while the app runs.** Before, Inertia read the setting one time, at app start, and a change applied at the next launch. Now each component that reads it re-renders. When the setting turns on, a running animation snaps to its target and an endless loop stops. When it turns off, the next change animates. Inertia starts to listen when the first component that reads the setting mounts. A test that mocks the `useReducedMotion` of Reanimated keeps working: its value applies until the OS reports a change.
+- **Reduced motion follows a change of the OS setting while the app runs.** Before, Inertia read the setting one time, at app start, and a change applied at the next launch. Now each component that reads it re-renders. When the setting turns on, a running animation snaps to its target and an endless loop stops. When it turns off, the next change animates, and an endless loop starts again from its `initial` (or from the `from` of `useAnimation`). A change of the `reducedMotion` prop that turns reduced motion off does the same; before, a loop stayed at its target. Inertia starts to listen when the first component that reads the setting mounts. A test that mocks the `useReducedMotion` of Reanimated keeps working: its value applies until the OS reports a change.
 
 ## [0.1.4] - 2026-12-22
 
