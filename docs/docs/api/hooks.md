@@ -928,7 +928,7 @@ It returns the default (`{ reducedMotion: 'user', transitions: {} }`) when the t
 
 ## `useShouldReduceMotion()`
 
-Resolves the active reduced-motion mode to a boolean. `'user'` asks the OS-backed hook of Reanimated. `'never'` returns `false`, and `'always'` returns `true`.
+Resolves the active reduced-motion mode to a boolean. `'user'` follows the OS setting. `'never'` returns `false`, and `'always'` returns `true`.
 
 ```ts
 import { useShouldReduceMotion } from '@rootnative/inertia'
@@ -940,7 +940,7 @@ function MyVideoIntro() {
 }
 ```
 
-Every Motion primitive uses this hook to decide whether to swap transitions for `'no-animation'`. In `'user'` mode, it reads the OS setting once, at app start. A change of the setting while the app runs takes effect on the next launch. A change of the `reducedMotion` prop re-renders at once. See [Reading the resolved value](../motion-config.md#reading-the-resolved-value).
+Every Motion primitive uses this hook to decide whether to swap transitions for `'no-animation'`. In `'user'` mode, a component that calls it re-renders when the OS setting changes. A change of the `reducedMotion` prop re-renders at once too. See [Reading the resolved value](../motion-config.md#reading-the-resolved-value).
 
 ## `usePresence()`
 

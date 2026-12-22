@@ -13,7 +13,7 @@ An app that moves from hand-written `useSharedValue` and `useAnimatedStyle` code
 
 ## Default — respect the OS
 
-By default, and with no provider in the tree, Inertia respects the reduce-motion setting of the OS. When the user enables it, Inertia swaps every per-key transition for `'no-animation'`, and values snap to their target at once. A sequence still iterates, but each step settles at once.
+By default, and with no provider in the tree, Inertia respects the reduce-motion setting of the OS. When the user enables it, Inertia swaps every per-key transition for `'no-animation'`, and values snap to their target at once. A sequence still iterates, but each step settles at once. A change of the setting while the app runs applies at once.
 
 ```tsx
 import { MotionConfig } from '@rootnative/inertia'
@@ -147,4 +147,4 @@ function MyComponent() {
 }
 ```
 
-Every Motion primitive uses `useShouldReduceMotion()` internally. In `'user'` mode, it reads the OS setting through the `useReducedMotion()` of Reanimated, which captures the value **once at app start**. A change of the accessibility setting while the app runs takes effect on the next launch, not at once. `'never'` and `'always'` don't consult the OS at all. A change of the `reducedMotion` prop itself re-renders normally.
+Every Motion primitive uses `useShouldReduceMotion()` internally. In `'user'` mode, it follows the OS setting, and a component that calls it re-renders when the setting changes. When the setting turns on, a running animation snaps to its target, and an endless loop stops. When it turns off, the next change animates. Inertia starts to listen when the first component that reads the setting mounts. A change before that applies at the next launch. `'never'` and `'always'` don't consult the OS at all. A change of the `reducedMotion` prop itself re-renders normally.

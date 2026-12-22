@@ -591,9 +591,9 @@ export function createMotionComponent<C extends ComponentType<any>>(
 
       // Resolved reduced-motion preference for this subtree. When true, every
       // per-key transition is replaced with `no-animation` below, so values
-      // snap to target without interpolation. In 'user' mode the OS setting is
-      // read via Reanimated's `useReducedMotion`, which captures the value once
-      // at app start — a runtime toggle takes effect on the next launch.
+      // snap to target without interpolation. In 'user' mode it follows the OS
+      // setting live: a change re-runs the value-driving effect through
+      // `baseSig`, so a running loop snaps and stops.
       const shouldReduceMotion = useShouldReduceMotion()
 
       // Per-child delay assigned by the nearest <Stagger> ancestor; 0 outside

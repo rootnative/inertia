@@ -1,13 +1,13 @@
 import { createContext, useContext } from 'react'
-import { useReducedMotion } from 'react-native-reanimated'
 import { type NamedTransitions } from '../types'
+import { useOSReducedMotion } from './osReducedMotion'
 
 /**
  * How descendant Motion primitives should treat reduced-motion preferences.
  *
- * - `'user'` (default): defer to the OS accessibility setting via
- *   Reanimated's `useReducedMotion()`. This is the only value that respects
- *   user choice and is the right default for app-level wrappers.
+ * - `'user'` (default): follow the OS accessibility setting. A change while
+ *   the app runs applies at once. This is the only value that respects user
+ *   choice and is the right default for app-level wrappers.
  * - `'never'`: animate regardless of OS setting. Use sparingly — e.g. for
  *   onboarding transitions you've decided are essential.
  * - `'always'`: never animate, regardless of OS setting. Useful for tests
@@ -48,12 +48,6 @@ export function useMotionConfig(): MotionConfigValue {
 }
 
 /**
- * Resolve the active reduced-motion mode to a boolean. `'user'` consults
- * Reanimated's OS-backed hook; `'always'` / `'never'` shortcut. Motion
- * primitives call this to decide whether to swap transitions for
- * `no-animation`.
- */
-/**
  * Read the merged named-transition registry from the nearest `<MotionConfig>`
  * ancestors. This is what the Motion primitives and value-layer hooks consult
  * when a `TransitionName` string is passed where a `TransitionConfig` is
@@ -64,9 +58,15 @@ export function useNamedTransitions(): NamedTransitions {
   return useMotionConfig().transitions
 }
 
+/**
+ * Resolve the active reduced-motion mode to a boolean. `'user'` follows the
+ * OS setting and re-renders when it changes; `'always'` / `'never'` shortcut.
+ * Motion primitives call this to decide whether to swap transitions for
+ * `no-animation`.
+ */
 export function useShouldReduceMotion(): boolean {
   const { reducedMotion } = useMotionConfig()
-  const osReduced = useReducedMotion()
+  const osReduced = useOSReducedMotion()
   if (reducedMotion === 'never') return false
   if (reducedMotion === 'always') return true
   return osReduced
