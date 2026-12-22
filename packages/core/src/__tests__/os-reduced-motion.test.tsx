@@ -16,9 +16,11 @@ import {
 type Report = (reduced: boolean) => void
 
 function listenerCalls() {
+  // The call type comes from the last overload of `addEventListener`. On some
+  // React Native versions that overload accepts only 'announcementFinished'.
   return jest
     .mocked(AccessibilityInfo.addEventListener)
-    .mock.calls.filter(([event]) => event === 'reduceMotionChanged')
+    .mock.calls.filter(([event]) => (event as string) === 'reduceMotionChanged')
 }
 
 function reportOS(reduced: boolean): void {
