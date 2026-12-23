@@ -21,12 +21,12 @@ Every Motion primitive has one `gesture` prop. There is no `whileTap` or `whileP
 
 ## Sub-states
 
-| Sub-state      | Active when                                                                                                |
-| -------------- | ---------------------------------------------------------------------------------------------------------- |
-| `pressed`      | A finger, a mouse button, or a pen is down on the component, until it lifts or the gesture is cancelled.   |
-| `focused`      | The component has focus, from a mouse, touch, or a keyboard.                                               |
-| `focusVisible` | The focus shows a ring (W3C `:focus-visible`). On native, it behaves the same as `focused`.                |
-| `hovered`      | The pointer is over the component. **Web-only**, no-op on native.                                          |
+| Sub-state      | Active when                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------- |
+| `pressed`      | A finger, a mouse button, or a pen is down on the component, until it lifts or the gesture is cancelled. |
+| `focused`      | The component has focus, from a mouse, touch, or a keyboard.                                             |
+| `focusVisible` | The focus shows a ring (W3C `:focus-visible`). On native, it behaves the same as `focused`.              |
+| `hovered`      | The pointer is over the component. **Web-only**, no-op on native.                                        |
 
 A sub-state layers over the base `animate` target, property by property. When a sub-state releases, the property animates back to the value in `animate`. If `animate` doesn't set that property, the property rests at **the value in your static `style`**. So the focus ring above returns to the `borderColor` of the stylesheet of the element. You don't have to repeat a resting value in `animate` only because a sub-state names it:
 

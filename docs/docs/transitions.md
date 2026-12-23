@@ -95,11 +95,11 @@ So a Material Design 3 emphasized spring (`{ stiffness: 380, damping: 32, mass: 
 
 Set each key that your Reanimated config leaves out, because the defaults differ:
 
-| Key                      | Reanimated 4 default | Inertia default |
-| ------------------------ | -------------------- | --------------- |
-| `stiffness` / `tension`  | `900`                | `170`           |
-| `damping` / `friction`   | `120`                | `26`            |
-| `mass`                   | `4`                  | `1`             |
+| Key                     | Reanimated 4 default | Inertia default |
+| ----------------------- | -------------------- | --------------- |
+| `stiffness` / `tension` | `900`                | `170`           |
+| `damping` / `friction`  | `120`                | `26`            |
+| `mass`                  | `4`                  | `1`             |
 
 ### `'timing'`
 

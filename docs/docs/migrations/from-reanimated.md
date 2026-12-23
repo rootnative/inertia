@@ -257,7 +257,9 @@ async function onToggle(next: boolean) {
   controller.transitionTo(next ? 'on' : 'off')
   await save(next)
 }
+```
 
+```tsx
 <Motion.View controller={controller} variants={trackVariants}>
   <Motion.View controller={controller} variants={thumbVariants} />
 </Motion.View>
@@ -434,7 +436,9 @@ const cubic = (t: number) => {
   'worklet'
   return Math.pow(t, 3)
 }
+```
 
+```tsx
 <Motion.View
   initial={{ translateY: 0 }}
   animate={{ translateY: -16 }}

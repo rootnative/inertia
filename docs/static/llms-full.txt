@@ -896,11 +896,11 @@ So a Material Design 3 emphasized spring (`{ stiffness: 380, damping: 32, mass: 
 
 Set each key that your Reanimated config leaves out, because the defaults differ:
 
-| Key                      | Reanimated 4 default | Inertia default |
-| ------------------------ | -------------------- | --------------- |
-| `stiffness` / `tension`  | `900`                | `170`           |
-| `damping` / `friction`   | `120`                | `26`            |
-| `mass`                   | `4`                  | `1`             |
+| Key                     | Reanimated 4 default | Inertia default |
+| ----------------------- | -------------------- | --------------- |
+| `stiffness` / `tension` | `900`                | `170`           |
+| `damping` / `friction`  | `120`                | `26`            |
+| `mass`                  | `4`                  | `1`             |
 
 ### `'timing'`
 
@@ -1313,12 +1313,12 @@ Every Motion primitive has one `gesture` prop. There is no `whileTap` or `whileP
 
 ## Sub-states
 
-| Sub-state      | Active when                                                                                                |
-| -------------- | ---------------------------------------------------------------------------------------------------------- |
-| `pressed`      | A finger, a mouse button, or a pen is down on the component, until it lifts or the gesture is cancelled.   |
-| `focused`      | The component has focus, from a mouse, touch, or a keyboard.                                               |
-| `focusVisible` | The focus shows a ring (W3C `:focus-visible`). On native, it behaves the same as `focused`.                |
-| `hovered`      | The pointer is over the component. **Web-only**, no-op on native.                                          |
+| Sub-state      | Active when                                                                                              |
+| -------------- | -------------------------------------------------------------------------------------------------------- |
+| `pressed`      | A finger, a mouse button, or a pen is down on the component, until it lifts or the gesture is cancelled. |
+| `focused`      | The component has focus, from a mouse, touch, or a keyboard.                                             |
+| `focusVisible` | The focus shows a ring (W3C `:focus-visible`). On native, it behaves the same as `focused`.              |
+| `hovered`      | The pointer is over the component. **Web-only**, no-op on native.                                        |
 
 A sub-state layers over the base `animate` target, property by property. When a sub-state releases, the property animates back to the value in `animate`. If `animate` doesn't set that property, the property rests at **the value in your static `style`**. So the focus ring above returns to the `borderColor` of the stylesheet of the element. You don't have to repeat a resting value in `animate` only because a sub-state names it:
 
@@ -3281,7 +3281,9 @@ async function onToggle(next: boolean) {
   controller.transitionTo(next ? 'on' : 'off')
   await save(next)
 }
+```
 
+```tsx
 <Motion.View controller={controller} variants={trackVariants}>
   <Motion.View controller={controller} variants={thumbVariants} />
 </Motion.View>
@@ -3458,7 +3460,9 @@ const cubic = (t: number) => {
   'worklet'
   return Math.pow(t, 3)
 }
+```
 
+```tsx
 <Motion.View
   initial={{ translateY: 0 }}
   animate={{ translateY: -16 }}
