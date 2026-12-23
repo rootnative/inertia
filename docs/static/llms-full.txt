@@ -894,6 +894,14 @@ The conversion is a **1:1 alias rename**, not a physics formula. If you have a t
 
 So a Material Design 3 emphasized spring (`{ stiffness: 380, damping: 32, mass: 1 }`) ports as `{ type: 'spring', tension: 380, friction: 32, mass: 1 }`. You don't retune it, and the motion looks the same.
 
+Set each key that your Reanimated config leaves out, because the defaults differ:
+
+| Key                      | Reanimated 4 default | Inertia default |
+| ------------------------ | -------------------- | --------------- |
+| `stiffness` / `tension`  | `900`                | `170`           |
+| `damping` / `friction`   | `120`                | `26`            |
+| `mass`                   | `4`                  | `1`             |
+
 ### `'timing'`
 
 A timing transition interpolates over a duration. Use it for opacity fades and for any motion where a spring looks wrong.
@@ -912,7 +920,7 @@ A custom `easing` function must be a worklet: put the `'worklet'` directive as t
 
 ### Easing input shape
 
-`easing` accepts a plain function `(t: number) => number` or a Reanimated 4 `EasingFunctionFactory` (`{ factory: () => EasingFunction }`). The resolver detects the factory shape and unwraps it for you:
+`easing` accepts a worklet `(t: number) => number` or a Reanimated 4 `EasingFunctionFactory` (`{ factory: () => EasingFunction }`). The resolver detects the factory shape and unwraps it for you:
 
 ```tsx
 import { Easing } from 'react-native-reanimated'
@@ -925,7 +933,7 @@ transition={{
 }}
 ```
 
-Every place that takes `easing` accepts all three forms: a plain `(t: number) => number` function, an easing that is already a worklet, or a Reanimated factory such as `Easing.bezier(...)`.
+Every place that takes `easing` accepts both forms: a worklet, or a Reanimated factory such as `Easing.bezier(...)`.
 
 ### `cubicBezier()` — CSS easing tokens
 
@@ -1305,12 +1313,12 @@ Every Motion primitive has one `gesture` prop. There is no `whileTap` or `whileP
 
 ## Sub-states
 
-| Sub-state      | Active when                                                                                                                                                                                                                                                        | Backed by                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
-| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `pressed`      | Any pointer is down on the component — finger, mouse, or pen — until it lifts or the gesture is cancelled.                                                                                                                                                         | `onTouchStart` / `End` / `Cancel`, `onPointerDown` / `Up` / `Cancel` (web), plus `onPressIn` / `onPressOut`.                                                                                                                                                                                                                                                                                                                                                                                   |
-| `focused`      | The component owns focus, regardless of how it arrived (mouse, touch, or keyboard).                                                                                                                                                                                | `onFocus` / `onBlur`.                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
-| `focusVisible` | The focus shows a ring (W3C `:focus-visible`): on web, the browser's `:focus-visible` for the focused element; keyboard focus everywhere. On native — where focus always arrives via D-pad / hardware keyboard / screen reader — behaves identically to `focused`. | `onFocus`, which asks the focused element whether it matches `:focus-visible`. A module-level input-modality tracker (web `keydown` vs `pointerdown` / `mousedown` / `touchstart`; a ⌘, Ctrl or Alt chord does not count) is the fallback when the event has no focused target or the browser does not support the selector. The tracker's `document` listeners attach when the first component that declares `focusVisible` mounts, not at import, so the package stays `sideEffects: false`. |
-| `hovered`      | Pointer is over the component. **Web-only**, no-op on native.                                                                                                                                                                                                      | `onMouseEnter` / `onMouseLeave`.                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Sub-state      | Active when                                                                                                |
+| -------------- | ---------------------------------------------------------------------------------------------------------- |
+| `pressed`      | A finger, a mouse button, or a pen is down on the component, until it lifts or the gesture is cancelled.   |
+| `focused`      | The component has focus, from a mouse, touch, or a keyboard.                                               |
+| `focusVisible` | The focus shows a ring (W3C `:focus-visible`). On native, it behaves the same as `focused`.                |
+| `hovered`      | The pointer is over the component. **Web-only**, no-op on native.                                          |
 
 A sub-state layers over the base `animate` target, property by property. When a sub-state releases, the property animates back to the value in `animate`. If `animate` doesn't set that property, the property rests at **the value in your static `style`**. So the focus ring above returns to the `borderColor` of the stylesheet of the element. You don't have to repeat a resting value in `animate` only because a sub-state names it:
 
@@ -1332,8 +1340,6 @@ Use `focused` for a state-layer fill (any focus, including click focus on web) a
 In the focus event, Inertia asks the focused element whether it matches `:focus-visible`. So the ring shows where the browser would draw its own focus outline, and an app that removes that outline loses no indicator. The browser knows cases that no input tracker sees. For example, after a click that focuses nothing, Chromium marks the next focus that a script moves as `:focus-visible`. A text input matches `:focus-visible` after a click too, because the browser draws its outline there.
 
 The input-modality tracker is the fallback in three cases: a call with no event, a focus event that a script dispatches (it moves no focus), and a browser without `:focus-visible`. If you call a [`useGesture`](https://rootnative.org/inertia/api/hooks/#usegesturetransition) `onFocus` yourself, pass the event: `handlers.onFocus(event)`.
-
-**In jsdom tests**, `:focus-visible` matches every focused element, so a test that calls `element.focus()` always sees the ring. `fireEvent.focus` moves no focus and gets the fallback: fire a `keydown` or a `pointerdown` on `document` first to set the modality.
 
 ### Write `pressed` relative to rest, not to `hovered`
 
@@ -1458,7 +1464,7 @@ A numeric key composes with clamped-max. A color key composes with the priority 
 
 The `gesture` prop covers Pressable-shaped states: active, inactive, focused, and hovered. For a continuous gesture with a value (a thumb that follows the finger, a sheet that flicks closed, a carousel with momentum), use the [gestures adapter](https://rootnative.org/inertia/gestures-adapter/): `useDrag`, `usePan`, and `useSwipe`. It's an opt-in sibling package, so the core library has no `react-native-gesture-handler` peer for an app that only animates buttons.
 
-A fully gesture-driven `Slider` is the canonical example that the core package can't build alone. The position of the thumb has to follow the touch X continuously, and that is what the adapter is for.
+For a drag with no `react-native-gesture-handler` dependency, use [`useTouchDrag`](https://rootnative.org/inertia/api/hooks/#usetouchdragoptions) from `@rootnative/inertia/touch`. It's part of the core package, and it fits a `Slider` that also needs keyboard steps.
 
 ---
 
@@ -1596,6 +1602,7 @@ An exiting child stays mounted until every `Motion.*` inside it finishes its exi
     <Motion.View key="sheet" exit={{ translateY: 400 }}>
       {/* No `exit`: the sheet still slides out in full. */}
       <Motion.View
+        initial={{ rotate: 0 }}
         animate={{ rotate: 360 }}
         transition={{ repeat: 'infinite' }}
       />
@@ -2912,6 +2919,12 @@ You can't:
 - ❌ Make a timing-based assertion, because there is no timer to advance
 - ❌ Snapshot the gesture-driven UI (`gesture.pressed`) without the matching React Native event first, because the mock doesn't simulate input
 
+### `focusVisible` in jsdom
+
+In jsdom, `:focus-visible` matches every focused element, so a test that calls `element.focus()` always sees the ring. `fireEvent.focus` moves no focus, so Inertia uses the last input instead. Fire a `keydown` or a `pointerdown` on `document` first to set it.
+
+### Frame-level checks
+
 For frame-level correctness, check by hand in the example app. There is a screen per primitive in [`example/screens/`](https://github.com/rootnative/inertia/tree/main/example/screens). Some behavior appears only on real hardware: dropped-frame parity, native `inset` shadow rendering, shared-element measurement, and the reflow cost of the layout keys. Those have a run procedure in [Device validation](https://rootnative.org/inertia/device-validation/).
 
 ## Migrating existing tests
@@ -3118,10 +3131,14 @@ The `gesture` prop animates the _own_ style of the primitive. A focus ring as a 
 
 ```tsx
 import { useGesture } from '@rootnative/inertia'
+import { Pressable, Text, View } from 'react-native'
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
 } from 'react-native-reanimated'
+
+// A plain Pressable can't take an animated style.
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
 export function ButtonWithRing({ onPress, label }: Props) {
   const { pressed, focused, focusVisible, hovered, handlers } = useGesture({
@@ -3143,13 +3160,13 @@ export function ButtonWithRing({ onPress, label }: Props) {
   return (
     <View>
       <Animated.View pointerEvents="none" style={[styles.ring, ringStyle]} />
-      <Pressable
+      <AnimatedPressable
         {...handlers}
         onPress={onPress}
         style={[styles.button, bgStyle]}
       >
         <Text>{label}</Text>
-      </Pressable>
+      </AnimatedPressable>
     </View>
   )
 }
@@ -3192,7 +3209,7 @@ return <Animated.View style={[styles.card, animatedStyle]} />
 />
 ```
 
-The Reanimated config translates 1:1: `stiffness` becomes `tension`, `damping` becomes `friction`, and `mass` stays `mass`. See the [transition shapes](https://rootnative.org/inertia/transitions/#porting-from-raw-reanimated-stiffness--damping) for the table.
+Rename two keys: `stiffness` becomes `tension`, and `damping` becomes `friction`. `mass` stays `mass`. If your config has no `mass`, set `mass: 4`, because Reanimated 4 defaults to 4 and Inertia defaults to 1. See the [transition shapes](https://rootnative.org/inertia/transitions/#porting-from-raw-reanimated-stiffness--damping) for the table.
 
 ## Toggle progress (Switch / Checkbox / Radio)
 
@@ -3207,6 +3224,7 @@ useEffect(() => {
   progress.value = withSpring(checked ? 1 : 0, {
     stiffness: 380,
     damping: 32,
+    mass: 1,
   })
 }, [checked])
 
@@ -3225,28 +3243,48 @@ const trackStyle = useAnimatedStyle(() => ({
 ### After
 
 ```tsx
-const variants = {
-  off: { translateX: 0, backgroundColor: colors.surface },
-  on: { translateX: 24, backgroundColor: colors.primary },
+const trackVariants = {
+  off: { backgroundColor: colors.surface },
+  on: { backgroundColor: colors.primary },
 } as const
+const thumbVariants = {
+  off: { translateX: 0 },
+  on: { translateX: 24 },
+} as const
+const spring = { type: 'spring', tension: 380, friction: 32, mass: 1 } as const
+
+const state = checked ? 'on' : 'off'
 
 <Motion.View
-  variants={variants}
-  animate={checked ? 'on' : 'off'}
-  transition={{ type: 'spring', tension: 380, friction: 32 }}
-  style={styles.thumb}
-/>
+  variants={trackVariants}
+  animate={state}
+  transition={spring}
+  style={styles.track}
+>
+  <Motion.View
+    variants={thumbVariants}
+    animate={state}
+    transition={spring}
+    style={styles.thumb}
+  />
+</Motion.View>
 ```
 
-One variant map, one prop swap on `animate`. The `useEffect` and the manual `withSpring` call both go away.
+One variant map per view, and one state on `animate`. The `useEffect` and the manual `withSpring` call both go away.
 
-For programmatic chaining (an `onChange` with async work, a ripple animation), use `useVariants(variants)` instead, and drive the controller from JS:
+For programmatic chaining (an `onChange` with async work, a ripple animation), use `useVariants` instead, and call `transitionTo` from an event handler. One controller can drive both views:
 
 ```tsx
-const controller = useVariants(variants)
-controller.transitionTo(checked ? 'on' : 'off')
+const controller = useVariants(trackVariants, 'off')
 
-<Motion.View controller={controller} variants={variants} />
+async function onToggle(next: boolean) {
+  controller.transitionTo(next ? 'on' : 'off')
+  await save(next)
+}
+
+<Motion.View controller={controller} variants={trackVariants}>
+  <Motion.View controller={controller} variants={thumbVariants} />
+</Motion.View>
 ```
 
 ### When one progress drives multiple sibling views — `useAnimation`
@@ -3309,7 +3347,7 @@ What collapsed:
 
 - `const progress = useSharedValue(value ? 1 : 0)` plus a `useEffect` that calls `withSpring`: replaced by one `useAnimation(value ? 1 : 0, transition)`.
 - Three `useSharedValue` calls for press, focus, and hover, plus six `useCallback` handlers: replaced by one `useGesture(transition)` destructure plus `{...handlers}`.
-- `stiffness` and `damping` become `tension` and `friction`. The numbers are identical. Only the names change.
+- `stiffness` and `damping` become `tension` and `friction`. The numbers stay the same. If your config has no `mass`, set `mass: 4`.
 - The `isFocusVisible()` modality logic is inside the hook. You wire nothing.
 
 `useAnimation` also handles indeterminate progress (loops, sequences). See [Looping / infinite animations](#looping--infinite-animations) below.
@@ -3356,6 +3394,7 @@ const style = useAnimatedStyle(() => ({
 
 ```tsx
 <Motion.View
+  initial={{ rotate: 0 }}
   animate={{ rotate: 360 }}
   transition={{
     type: 'timing',
@@ -3365,7 +3404,7 @@ const style = useAnimatedStyle(() => ({
 />
 ```
 
-The three `withRepeat` flags collapse into one shape. See [sequences and repeat](https://rootnative.org/inertia/sequences/#repeat).
+A loop needs `initial`. Without it, the value starts at the target, and nothing moves. The `withRepeat` arguments collapse into one shape. See [sequences and repeat](https://rootnative.org/inertia/sequences/#repeat).
 
 ### Indeterminate progress (a loop on a standalone shared value)
 
@@ -3398,37 +3437,38 @@ The same shared value can feed a second `useAnimatedStyle` block (for example, a
 
 ## Custom easing
 
-Reanimated 3.9+ checks that `easing` is a worklet inside a nested-transition context (variants, sequences, per-property maps). A bare arrow function crashes there.
+A custom easing function must be a worklet in Inertia too. Keep the `'worklet'` directive when you move the function.
 
 ### Before
 
 ```tsx
-import { Easing } from 'react-native-reanimated'
-
-// Crashes inside a variant if you forget the directive.
-const easing = (t: number) => {
+const cubic = (t: number) => {
   'worklet'
   return Math.pow(t, 3)
 }
+
+translateY.value = withTiming(-16, { duration: 280, easing: cubic })
 ```
 
 ### After
 
 ```tsx
-// Plain function — the resolver wraps it as a worklet at JS time.
-const easing = (t: number) => Math.pow(t, 3)
+// The same function, with the directive.
+const cubic = (t: number) => {
+  'worklet'
+  return Math.pow(t, 3)
+}
 
 <Motion.View
-  variants={{
-    rest: { translateY: 0 },
-    bounce: { translateY: -16 },
-  }}
-  transition={{ type: 'timing', duration: 280, easing }}
-  animate="bounce"
+  initial={{ translateY: 0 }}
+  animate={{ translateY: -16 }}
+  transition={{ type: 'timing', duration: 280, easing: cubic }}
 />
 ```
 
-An easing function must still be **pure**: no captured JS-thread refs, no closure over component state. The wrap only fixes the worklet check. It can't safely move JS-thread state across the boundary.
+Without the directive, Inertia warns in dev. The animation works on web, but a native build rejects it. The `Easing.*` helpers of Reanimated and [`cubicBezier()`](https://rootnative.org/inertia/transitions/#cubicbezier--css-easing-tokens) are worklets already.
+
+An easing function must also be **pure**: no captured JS-thread refs, no closure over component state.
 
 ## Mount/unmount transitions (`AnimatePresence`)
 
@@ -4899,7 +4939,7 @@ Builds a baked Reanimated animation for one property from a `TransitionConfig` a
 | `config.type`    | Produces                                                                      |
 | ---------------- | ----------------------------------------------------------------------------- |
 | `'spring'`       | `withSpring` (react-spring vocabulary converted to Reanimated under the hood) |
-| `'timing'`       | `withTiming` (easing auto-worklet-wrapped, see below)                         |
+| `'timing'`       | `withTiming` (easing must be a worklet, see below)                            |
 | `'decay'`        | `withDecay` — `toValue` is ignored; decay decelerates via its own physics     |
 | `'no-animation'` | the raw `toValue` (direct assignment, no interpolation)                       |
 
@@ -5018,11 +5058,11 @@ Delays add up. An animation whose own config carries `delay: 30`, wrapped in `ap
 
 ## `ensureWorkletEasing(easing)`
 
-Normalizes any accepted easing input into a worklet function that `withTiming` can consume. Three inputs, one output:
+Turns an easing input into the function that `withTiming` takes:
 
 - **Already a worklet** (a Reanimated `Easing.*` curve, or a user function that the worklets Babel plugin processed): returned as it is.
 - **A Reanimated 4 `EasingFunctionFactory`** (what `Easing.bezier(...)` returns since v4): unwrapped with `.factory()` for you, so nobody has to know that the API changed.
-- **A plain JS function**: wrapped in a closure with the `'worklet'` directive, so the nested-transition validation of Reanimated 3.9+ doesn't crash with `[Reanimated] The easing function is not a worklet`.
+- **A plain JS function**: wrapped, with a warning in dev. The wrapper works on web only. A native build rejects it, so add the `'worklet'` directive to the function.
 
 `undefined` passes through as `undefined`, and the caller applies its own default.
 
@@ -5030,8 +5070,10 @@ Normalizes any accepted easing input into a worklet function that `withTiming` c
 import { ensureWorkletEasing } from '@rootnative/inertia'
 import { Easing, withTiming } from 'react-native-reanimated'
 
-// All three normalize correctly:
-ensureWorkletEasing((t) => t * t) // plain fn → worklet-wrapped
+ensureWorkletEasing((t) => {
+  'worklet'
+  return t * t
+}) // worklet → as-is
 ensureWorkletEasing(Easing.bezier(0.33, 1, 0.68, 1)) // factory → unwrapped
 ensureWorkletEasing(Easing.inOut(Easing.ease)) // worklet → as-is
 
@@ -5043,7 +5085,7 @@ sv.value = withTiming(1, {
 
 You need this only when you call `withTiming` yourself with an easing from the user. `resolveTransition`, `resolveAnimatableValue`, and all the Motion primitives already run every `easing` through it.
 
-The wrapped function must be **pure**: no captured JS-thread refs, no shared mutable state, no calls to APIs that aren't worklets. The wrapper carries the user function across the worklet boundary in a closure. Anything impure in that closure is stale or crashes on the UI thread.
+The easing function must be **pure**: no captured JS-thread refs, no shared mutable state, no calls to APIs that aren't worklets.
 
 ## `cubicBezier(x1, y1, x2, y2)` / `cubicBezier(css)`
 
@@ -5417,7 +5459,7 @@ A map from animate keys to a `TransitionInput`. It is the per-property form of t
 
 ### `EasingInput`
 
-`EasingFunction | EasingFunctionFactory`. The value of `easing` on a timing transition: a plain `(t) => number` function, or the factory object that Reanimated 4 builders such as `Easing.bezier(...)` return. Inertia unwraps the factory. See [Easing input shape](https://rootnative.org/inertia/transitions/#easing-input-shape).
+`EasingFunction | EasingFunctionFactory`. The value of `easing` on a timing transition: a `(t) => number` worklet, or the factory object that Reanimated 4 builders such as `Easing.bezier(...)` return. Inertia unwraps the factory. See [Easing input shape](https://rootnative.org/inertia/transitions/#easing-input-shape).
 
 ### `NamedTransitions`
 

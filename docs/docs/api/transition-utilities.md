@@ -18,7 +18,7 @@ Builds a baked Reanimated animation for one property from a `TransitionConfig` a
 | `config.type`    | Produces                                                                      |
 | ---------------- | ----------------------------------------------------------------------------- |
 | `'spring'`       | `withSpring` (react-spring vocabulary converted to Reanimated under the hood) |
-| `'timing'`       | `withTiming` (easing auto-worklet-wrapped, see below)                         |
+| `'timing'`       | `withTiming` (easing must be a worklet, see below)                            |
 | `'decay'`        | `withDecay` — `toValue` is ignored; decay decelerates via its own physics     |
 | `'no-animation'` | the raw `toValue` (direct assignment, no interpolation)                       |
 
@@ -137,11 +137,11 @@ Delays add up. An animation whose own config carries `delay: 30`, wrapped in `ap
 
 ## `ensureWorkletEasing(easing)`
 
-Normalizes any accepted easing input into a worklet function that `withTiming` can consume. Three inputs, one output:
+Turns an easing input into the function that `withTiming` takes:
 
 - **Already a worklet** (a Reanimated `Easing.*` curve, or a user function that the worklets Babel plugin processed): returned as it is.
 - **A Reanimated 4 `EasingFunctionFactory`** (what `Easing.bezier(...)` returns since v4): unwrapped with `.factory()` for you, so nobody has to know that the API changed.
-- **A plain JS function**: wrapped in a closure with the `'worklet'` directive, so the nested-transition validation of Reanimated 3.9+ doesn't crash with `[Reanimated] The easing function is not a worklet`.
+- **A plain JS function**: wrapped, with a warning in dev. The wrapper works on web only. A native build rejects it, so add the `'worklet'` directive to the function.
 
 `undefined` passes through as `undefined`, and the caller applies its own default.
 
@@ -149,8 +149,10 @@ Normalizes any accepted easing input into a worklet function that `withTiming` c
 import { ensureWorkletEasing } from '@rootnative/inertia'
 import { Easing, withTiming } from 'react-native-reanimated'
 
-// All three normalize correctly:
-ensureWorkletEasing((t) => t * t) // plain fn → worklet-wrapped
+ensureWorkletEasing((t) => {
+  'worklet'
+  return t * t
+}) // worklet → as-is
 ensureWorkletEasing(Easing.bezier(0.33, 1, 0.68, 1)) // factory → unwrapped
 ensureWorkletEasing(Easing.inOut(Easing.ease)) // worklet → as-is
 
@@ -162,7 +164,7 @@ sv.value = withTiming(1, {
 
 You need this only when you call `withTiming` yourself with an easing from the user. `resolveTransition`, `resolveAnimatableValue`, and all the Motion primitives already run every `easing` through it.
 
-The wrapped function must be **pure**: no captured JS-thread refs, no shared mutable state, no calls to APIs that aren't worklets. The wrapper carries the user function across the worklet boundary in a closure. Anything impure in that closure is stale or crashes on the UI thread.
+The easing function must be **pure**: no captured JS-thread refs, no shared mutable state, no calls to APIs that aren't worklets.
 
 ## `cubicBezier(x1, y1, x2, y2)` / `cubicBezier(css)`
 

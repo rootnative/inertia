@@ -169,7 +169,7 @@ A map from animate keys to a `TransitionInput`. It is the per-property form of t
 
 ### `EasingInput`
 
-`EasingFunction | EasingFunctionFactory`. The value of `easing` on a timing transition: a plain `(t) => number` function, or the factory object that Reanimated 4 builders such as `Easing.bezier(...)` return. Inertia unwraps the factory. See [Easing input shape](../transitions.md#easing-input-shape).
+`EasingFunction | EasingFunctionFactory`. The value of `easing` on a timing transition: a `(t) => number` worklet, or the factory object that Reanimated 4 builders such as `Easing.bezier(...)` return. Inertia unwraps the factory. See [Easing input shape](../transitions.md#easing-input-shape).
 
 ### `NamedTransitions`
 

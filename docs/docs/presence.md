@@ -137,6 +137,7 @@ An exiting child stays mounted until every `Motion.*` inside it finishes its exi
     <Motion.View key="sheet" exit={{ translateY: 400 }}>
       {/* No `exit`: the sheet still slides out in full. */}
       <Motion.View
+        initial={{ rotate: 0 }}
         animate={{ rotate: 360 }}
         transition={{ repeat: 'infinite' }}
       />

@@ -93,6 +93,14 @@ The conversion is a **1:1 alias rename**, not a physics formula. If you have a t
 
 So a Material Design 3 emphasized spring (`{ stiffness: 380, damping: 32, mass: 1 }`) ports as `{ type: 'spring', tension: 380, friction: 32, mass: 1 }`. You don't retune it, and the motion looks the same.
 
+Set each key that your Reanimated config leaves out, because the defaults differ:
+
+| Key                      | Reanimated 4 default | Inertia default |
+| ------------------------ | -------------------- | --------------- |
+| `stiffness` / `tension`  | `900`                | `170`           |
+| `damping` / `friction`   | `120`                | `26`            |
+| `mass`                   | `4`                  | `1`             |
+
 ### `'timing'`
 
 A timing transition interpolates over a duration. Use it for opacity fades and for any motion where a spring looks wrong.
@@ -111,7 +119,7 @@ A custom `easing` function must be a worklet: put the `'worklet'` directive as t
 
 ### Easing input shape
 
-`easing` accepts a plain function `(t: number) => number` or a Reanimated 4 `EasingFunctionFactory` (`{ factory: () => EasingFunction }`). The resolver detects the factory shape and unwraps it for you:
+`easing` accepts a worklet `(t: number) => number` or a Reanimated 4 `EasingFunctionFactory` (`{ factory: () => EasingFunction }`). The resolver detects the factory shape and unwraps it for you:
 
 ```tsx
 import { Easing } from 'react-native-reanimated'
@@ -124,7 +132,7 @@ transition={{
 }}
 ```
 
-Every place that takes `easing` accepts all three forms: a plain `(t: number) => number` function, an easing that is already a worklet, or a Reanimated factory such as `Easing.bezier(...)`.
+Every place that takes `easing` accepts both forms: a worklet, or a Reanimated factory such as `Easing.bezier(...)`.
 
 ### `cubicBezier()` — CSS easing tokens
 

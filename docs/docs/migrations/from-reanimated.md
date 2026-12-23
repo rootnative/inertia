@@ -107,10 +107,14 @@ The `gesture` prop animates the _own_ style of the primitive. A focus ring as a 
 
 ```tsx
 import { useGesture } from '@rootnative/inertia'
+import { Pressable, Text, View } from 'react-native'
 import Animated, {
   interpolateColor,
   useAnimatedStyle,
 } from 'react-native-reanimated'
+
+// A plain Pressable can't take an animated style.
+const AnimatedPressable = Animated.createAnimatedComponent(Pressable)
 
 export function ButtonWithRing({ onPress, label }: Props) {
   const { pressed, focused, focusVisible, hovered, handlers } = useGesture({
@@ -132,13 +136,13 @@ export function ButtonWithRing({ onPress, label }: Props) {
   return (
     <View>
       <Animated.View pointerEvents="none" style={[styles.ring, ringStyle]} />
-      <Pressable
+      <AnimatedPressable
         {...handlers}
         onPress={onPress}
         style={[styles.button, bgStyle]}
       >
         <Text>{label}</Text>
-      </Pressable>
+      </AnimatedPressable>
     </View>
   )
 }
@@ -181,7 +185,7 @@ return <Animated.View style={[styles.card, animatedStyle]} />
 />
 ```
 
-The Reanimated config translates 1:1: `stiffness` becomes `tension`, `damping` becomes `friction`, and `mass` stays `mass`. See the [transition shapes](../transitions.md#porting-from-raw-reanimated-stiffness--damping) for the table.
+Rename two keys: `stiffness` becomes `tension`, and `damping` becomes `friction`. `mass` stays `mass`. If your config has no `mass`, set `mass: 4`, because Reanimated 4 defaults to 4 and Inertia defaults to 1. See the [transition shapes](../transitions.md#porting-from-raw-reanimated-stiffness--damping) for the table.
 
 ## Toggle progress (Switch / Checkbox / Radio)
 
@@ -196,6 +200,7 @@ useEffect(() => {
   progress.value = withSpring(checked ? 1 : 0, {
     stiffness: 380,
     damping: 32,
+    mass: 1,
   })
 }, [checked])
 
@@ -214,28 +219,48 @@ const trackStyle = useAnimatedStyle(() => ({
 ### After
 
 ```tsx
-const variants = {
-  off: { translateX: 0, backgroundColor: colors.surface },
-  on: { translateX: 24, backgroundColor: colors.primary },
+const trackVariants = {
+  off: { backgroundColor: colors.surface },
+  on: { backgroundColor: colors.primary },
 } as const
+const thumbVariants = {
+  off: { translateX: 0 },
+  on: { translateX: 24 },
+} as const
+const spring = { type: 'spring', tension: 380, friction: 32, mass: 1 } as const
+
+const state = checked ? 'on' : 'off'
 
 <Motion.View
-  variants={variants}
-  animate={checked ? 'on' : 'off'}
-  transition={{ type: 'spring', tension: 380, friction: 32 }}
-  style={styles.thumb}
-/>
+  variants={trackVariants}
+  animate={state}
+  transition={spring}
+  style={styles.track}
+>
+  <Motion.View
+    variants={thumbVariants}
+    animate={state}
+    transition={spring}
+    style={styles.thumb}
+  />
+</Motion.View>
 ```
 
-One variant map, one prop swap on `animate`. The `useEffect` and the manual `withSpring` call both go away.
+One variant map per view, and one state on `animate`. The `useEffect` and the manual `withSpring` call both go away.
 
-For programmatic chaining (an `onChange` with async work, a ripple animation), use `useVariants(variants)` instead, and drive the controller from JS:
+For programmatic chaining (an `onChange` with async work, a ripple animation), use `useVariants` instead, and call `transitionTo` from an event handler. One controller can drive both views:
 
 ```tsx
-const controller = useVariants(variants)
-controller.transitionTo(checked ? 'on' : 'off')
+const controller = useVariants(trackVariants, 'off')
 
-<Motion.View controller={controller} variants={variants} />
+async function onToggle(next: boolean) {
+  controller.transitionTo(next ? 'on' : 'off')
+  await save(next)
+}
+
+<Motion.View controller={controller} variants={trackVariants}>
+  <Motion.View controller={controller} variants={thumbVariants} />
+</Motion.View>
 ```
 
 ### When one progress drives multiple sibling views — `useAnimation`
@@ -298,7 +323,7 @@ What collapsed:
 
 - `const progress = useSharedValue(value ? 1 : 0)` plus a `useEffect` that calls `withSpring`: replaced by one `useAnimation(value ? 1 : 0, transition)`.
 - Three `useSharedValue` calls for press, focus, and hover, plus six `useCallback` handlers: replaced by one `useGesture(transition)` destructure plus `{...handlers}`.
-- `stiffness` and `damping` become `tension` and `friction`. The numbers are identical. Only the names change.
+- `stiffness` and `damping` become `tension` and `friction`. The numbers stay the same. If your config has no `mass`, set `mass: 4`.
 - The `isFocusVisible()` modality logic is inside the hook. You wire nothing.
 
 `useAnimation` also handles indeterminate progress (loops, sequences). See [Looping / infinite animations](#looping--infinite-animations) below.
@@ -345,6 +370,7 @@ const style = useAnimatedStyle(() => ({
 
 ```tsx
 <Motion.View
+  initial={{ rotate: 0 }}
   animate={{ rotate: 360 }}
   transition={{
     type: 'timing',
@@ -354,7 +380,7 @@ const style = useAnimatedStyle(() => ({
 />
 ```
 
-The three `withRepeat` flags collapse into one shape. See [sequences and repeat](../sequences.md#repeat).
+A loop needs `initial`. Without it, the value starts at the target, and nothing moves. The `withRepeat` arguments collapse into one shape. See [sequences and repeat](../sequences.md#repeat).
 
 ### Indeterminate progress (a loop on a standalone shared value)
 
@@ -387,37 +413,38 @@ The same shared value can feed a second `useAnimatedStyle` block (for example, a
 
 ## Custom easing
 
-Reanimated 3.9+ checks that `easing` is a worklet inside a nested-transition context (variants, sequences, per-property maps). A bare arrow function crashes there.
+A custom easing function must be a worklet in Inertia too. Keep the `'worklet'` directive when you move the function.
 
 ### Before
 
 ```tsx
-import { Easing } from 'react-native-reanimated'
-
-// Crashes inside a variant if you forget the directive.
-const easing = (t: number) => {
+const cubic = (t: number) => {
   'worklet'
   return Math.pow(t, 3)
 }
+
+translateY.value = withTiming(-16, { duration: 280, easing: cubic })
 ```
 
 ### After
 
 ```tsx
-// Plain function — the resolver wraps it as a worklet at JS time.
-const easing = (t: number) => Math.pow(t, 3)
+// The same function, with the directive.
+const cubic = (t: number) => {
+  'worklet'
+  return Math.pow(t, 3)
+}
 
 <Motion.View
-  variants={{
-    rest: { translateY: 0 },
-    bounce: { translateY: -16 },
-  }}
-  transition={{ type: 'timing', duration: 280, easing }}
-  animate="bounce"
+  initial={{ translateY: 0 }}
+  animate={{ translateY: -16 }}
+  transition={{ type: 'timing', duration: 280, easing: cubic }}
 />
 ```
 
-An easing function must still be **pure**: no captured JS-thread refs, no closure over component state. The wrap only fixes the worklet check. It can't safely move JS-thread state across the boundary.
+Without the directive, Inertia warns in dev. The animation works on web, but a native build rejects it. The `Easing.*` helpers of Reanimated and [`cubicBezier()`](../transitions.md#cubicbezier--css-easing-tokens) are worklets already.
+
+An easing function must also be **pure**: no captured JS-thread refs, no closure over component state.
 
 ## Mount/unmount transitions (`AnimatePresence`)
 
