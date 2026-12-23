@@ -240,13 +240,9 @@ Gesture Handler 3, so it supports SDK 58 and 59 only.
 | 57       | `0.1.3` and later, except `-gestures`; or `0.0.11` to `0.0.19` |
 | 54       | `0.0.10` and earlier, with a lockfile that already resolved    |
 
-A breaking release starts a new line, such as `0.2.x` after `0.1.x`. When a
-new line drops an Expo SDK, the row of that SDK names the older line. The row
-also gives its install command, such as
-`npm install @rootnative/inertia@~0.1.0`. Install each adapter with the same
-range. A line in the table still gets fixes for crashes, security problems,
-and problems that you report. A row with a closed range, such as `0.0.11` to
-`0.0.19`, gets no fixes.
+When a new version drops an Expo SDK, the row of that SDK names the version to
+install. The [installation guide](https://rootnative.org/inertia/installation/)
+tells you which versions still get fixes.
 
 ## 🤖 Docs for AI agents
 
@@ -262,24 +258,13 @@ has a `CLAUDE.md` snippet to copy.
 
 | Page                                                                                        | Read it to                                                                     |
 | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [Introduction](https://rootnative.org/inertia/introduction/)                                | Get an overview of the library and make a first animation                      |
 | [Installation](https://rootnative.org/inertia/installation/)                                | Install the peers, set up the Babel plugin, and learn the platform differences |
 | [Primitives](https://rootnative.org/inertia/primitives/)                                    | Learn each `Motion.*` component and the styles that it animates                |
 | [Transitions](https://rootnative.org/inertia/transitions/)                                  | Choose a spring, a timing, or a decay, and see each animatable property        |
-| [Variants](https://rootnative.org/inertia/variants/)                                        | Name the states of a component and move between them                           |
-| [Sequences and repeat](https://rootnative.org/inertia/sequences/)                           | Run steps one after the other, and repeat an animation                         |
-| [Presence](https://rootnative.org/inertia/presence/)                                        | Animate a child out before it unmounts                                         |
-| [Stagger](https://rootnative.org/inertia/stagger/)                                          | Delay each child by its position                                               |
-| [Layout](https://rootnative.org/inertia/layout/)                                            | Animate a change of layout, and move a shared element                          |
-| [Gestures](https://rootnative.org/inertia/gestures/)                                        | Animate the pressed, focused, and hovered states                               |
-| [Gestures adapter](https://rootnative.org/inertia/gestures-adapter/)                        | Drag, swipe, and pan with Gesture Handler                                      |
-| [Gradients](https://rootnative.org/inertia/gradients/)                                      | Animate a linear gradient                                                      |
-| [SVG](https://rootnative.org/inertia/svg/)                                                  | Morph an SVG path, and animate its fill and stroke                             |
-| [MotionConfig](https://rootnative.org/inertia/motion-config/)                               | Follow the reduce-motion setting, and name your transitions                    |
-| [Static export & SSR](https://rootnative.org/inertia/static-export/)                        | Keep a pre-rendered page visible when the bundle doesn't run                   |
-| [Testing](https://rootnative.org/inertia/testing/)                                          | Test animations in Jest with the preset                                        |
 | [Hooks](https://rootnative.org/inertia/api/hooks/)                                          | Use the value layer: `useMotionValue`, `useSpring`, `useTransform`, and more   |
 | [Migrating from raw Reanimated](https://rootnative.org/inertia/migrations/from-reanimated/) | Move Reanimated code to Inertia                                                |
+
+The [docs site](https://rootnative.org/inertia/introduction/) has all the guides.
 
 ## 🔧 Development
 
@@ -291,24 +276,8 @@ cd inertia
 pnpm install
 ```
 
-| Command                   | What it does                                                    |
-| ------------------------- | --------------------------------------------------------------- |
-| `pnpm run build`          | Builds each package with Turborepo                              |
-| `pnpm run dev`            | Builds each package in watch mode                               |
-| `pnpm run typecheck`      | Runs `tsc --noEmit` in each package                             |
-| `pnpm run test`           | Runs Jest in each package                                       |
-| `pnpm run lint`           | Runs ESLint                                                     |
-| `pnpm run format`         | Formats the repository with Prettier                            |
-| `pnpm run example`        | Starts the Expo dev server of the example app                   |
-| `pnpm run docs:dev`       | Starts the docs site                                            |
-| `pnpm run build:llms`     | Writes the `llms.txt` and `llms-full.txt` files again           |
-| `pnpm run check:versions` | Checks that each version reference agrees with the core package |
-| `pnpm run clean`          | Removes the build output and `node_modules`                     |
-
-To start the example app on one platform, run `pnpm run example:ios` or
-`pnpm run example:android`. Each primitive, sequence, variant, gesture state,
-presence transition, and hook has its own screen in
-[example/screens/](example/screens/).
+To start the example app, run `pnpm run example`. The other commands are in
+[CONTRIBUTING.md](CONTRIBUTING.md).
 
 ### Testing
 
@@ -332,20 +301,8 @@ frame between. The example app is where each frame is checked. Read
 
 ## 🤝 Contributing
 
-The code has no semicolons, single quotes, and trailing commas. ESLint uses a
-flat config. Don't put a style object inline in JSX: move it to a `const`, a
-`useMemo`, or `StyleSheet.create`. TypeScript is strict everywhere.
-
-Three rules stop silent defects in code that runs on the UI thread:
-
-1. Make each callback that runs on the UI thread a worklet.
-2. Don't use JS-thread state inside a worklet. Go through a shared value or a
-   `runOnJS` boundary.
-3. Keep `useAnimatedStyle` deterministic. Read shared values in it, and don't
-   change them.
-
-After you edit a file, run Prettier on that file only
-(`npx prettier --write path/to/file.ts`).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before you open a pull request. It has
+the commands, the code style, and the worklet rules.
 
 ## 🙏 Credits
 
