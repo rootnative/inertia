@@ -427,6 +427,7 @@
   color: var(--inertia-fg);
   font-size: 1.15rem;
   font-weight: 700;
+  margin-top: 0;
   margin-bottom: 0.4rem;
   letter-spacing: -0.01em;
 }
@@ -509,6 +510,7 @@
   color: var(--inertia-fg);
   font-size: 1.05rem;
   font-weight: 600;
+  margin-top: 0;
   margin-bottom: 0.4rem;
   letter-spacing: -0.01em;
 }
@@ -762,7 +764,7 @@
 
 @media (max-width: 640px) {
   .hero {
-    padding: 2.5rem 1.25rem;
+    padding: 2.5rem 1.25rem 4.5rem;
   }
 
   .heroTitle {
