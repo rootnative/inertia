@@ -12,7 +12,7 @@
 
 Declarative animations for React Native, built on [Reanimated](https://docs.swmansion.com/react-native-reanimated/). The API takes ideas from Framer Motion (web) and react-spring (cross-platform).
 
-> **Status:** `0.1.4`, stable. The [CHANGELOG](https://github.com/rootnative/inertia/blob/main/packages/core/CHANGELOG.md) names each breaking change.
+> **Status:** `0.1.5`, stable. The [CHANGELOG](https://github.com/rootnative/inertia/blob/main/packages/core/CHANGELOG.md) names each breaking change.
 
 ## Install
 

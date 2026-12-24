@@ -46,7 +46,7 @@
 
 <p align="center"><sub>Recorded in the live web demo. The dot shows the pointer.</sub></p>
 
-> **Status:** `0.1.4`. The declarative core, layout, and shared elements are complete and tested. The [changelog](packages/core/CHANGELOG.md) names each breaking change.
+> **Status:** `0.1.5`. The declarative core, layout, and shared elements are complete and tested. The [changelog](packages/core/CHANGELOG.md) names each breaking change.
 
 ## ✨ Features
 

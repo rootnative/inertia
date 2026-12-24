@@ -1,6 +1,6 @@
 {
   "name": "@rootnative/inertia",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Declarative animations for React Native, built on Reanimated.",
   "license": "MIT",
   "author": "Root Native",
