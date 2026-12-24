@@ -14,13 +14,13 @@ import Animated, {
   type SharedValue,
 } from 'react-native-reanimated'
 import {
-  resolveTransition,
   stableSig,
   transitionForKey,
   useShouldReduceMotion,
   type TransitionConfig,
 } from '@rootnative/inertia'
 import { nativeGradientView } from './nativeGradientView'
+import { startAnimation } from './startAnimation'
 import type {
   GradientPoint,
   LinearGradientAnimate,
@@ -212,9 +212,8 @@ export function MotionLinearGradient(props: MotionLinearGradientProps) {
   for (let i = 0; i < slotCountRef.current; i++) {
     // Slot `i` is in-bounds for `colors` by the length lock, but TS sees a
     // generic `readonly string[]` index so coerce via a non-null fallback.
-    const seed = seedColors[i] ?? colors[i] ?? ''
     // eslint-disable-next-line react-hooks/rules-of-hooks
-    colorSvs.push(useSharedValue<string>(seed))
+    colorSvs.push(useSharedValue<string>(seedColors[i] ?? colors[i] ?? ''))
   }
 
   const startX = useSharedValue(seedStart.x)
@@ -229,6 +228,8 @@ export function MotionLinearGradient(props: MotionLinearGradientProps) {
   }
 
   const reduce = useShouldReduceMotion()
+  const reducedLastRunRef = useRef(false)
+  const restartsLoops = () => reducedLastRunRef.current && !reduce
 
   // Serialize targets into scalar keys so effects re-run on value change, not
   // on every parent re-render (a fresh `animate` literal each render is the
@@ -255,7 +256,8 @@ export function MotionLinearGradient(props: MotionLinearGradientProps) {
     const cfg = reduce ? NO_ANIMATION : pickTransition(transition, 'colors')
     for (let i = 0; i < colorSvs.length; i++) {
       const target = animateColors[i] ?? colors[i] ?? ''
-      colorSvs[i]!.value = resolveTransition(cfg, target) as string
+      const seed = seedColors[i] ?? colors[i] ?? ''
+      startAnimation(colorSvs[i]!, cfg, target, seed, restartsLoops())
     }
     // colorSvs / colors are stable across renders by the length-lock above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -264,16 +266,16 @@ export function MotionLinearGradient(props: MotionLinearGradientProps) {
   useEffect(() => {
     if (!animateStart) return
     const cfg = reduce ? NO_ANIMATION : pickTransition(transition, 'start')
-    startX.value = resolveTransition(cfg, animateStart.x) as number
-    startY.value = resolveTransition(cfg, animateStart.y) as number
+    startAnimation(startX, cfg, animateStart.x, seedStart.x, restartsLoops())
+    startAnimation(startY, cfg, animateStart.y, seedStart.y, restartsLoops())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [startKey, reduce, transitionSig])
 
   useEffect(() => {
     if (!animateEnd) return
     const cfg = reduce ? NO_ANIMATION : pickTransition(transition, 'end')
-    endX.value = resolveTransition(cfg, animateEnd.x) as number
-    endY.value = resolveTransition(cfg, animateEnd.y) as number
+    startAnimation(endX, cfg, animateEnd.x, seedEnd.x, restartsLoops())
+    startAnimation(endY, cfg, animateEnd.y, seedEnd.y, restartsLoops())
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [endKey, reduce, transitionSig])
 
@@ -283,11 +285,17 @@ export function MotionLinearGradient(props: MotionLinearGradientProps) {
     for (let i = 0; i < locationSvs.length; i++) {
       const target = animateLocations[i]
       if (target !== undefined) {
-        locationSvs[i]!.value = resolveTransition(cfg, target) as number
+        const seed = seedLocations?.[i] ?? 0
+        startAnimation(locationSvs[i]!, cfg, target, seed, restartsLoops())
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [locationsKey, reduce, transitionSig])
+
+  // Declared after the effects that read the ref, because effects run in order.
+  useEffect(() => {
+    reducedLastRunRef.current = reduce
+  }, [reduce])
 
   const animatedProps = useAnimatedProps(() => {
     'worklet'

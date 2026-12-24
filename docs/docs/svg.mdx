@@ -151,7 +151,7 @@ If you pass `initial.d`, its template must match the static `d`, the same rule a
 
 ## Reduced motion
 
-`MotionPath` follows [`<MotionConfig reducedMotion>`](./motion-config.md) the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`.
+`MotionPath` follows [`<MotionConfig reducedMotion>`](./motion-config.md) the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`. When reduced motion turns off again, an endless loop starts again from its first frame: `initial`, or the static props when there is no `initial`.
 
 ## Static export
 

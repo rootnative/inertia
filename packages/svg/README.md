@@ -132,7 +132,7 @@ const MotionEllipse = createMotionSvgComponent(Ellipse, {
 
 ## Reduced motion
 
-All primitives follow `<MotionConfig reducedMotion>` the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, every animated property snaps directly to its target.
+All primitives follow `<MotionConfig reducedMotion>` the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, every animated property snaps directly to its target. When reduced motion turns off again, an endless loop starts again from its first frame: `initial`, or the static props when there is no `initial`.
 
 ## What this package doesn't do
 

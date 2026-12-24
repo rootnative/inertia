@@ -81,7 +81,7 @@ Pass `initial` to override the values of the mount frame, so the component start
 
 ## Reduced motion
 
-`MotionLinearGradient` follows `<MotionConfig reducedMotion>` the same as the core primitives. When the reduce-motion setting of the OS is on, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`.
+`MotionLinearGradient` follows `<MotionConfig reducedMotion>` the same as the core primitives. When the reduce-motion setting of the OS is on, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`. When reduced motion turns off again, an endless loop starts again from its first frame: `initial`, or the static props when there is no `initial`.
 
 ## What this primitive doesn't do
 

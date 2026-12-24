@@ -6,7 +6,6 @@ import Animated, {
 } from 'react-native-reanimated'
 import {
   resolveNamedTransition,
-  resolveTransition,
   stableSig,
   transitionForKey,
   TRANSPARENT,
@@ -16,6 +15,7 @@ import {
   type TransitionConfig,
   type TransitionInput,
 } from '@rootnative/inertia'
+import { startAnimation } from './startAnimation'
 import { SVG_NONE, animatableColor } from './svgColor'
 import { useEntranceMarker, type DataSet } from './useEntranceMarker'
 
@@ -193,6 +193,8 @@ export function createMotionSvgComponent<
     const statics = rest as Record<string, unknown>
     const seedSource = initial === false ? animate : (initial ?? undefined)
     const reduce = useShouldReduceMotion()
+    const reducedLastRunRef = useRef(false)
+    const restartsLoops = () => reducedLastRunRef.current && !reduce
     const registry = useNamedTransitions()
 
     // Lock the engaged key set and array lengths at mount. A key is engaged
@@ -259,31 +261,34 @@ export function createMotionSvgComponent<
     // Loop-of-hooks over the config key lists — safe because the lists are
     // fixed at factory time and array lengths are locked at mount above.
     const numericSvs: Record<string, SharedValue<number>> = {}
+    const numericSeedOf = (k: string) =>
+      (seed?.[k] ?? statics[k] ?? 0) as number
     for (const k of numericKeys) {
       // eslint-disable-next-line react-hooks/rules-of-hooks
-      numericSvs[k] = useSharedValue<number>(
-        (seed?.[k] ?? statics[k] ?? 0) as number,
-      )
+      numericSvs[k] = useSharedValue<number>(numericSeedOf(k))
     }
     const colorSvs: Record<string, SharedValue<string>> = {}
+    // `TRANSPARENT`, not the `'transparent'` keyword: Reanimated's color
+    // table maps the keyword to `undefined`, so a slot resting at it cannot
+    // be animated away from — under `withSpring` the animation never settles.
+    const colorSeedOf = (k: string) =>
+      animatableColor((seed?.[k] ?? statics[k] ?? TRANSPARENT) as string)
     for (const k of colorKeys) {
-      // `TRANSPARENT`, not the `'transparent'` keyword: Reanimated's color
-      // table maps the keyword to `undefined`, so a slot resting at it cannot
-      // be animated away from — under `withSpring` the animation never settles.
       // eslint-disable-next-line react-hooks/rules-of-hooks
-      colorSvs[k] = useSharedValue<string>(
-        animatableColor((seed?.[k] ?? statics[k] ?? TRANSPARENT) as string),
-      )
+      colorSvs[k] = useSharedValue<string>(colorSeedOf(k))
     }
     const arraySvs: Record<string, SharedValue<number>[]> = {}
+    const arraySeedOf = (k: string, i: number) => {
+      const source = (seed?.[k] ?? statics[k] ?? anim?.[k]) as
+        readonly number[] | undefined
+      return Number(source?.[i]) || 0
+    }
     for (const k of arrayKeys) {
       const len = arrayLengths[k]!
-      const seedArr = (seed?.[k] ?? statics[k] ?? anim?.[k]) as
-        readonly number[] | undefined
       const svs: SharedValue<number>[] = []
       for (let i = 0; i < len; i++) {
         // eslint-disable-next-line react-hooks/rules-of-hooks
-        svs.push(useSharedValue<number>(Number(seedArr?.[i]) || 0))
+        svs.push(useSharedValue<number>(arraySeedOf(k, i)))
       }
       arraySvs[k] = svs
     }
@@ -325,7 +330,13 @@ export function createMotionSvgComponent<
         const cfg = reduce
           ? NO_ANIMATION
           : pickTransition(transition, k, registry)
-        numericSvs[k]!.value = resolveTransition(cfg, target) as number
+        startAnimation(
+          numericSvs[k]!,
+          cfg,
+          target,
+          numericSeedOf(k),
+          restartsLoops(),
+        )
         // SVs / engaged set are mount-stable; registry changes re-resolve via
         // the transition dep on the next animate change.
         // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -344,10 +355,13 @@ export function createMotionSvgComponent<
         const cfg = reduce
           ? NO_ANIMATION
           : pickTransition(transition, k, registry)
-        colorSvs[k]!.value = resolveTransition(
+        startAnimation(
+          colorSvs[k]!,
           cfg,
           animatableColor(target),
-        ) as string
+          colorSeedOf(k),
+          restartsLoops(),
+        )
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, [target, reduce, transitionSig])
     }
@@ -378,11 +392,22 @@ export function createMotionSvgComponent<
           : pickTransition(transition, k, registry)
         const svs = arraySvs[k]!
         for (let i = 0; i < len; i++) {
-          svs[i]!.value = resolveTransition(cfg, target[i] ?? 0) as number
+          startAnimation(
+            svs[i]!,
+            cfg,
+            target[i] ?? 0,
+            arraySeedOf(k, i),
+            restartsLoops(),
+          )
         }
         // eslint-disable-next-line react-hooks/exhaustive-deps
       }, [sig, reduce, transitionSig])
     }
+
+    // Declared after the effects that read the ref, because effects run in order.
+    useEffect(() => {
+      reducedLastRunRef.current = reduce
+    }, [reduce])
 
     const animatedProps = useAnimatedProps(() => {
       'worklet'

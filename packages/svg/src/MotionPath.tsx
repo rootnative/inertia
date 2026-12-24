@@ -7,7 +7,6 @@ import Animated, {
 } from 'react-native-reanimated'
 import {
   resolveNamedTransition,
-  resolveTransition,
   stableSig,
   transitionForKey,
   TRANSPARENT,
@@ -16,6 +15,7 @@ import {
   type NamedTransitions,
   type TransitionConfig,
 } from '@rootnative/inertia'
+import { startAnimation } from './startAnimation'
 import { animatableColor } from './svgColor'
 import { useEntranceMarker, type DataSet } from './useEntranceMarker'
 import {
@@ -222,25 +222,22 @@ export function MotionPath(props: MotionPathProps) {
   // Reanimated recognizes them as colors from frame 1 — which is exactly why
   // the fallback is `TRANSPARENT` and not the `'transparent'` keyword, the one
   // color name Reanimated's `isColor` rejects.
-  const fillSv = useSharedValue<string>(
-    animatableColor(seedSource?.fill ?? fill ?? TRANSPARENT),
-  )
-  const strokeSv = useSharedValue<string>(
-    animatableColor(seedSource?.stroke ?? stroke ?? TRANSPARENT),
-  )
-  const strokeWidthSv = useSharedValue<number>(
-    seedSource?.strokeWidth ?? strokeWidth ?? 1,
-  )
-  const strokeOpacitySv = useSharedValue<number>(
-    seedSource?.strokeOpacity ?? strokeOpacity ?? 1,
-  )
-  const fillOpacitySv = useSharedValue<number>(
-    seedSource?.fillOpacity ?? fillOpacity ?? 1,
-  )
-  const opacitySv = useSharedValue<number>(seedSource?.opacity ?? opacity ?? 1)
-  const strokeDashoffsetSv = useSharedValue<number>(
-    seedSource?.strokeDashoffset ?? strokeDashoffset ?? 0,
-  )
+  const seeds = {
+    fill: animatableColor(seedSource?.fill ?? fill ?? TRANSPARENT),
+    stroke: animatableColor(seedSource?.stroke ?? stroke ?? TRANSPARENT),
+    strokeWidth: seedSource?.strokeWidth ?? strokeWidth ?? 1,
+    strokeOpacity: seedSource?.strokeOpacity ?? strokeOpacity ?? 1,
+    fillOpacity: seedSource?.fillOpacity ?? fillOpacity ?? 1,
+    opacity: seedSource?.opacity ?? opacity ?? 1,
+    strokeDashoffset: seedSource?.strokeDashoffset ?? strokeDashoffset ?? 0,
+  }
+  const fillSv = useSharedValue<string>(seeds.fill)
+  const strokeSv = useSharedValue<string>(seeds.stroke)
+  const strokeWidthSv = useSharedValue<number>(seeds.strokeWidth)
+  const strokeOpacitySv = useSharedValue<number>(seeds.strokeOpacity)
+  const fillOpacitySv = useSharedValue<number>(seeds.fillOpacity)
+  const opacitySv = useSharedValue<number>(seeds.opacity)
+  const strokeDashoffsetSv = useSharedValue<number>(seeds.strokeDashoffset)
 
   // The JS thread owns the mask and writes it whole, so two effects in one
   // commit can't lose a bit in a read-modify-write of the shared value.
@@ -276,6 +273,8 @@ export function MotionPath(props: MotionPathProps) {
   }
 
   const reduce = useShouldReduceMotion()
+  const reducedLastRunRef = useRef(false)
+  const restartsLoops = () => reducedLastRunRef.current && !reduce
   const registry = useNamedTransitions()
 
   // Serialize scalar targets into stable keys so effects re-run on value
@@ -313,7 +312,13 @@ export function MotionPath(props: MotionPathProps) {
       ? NO_ANIMATION
       : pickTransition(transition, 'd', registry)
     for (let i = 0; i < paramSvs.length; i++) {
-      paramSvs[i]!.value = resolveTransition(cfg, target[i] ?? 0) as number
+      startAnimation(
+        paramSvs[i]!,
+        cfg,
+        target[i] ?? 0,
+        seedParams[i] ?? 0,
+        restartsLoops(),
+      )
     }
     // paramSvs / template are stable across renders by the locks above.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -325,10 +330,13 @@ export function MotionPath(props: MotionPathProps) {
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'fill', registry)
-    fillSv.value = resolveTransition(
+    startAnimation(
+      fillSv,
       cfg,
       animatableColor(animateFill),
-    ) as string
+      seeds.fill,
+      restartsLoops(),
+    )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animateFill, reduce, transitionSig])
 
@@ -338,10 +346,13 @@ export function MotionPath(props: MotionPathProps) {
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'stroke', registry)
-    strokeSv.value = resolveTransition(
+    startAnimation(
+      strokeSv,
       cfg,
       animatableColor(animateStroke),
-    ) as string
+      seeds.stroke,
+      restartsLoops(),
+    )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animateStroke, reduce, transitionSig])
 
@@ -351,7 +362,13 @@ export function MotionPath(props: MotionPathProps) {
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'strokeWidth', registry)
-    strokeWidthSv.value = resolveTransition(cfg, animateStrokeWidth) as number
+    startAnimation(
+      strokeWidthSv,
+      cfg,
+      animateStrokeWidth,
+      seeds.strokeWidth,
+      restartsLoops(),
+    )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animateStrokeWidth, reduce, transitionSig])
 
@@ -361,10 +378,13 @@ export function MotionPath(props: MotionPathProps) {
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'strokeOpacity', registry)
-    strokeOpacitySv.value = resolveTransition(
+    startAnimation(
+      strokeOpacitySv,
       cfg,
       animateStrokeOpacity,
-    ) as number
+      seeds.strokeOpacity,
+      restartsLoops(),
+    )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animateStrokeOpacity, reduce, transitionSig])
 
@@ -374,7 +394,13 @@ export function MotionPath(props: MotionPathProps) {
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'fillOpacity', registry)
-    fillOpacitySv.value = resolveTransition(cfg, animateFillOpacity) as number
+    startAnimation(
+      fillOpacitySv,
+      cfg,
+      animateFillOpacity,
+      seeds.fillOpacity,
+      restartsLoops(),
+    )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animateFillOpacity, reduce, transitionSig])
 
@@ -384,7 +410,13 @@ export function MotionPath(props: MotionPathProps) {
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'opacity', registry)
-    opacitySv.value = resolveTransition(cfg, animateOpacity) as number
+    startAnimation(
+      opacitySv,
+      cfg,
+      animateOpacity,
+      seeds.opacity,
+      restartsLoops(),
+    )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animateOpacity, reduce, transitionSig])
 
@@ -394,12 +426,20 @@ export function MotionPath(props: MotionPathProps) {
     const cfg = reduce
       ? NO_ANIMATION
       : pickTransition(transition, 'strokeDashoffset', registry)
-    strokeDashoffsetSv.value = resolveTransition(
+    startAnimation(
+      strokeDashoffsetSv,
       cfg,
       animateStrokeDashoffset,
-    ) as number
+      seeds.strokeDashoffset,
+      restartsLoops(),
+    )
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [animateStrokeDashoffset, reduce, transitionSig])
+
+  // Declared after the effects that read the ref, because effects run in order.
+  useEffect(() => {
+    reducedLastRunRef.current = reduce
+  }, [reduce])
 
   const animatedProps = useAnimatedProps(() => {
     'worklet'
