@@ -6,6 +6,12 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-24
+
+### Changed
+
+- **`MotionLinearGradient` follows a change of the reduce-motion setting while the app runs.** Before, a change of the OS setting applied at the next launch. Now a running animation snaps to its target when the setting turns on, and an endless loop stops. When the setting turns off, an endless loop starts again from its first frame: `initial`, or the static props when there is no `initial`. A change of the `reducedMotion` prop of `<MotionConfig>` that turns reduced motion off does the same; before, a loop stayed at its target.
+
 ## [0.1.4] - 2026-12-22
 
 **Lockstep version bump** alongside `@rootnative/inertia@0.1.4`. No change in this adapter. Its animations follow `<MotionConfig reducedMotion>` through core: `reducedMotion="never"` now animates on iOS and Android while the reduce-motion setting of the OS is on. The `@rootnative/inertia` peer range moves to `>=0.1.4 <0.2.0`.
@@ -205,7 +211,8 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 **First stable release**, in lockstep with `@rootnative/inertia@0.0.1`. `MotionLinearGradient` over `expo-linear-gradient`, with the `initial` / `animate` / `transition` shape of the core `Motion.*` primitives. It animates `colors`, `start`, `end`, and `locations`.
 
-[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.4...HEAD
+[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.5...HEAD
+[0.1.5]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.5
 [0.1.4]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.4
 [0.1.3]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.3
 [0.1.2]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.2
