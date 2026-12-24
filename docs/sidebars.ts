@@ -58,7 +58,11 @@ const sidebars: SidebarsConfig = {
       type: 'category',
       label: 'Migrations',
       collapsed: false,
-      items: ['migrations/from-reanimated', 'migrations/from-moti'],
+      items: [
+        'migrations/from-reanimated',
+        'migrations/from-moti',
+        'migrations/from-react-spring',
+      ],
     },
     {
       type: 'category',
