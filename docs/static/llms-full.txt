@@ -2918,6 +2918,7 @@ You can't:
 - ❌ Assert an intermediate frame (`opacity` halfway from 0 to 1)
 - ❌ Make a timing-based assertion, because there is no timer to advance
 - ❌ Snapshot the gesture-driven UI (`gesture.pressed`) without the matching React Native event first, because the mock doesn't simulate input
+- ❌ Prove that a worklet runs on the UI thread, because the mock calls it as a plain function. If you write your own worklets, define each helper before the worklet that calls it, and run the screen on native and on web
 
 ### `focusVisible` in jsdom
 
