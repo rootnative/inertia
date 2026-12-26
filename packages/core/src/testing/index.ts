@@ -34,28 +34,6 @@ import { cloneElement, type ReactElement } from 'react'
 type RenderResult = ReturnType<typeof render>
 
 /**
- * Render a Motion subtree and immediately flush animations to their target
- * values. Returns the standard `@testing-library/react-native` render result.
- *
- * Internally this calls `render(...)`, then re-renders the same element
- * inside `act(...)` so the post-effect shared-value updates flow into the
- * `useAnimatedStyle` re-run. Both passes happen synchronously — the call
- * returns once styles reflect the `animate` target.
- */
-export function renderWithMotion(
-  ui: ReactElement,
-  options?: RenderOptions,
-): RenderResult {
-  const result = render(ui, options)
-  // `cloneElement` produces a fresh element with the same props so React
-  // doesn't bail out of the second render via reference-equal short-circuit
-  // — that's what causes `useAnimatedStyle` to skip its post-effect re-read
-  // when the same element is passed to `rerender`.
-  flushMotion(result, cloneElement(ui))
-  return result
-}
-
-/**
  * Re-render a previously-mounted Motion subtree to flush pending animations
  * to their target values. Pass the same element you originally rendered
  * (or a new one for tests that update props between flushes).
@@ -75,4 +53,26 @@ export function flushMotion(rendered: RenderResult, ui: ReactElement): void {
   // second render actually reaches `useAnimatedStyle` instead of being
   // short-circuited by the reconciler.
   rendered.rerender(cloneElement(ui))
+}
+
+/**
+ * Render a Motion subtree and immediately flush animations to their target
+ * values. Returns the standard `@testing-library/react-native` render result.
+ *
+ * Internally this calls `render(...)`, then re-renders the same element
+ * inside `act(...)` so the post-effect shared-value updates flow into the
+ * `useAnimatedStyle` re-run. Both passes happen synchronously — the call
+ * returns once styles reflect the `animate` target.
+ */
+export function renderWithMotion(
+  ui: ReactElement,
+  options?: RenderOptions,
+): RenderResult {
+  const result = render(ui, options)
+  // `cloneElement` produces a fresh element with the same props so React
+  // doesn't bail out of the second render via reference-equal short-circuit
+  // — that's what causes `useAnimatedStyle` to skip its post-effect re-read
+  // when the same element is passed to `rerender`.
+  flushMotion(result, cloneElement(ui))
+  return result
 }

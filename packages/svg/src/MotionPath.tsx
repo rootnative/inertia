@@ -108,6 +108,8 @@ export interface MotionPathProps extends Omit<
   transition?: PathTransition
 }
 
+declare const __DEV__: boolean
+
 /**
  * Animatable `<Path>` from `react-native-svg`. Wraps `Path` with declarative
  * `initial` / `animate` / `transition` props.
@@ -484,5 +486,3 @@ export function MotionPath(props: MotionPathProps) {
     />
   )
 }
-
-declare const __DEV__: boolean

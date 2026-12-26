@@ -117,6 +117,17 @@ function pickTransition(
   return resolveNamedTransition(transitionForKey(transition, key), registry)
 }
 
+declare const __DEV__: boolean
+
+function warnNotEngaged(key: string) {
+  console.warn(
+    `[inertia-svg] animate.${key} was introduced after mount — the key ` +
+      `wasn't present at mount (static prop, initial, or animate), so its ` +
+      `animated value can't render. Include ${key} at mount or remount ` +
+      `with key={...}.`,
+  )
+}
+
 /**
  * Build an animatable wrapper around any `react-native-svg` element, driven
  * by the same `initial` / `animate` / `transition` shape as the core
@@ -451,14 +462,3 @@ export function createMotionSvgComponent<
     MotionSvgComponentProps<P, NK, CK, AK>
   >
 }
-
-function warnNotEngaged(key: string) {
-  console.warn(
-    `[inertia-svg] animate.${key} was introduced after mount — the key ` +
-      `wasn't present at mount (static prop, initial, or animate), so its ` +
-      `animated value can't render. Include ${key} at mount or remount ` +
-      `with key={...}.`,
-  )
-}
-
-declare const __DEV__: boolean

@@ -21,6 +21,41 @@ import {
 } from '../types'
 
 /**
+ * Narrow the public `config` input to a spring config. Names resolve against
+ * the registry; a name whose registered config isn't a spring can't drive
+ * this hook, so it degrades to the default spring with a dev warning.
+ */
+function resolveSpringInput(
+  config: SpringTransition | TransitionName | undefined,
+  registry: NamedTransitions,
+): SpringTransition | undefined {
+  if (typeof config !== 'string') return config
+  const cfg = lookupNamedTransition(config, registry)
+  if (cfg.type === undefined || cfg.type === 'spring') return cfg
+  warnOnce(
+    `spring-only:${config}`,
+    `[inertia] Named transition "${config}" resolves to type ` +
+      `'${cfg.type}', but useSpring / useBooleanSpring are spring-only — ` +
+      `falling back to the default spring. Use useAnimation to honor ` +
+      `non-spring named transitions.`,
+  )
+  return undefined
+}
+
+function isSharedValue(v: unknown): v is SharedValue<number> {
+  // SharedValues are plain objects with a single `value` accessor — there is
+  // no public constructor or instanceof check. Reading `'value' in v` on any
+  // POJO would also pass, but the hook's call site already narrows the type;
+  // this guard exists to dispatch between the two implementation paths, not
+  // to validate untrusted input.
+  return (
+    typeof v === 'object' &&
+    v !== null &&
+    'value' in (v as Record<string, unknown>)
+  )
+}
+
+/**
  * Animate a shared value toward `target` with spring physics, using the
  * library's react-spring vocabulary (`tension` / `friction` / `mass`).
  *
@@ -127,39 +162,4 @@ export function useSpring(
   )
 
   return output
-}
-
-/**
- * Narrow the public `config` input to a spring config. Names resolve against
- * the registry; a name whose registered config isn't a spring can't drive
- * this hook, so it degrades to the default spring with a dev warning.
- */
-function resolveSpringInput(
-  config: SpringTransition | TransitionName | undefined,
-  registry: NamedTransitions,
-): SpringTransition | undefined {
-  if (typeof config !== 'string') return config
-  const cfg = lookupNamedTransition(config, registry)
-  if (cfg.type === undefined || cfg.type === 'spring') return cfg
-  warnOnce(
-    `spring-only:${config}`,
-    `[inertia] Named transition "${config}" resolves to type ` +
-      `'${cfg.type}', but useSpring / useBooleanSpring are spring-only — ` +
-      `falling back to the default spring. Use useAnimation to honor ` +
-      `non-spring named transitions.`,
-  )
-  return undefined
-}
-
-function isSharedValue(v: unknown): v is SharedValue<number> {
-  // SharedValues are plain objects with a single `value` accessor — there is
-  // no public constructor or instanceof check. Reading `'value' in v` on any
-  // POJO would also pass, but the hook's call site already narrows the type;
-  // this guard exists to dispatch between the two implementation paths, not
-  // to validate untrusted input.
-  return (
-    typeof v === 'object' &&
-    v !== null &&
-    'value' in (v as Record<string, unknown>)
-  )
 }

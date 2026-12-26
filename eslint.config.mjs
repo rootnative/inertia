@@ -80,6 +80,16 @@ export default [
     },
   },
   {
+    // A worklet isn't hoisted, so a helper below its caller is `undefined` on
+    // Hermes and throws at import on web. Jest can't see it: the worklets Babel
+    // plugin doesn't run there. The example is out of scope, because its
+    // screens keep their components and `styles` at the bottom of the file.
+    files: ['packages/*/src/**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-use-before-define': 'error',
+    },
+  },
+  {
     files: ['**/__tests__/**/*.{ts,tsx}', '**/*.test.{ts,tsx}'],
     languageOptions: {
       globals: {
@@ -158,6 +168,15 @@ export default [
     ],
     rules: {
       'react-hooks/refs': 'off',
+    },
+  },
+  {
+    // The factory is at the top of this file, and its JS-thread helpers are
+    // below it. They are function declarations, which JavaScript hoists, so the
+    // order is safe. Put a new worklet helper above its caller by hand here.
+    files: ['packages/core/src/motion/createMotionComponent.tsx'],
+    rules: {
+      '@typescript-eslint/no-use-before-define': 'off',
     },
   },
   {

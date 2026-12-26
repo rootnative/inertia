@@ -64,6 +64,57 @@ export interface UsePanResult {
 }
 
 /**
+ * Hard-clamp `value` between `min` and `max`. Either bound may be undefined
+ * to leave that side unbounded. Worklet — UI thread.
+ */
+function clamp(
+  value: number,
+  min: number | undefined,
+  max: number | undefined,
+): number {
+  'worklet'
+  if (min !== undefined && value < min) return min
+  if (max !== undefined && value > max) return max
+  return value
+}
+
+/**
+ * Build the `clamp` tuple Reanimated's `withDecay` expects, or `undefined`
+ * when the axis is unbounded. `withDecay` requires both ends present, so a
+ * one-sided constraint is widened with `±Infinity`.
+ */
+function boundsTuple(
+  min: number | undefined,
+  max: number | undefined,
+): [number, number] | undefined {
+  'worklet'
+  if (min === undefined && max === undefined) return undefined
+  return [min ?? Number.NEGATIVE_INFINITY, max ?? Number.POSITIVE_INFINITY]
+}
+
+function decayConfig(
+  velocity: number,
+  deceleration: number | undefined,
+  clamp: [number, number] | undefined,
+) {
+  'worklet'
+  // Inertia decides reduced motion (the gate above), so the driver doesn't
+  // read the OS setting a second time.
+  const cfg: {
+    velocity: number
+    deceleration?: number
+    clamp?: [number, number]
+    reduceMotion: ReduceMotion
+  } = {
+    velocity,
+    reduceMotion: ReduceMotion.Never,
+  }
+  if (deceleration !== undefined) cfg.deceleration = deceleration
+  if (clamp !== undefined) cfg.clamp = clamp
+  return cfg
+}
+
+/**
  * Camera-pan-style drag with momentum on release. Translation persists
  * across separate pan gestures (the next pan starts from the current
  * position, not zero), and on release the translation continues to glide
@@ -138,55 +189,4 @@ export function usePan(options: PanOptions = {}): UsePanResult {
   const animatedStyle = useTranslateStyle(panX, panY)
 
   return { gesture, animatedStyle, panX, panY, isPanning }
-}
-
-/**
- * Hard-clamp `value` between `min` and `max`. Either bound may be undefined
- * to leave that side unbounded. Worklet — UI thread.
- */
-function clamp(
-  value: number,
-  min: number | undefined,
-  max: number | undefined,
-): number {
-  'worklet'
-  if (min !== undefined && value < min) return min
-  if (max !== undefined && value > max) return max
-  return value
-}
-
-/**
- * Build the `clamp` tuple Reanimated's `withDecay` expects, or `undefined`
- * when the axis is unbounded. `withDecay` requires both ends present, so a
- * one-sided constraint is widened with `±Infinity`.
- */
-function boundsTuple(
-  min: number | undefined,
-  max: number | undefined,
-): [number, number] | undefined {
-  'worklet'
-  if (min === undefined && max === undefined) return undefined
-  return [min ?? Number.NEGATIVE_INFINITY, max ?? Number.POSITIVE_INFINITY]
-}
-
-function decayConfig(
-  velocity: number,
-  deceleration: number | undefined,
-  clamp: [number, number] | undefined,
-) {
-  'worklet'
-  // Inertia decides reduced motion (the gate above), so the driver doesn't
-  // read the OS setting a second time.
-  const cfg: {
-    velocity: number
-    deceleration?: number
-    clamp?: [number, number]
-    reduceMotion: ReduceMotion
-  } = {
-    velocity,
-    reduceMotion: ReduceMotion.Never,
-  }
-  if (deceleration !== undefined) cfg.deceleration = deceleration
-  if (clamp !== undefined) cfg.clamp = clamp
-  return cfg
 }

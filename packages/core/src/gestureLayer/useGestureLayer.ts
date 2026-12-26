@@ -110,6 +110,13 @@ export interface UseGestureLayerResult {
   states: GestureLayerProgress
 }
 
+function disabledTransition(
+  transition: TransitionConfig | GestureLayerTransitions | undefined,
+): TransitionConfig | undefined {
+  return transitionForKey(transition, 'disabled') as
+    TransitionConfig | undefined
+}
+
 /**
  * A "strongest active layer wins" interactive-feedback primitive. Sits one
  * step above `useGesture()` — the consumer supplies the per-state target
@@ -353,11 +360,4 @@ export function useGestureLayer(
     handlers: gesture.handlers,
     states: progress,
   }
-}
-
-function disabledTransition(
-  transition: TransitionConfig | GestureLayerTransitions | undefined,
-): TransitionConfig | undefined {
-  return transitionForKey(transition, 'disabled') as
-    TransitionConfig | undefined
 }

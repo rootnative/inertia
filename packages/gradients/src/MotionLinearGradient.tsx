@@ -134,6 +134,8 @@ export interface MotionLinearGradientProps extends Omit<
   transition?: LinearGradientTransition
 }
 
+declare const __DEV__: boolean
+
 /**
  * Animatable `LinearGradient`. Wraps `expo-linear-gradient`'s `LinearGradient`
  * with declarative `initial` / `animate` / `transition` props.
@@ -367,5 +369,3 @@ export function MotionLinearGradient(props: MotionLinearGradientProps) {
     />
   )
 }
-
-declare const __DEV__: boolean

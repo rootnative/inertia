@@ -195,12 +195,6 @@ export function useTouchDrag(
   const reduceRef = useRef(false)
   reduceRef.current = useShouldReduceMotion()
 
-  const responder = useMemo(
-    () => buildResponder(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [lockX, lockY, left, right, top, bottom, elasticCoef],
-  )
-
   // Hoisted out of the inline `useMemo` factory to keep the dep list readable
   // and avoid re-declaring closure helpers each render.
   function buildResponder(): PanResponderInstance {
@@ -295,6 +289,12 @@ export function useTouchDrag(
       onPanResponderTerminate: (_e, g) => handleEnd(g),
     })
   }
+
+  const responder = useMemo(
+    () => buildResponder(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [lockX, lockY, left, right, top, bottom, elasticCoef],
+  )
 
   const animatedStyle = useTranslateStyle(dragX, dragY)
 

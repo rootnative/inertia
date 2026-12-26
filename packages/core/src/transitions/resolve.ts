@@ -220,6 +220,16 @@ export function applyDelay(animation: unknown, delay: number | undefined) {
   return withDelay(delay, animation as never, DRIVER_REDUCE_MOTION)
 }
 
+export function repeatOf(cfg: TransitionConfig): RepeatConfig | undefined {
+  if (cfg.type === 'no-animation' || cfg.type === 'decay') return undefined
+  return cfg.repeat
+}
+
+function delayOf(cfg: TransitionConfig): number | undefined {
+  if (cfg.type === 'no-animation') return undefined
+  return cfg.delay
+}
+
 /**
  * Build a Reanimated animation for a single property. Runs on the JS thread
  * once per change and produces a baked `withSpring` / `withTiming` /
@@ -241,11 +251,6 @@ export function resolveTransition(
   return applyDelay(repeated, delayOf(cfg))
 }
 
-export function repeatOf(cfg: TransitionConfig): RepeatConfig | undefined {
-  if (cfg.type === 'no-animation' || cfg.type === 'decay') return undefined
-  return cfg.repeat
-}
-
 /**
  * Return `cfg` minus its `repeat` field. Used when peeling top-level repeat
  * off a base transition before passing it down to per-sequence-step
@@ -260,9 +265,4 @@ export function stripRepeat(
   const next = { ...cfg }
   delete next.repeat
   return next
-}
-
-function delayOf(cfg: TransitionConfig): number | undefined {
-  if (cfg.type === 'no-animation') return undefined
-  return cfg.delay
 }

@@ -146,6 +146,45 @@ export function parseBoxShadow(input: string): ResolvedBoxShadowLayer[] {
   })
 }
 
+function coerceLength(value: unknown, field: string): number {
+  if (value === undefined) return 0
+  if (typeof value === 'number') return value
+  const trimmed = typeof value === 'string' ? value.trim() : ''
+  if (!LENGTH.test(trimmed)) {
+    throw new Error(
+      `[inertia] boxShadow: ${field} must be a number or a px length, got ` +
+        `${JSON.stringify(value)}.`,
+    )
+  }
+  return parseFloat(trimmed)
+}
+
+/**
+ * Coerce one RN length field to a number. RN's `BoxShadowValue` types its
+ * lengths as `number | string` so `{ offsetX: '4px' }` is legal input; the
+ * animated slot needs a plain number to interpolate. Unit handling matches
+ * `parseBoxShadow` — px and unitless only, and anything else throws rather
+ * than silently animating from a `NaN`.
+ */
+/**
+ * Coerce one RN colour field to a string.
+ *
+ * RN 0.86 widened `BoxShadowValue.color` from `string` to `ColorValue`, which
+ * admits the opaque handle `PlatformColor()` and `DynamicColorIOS()` return.
+ * That handle is a platform reference, not a colour this code can read, so it
+ * cannot be interpolated. Reject it here with a message that names the cause,
+ * rather than letting it reach the worklet and animate to `NaN`.
+ */
+function coerceColor(value: unknown): string {
+  if (value === undefined) return 'black'
+  if (typeof value === 'string') return value
+  throw new Error(
+    '[inertia] boxShadow: color must be a colour string, got ' +
+      `${typeof value}. PlatformColor and DynamicColorIOS values cannot be ` +
+      'interpolated — pass a string colour on an animated shadow.',
+  )
+}
+
 /**
  * Resolve either input form (CSS string or structured layers) to layers.
  *
@@ -167,6 +206,17 @@ export function resolveBoxShadowInput(
     color: coerceColor(layer.color),
     inset: layer.inset ?? false,
   }))
+}
+
+function invisibleLayer(inset: boolean): ResolvedBoxShadowLayer {
+  return {
+    offsetX: 0,
+    offsetY: 0,
+    blurRadius: 0,
+    spreadDistance: 0,
+    color: TRANSPARENT,
+    inset,
+  }
 }
 
 /**
@@ -199,17 +249,6 @@ export function pairBoxShadowLayers(
     pairs.push({ from: fromLayer, to: toLayer })
   }
   return pairs
-}
-
-function invisibleLayer(inset: boolean): ResolvedBoxShadowLayer {
-  return {
-    offsetX: 0,
-    offsetY: 0,
-    blurRadius: 0,
-    spreadDistance: 0,
-    color: TRANSPARENT,
-    inset,
-  }
 }
 
 /* ------------------------------------------------------------------ *
@@ -279,45 +318,6 @@ export type BoxShadowInput =
       color?: unknown
       inset?: boolean | undefined
     }>
-
-/**
- * Coerce one RN length field to a number. RN's `BoxShadowValue` types its
- * lengths as `number | string` so `{ offsetX: '4px' }` is legal input; the
- * animated slot needs a plain number to interpolate. Unit handling matches
- * `parseBoxShadow` — px and unitless only, and anything else throws rather
- * than silently animating from a `NaN`.
- */
-/**
- * Coerce one RN colour field to a string.
- *
- * RN 0.86 widened `BoxShadowValue.color` from `string` to `ColorValue`, which
- * admits the opaque handle `PlatformColor()` and `DynamicColorIOS()` return.
- * That handle is a platform reference, not a colour this code can read, so it
- * cannot be interpolated. Reject it here with a message that names the cause,
- * rather than letting it reach the worklet and animate to `NaN`.
- */
-function coerceColor(value: unknown): string {
-  if (value === undefined) return 'black'
-  if (typeof value === 'string') return value
-  throw new Error(
-    '[inertia] boxShadow: color must be a colour string, got ' +
-      `${typeof value}. PlatformColor and DynamicColorIOS values cannot be ` +
-      'interpolated — pass a string colour on an animated shadow.',
-  )
-}
-
-function coerceLength(value: unknown, field: string): number {
-  if (value === undefined) return 0
-  if (typeof value === 'number') return value
-  const trimmed = typeof value === 'string' ? value.trim() : ''
-  if (!LENGTH.test(trimmed)) {
-    throw new Error(
-      `[inertia] boxShadow: ${field} must be a number or a px length, got ` +
-        `${JSON.stringify(value)}.`,
-    )
-  }
-  return parseFloat(trimmed)
-}
 
 /**
  * Drop `inset`, leaving only the fields Reanimated may drive, and rewrite a

@@ -91,6 +91,162 @@ export interface SharedLayoutBindings {
 }
 
 /**
+ * Build the `withSequence(snap, animate)` pair every leg of a shared-element
+ * transition uses: jump to `from` instantly, then animate to `to`. The snap leg
+ * is what makes the animation start from the source — a plain `withSpring(to)`
+ * off the resting base would animate from wherever the value already sat.
+ *
+ * Returned as a closure so the spring params are converted once and reused
+ * across all five legs (four transforms plus the style crossfade), which also
+ * guarantees the rect and the style land together.
+ *
+ * A `delay` wraps the second leg only, so the element still jumps to the
+ * source rect at once and waits there. `repeat` does not apply to a FLIP.
+ */
+/** The instant first leg of a FLIP: jump to the source rect. */
+const SNAP_LEG = { duration: 0, reduceMotion: DRIVER_REDUCE_MOTION } as const
+
+function legBuilder(
+  transition: TransitionConfig | undefined,
+): (from: number, to: number) => number {
+  if (transition?.type === 'timing') {
+    const duration = transition.duration ?? DEFAULT_LAYOUT_DURATION
+    const easing = ensureWorkletEasing(transition.easing)
+    const delay = transition.delay
+    return (from, to) =>
+      withSequence(
+        DRIVER_REDUCE_MOTION,
+        withTiming(from, SNAP_LEG),
+        applyDelay(
+          easing
+            ? withTiming(to, {
+                duration,
+                easing,
+                reduceMotion: DRIVER_REDUCE_MOTION,
+              })
+            : withTiming(to, { duration, reduceMotion: DRIVER_REDUCE_MOTION }),
+          delay,
+        ) as number,
+      )
+  }
+  // Spring path (default, and the fallback for `'decay'` which doesn't have a
+  // meaningful target value for a FLIP transition).
+  const springCfg: SpringTransition =
+    transition?.type === 'spring'
+      ? { ...DEFAULT_SPRING, ...transition }
+      : { type: 'spring', ...DEFAULT_SPRING }
+  const springParams = {
+    ...springToReanimated(springCfg),
+    reduceMotion: DRIVER_REDUCE_MOTION,
+  }
+  const delay = transition?.type === 'spring' ? transition.delay : undefined
+  return (from, to) =>
+    withSequence(
+      DRIVER_REDUCE_MOTION,
+      withTiming(from, SNAP_LEG),
+      applyDelay(withSpring(to, springParams), delay) as number,
+    )
+}
+
+/**
+ * Whether a shared-element transition should play at all, or snap. Reduced
+ * motion and an explicit `'no-animation'` transition are the same answer for
+ * both the rect and the style halves.
+ */
+function shouldSnap(
+  transition: TransitionConfig | undefined,
+  shouldReduceMotion: boolean,
+): boolean {
+  return shouldReduceMotion || transition?.type === 'no-animation'
+}
+
+/**
+ * Snap the FLIP shared values so the new element visually overlays its
+ * source rect, then animate back to identity.
+ */
+function applyFlip(args: {
+  source: SharedRect
+  target: SharedRect
+  dx: SharedValue<number>
+  dy: SharedValue<number>
+  sx: SharedValue<number>
+  sy: SharedValue<number>
+  transition: TransitionConfig | undefined
+  shouldReduceMotion: boolean
+}): void {
+  const { source, target, dx, dy, sx, sy, transition, shouldReduceMotion } =
+    args
+
+  // Compute the delta that would visually place the new element at the
+  // source rect. The transform origin matters: RN scales around the
+  // element's center, so the translation needs to account for the
+  // center-of-source vs center-of-target offset, not the top-left offset.
+  const sourceCenterX = source.x + source.width / 2
+  const sourceCenterY = source.y + source.height / 2
+  const targetCenterX = target.x + target.width / 2
+  const targetCenterY = target.y + target.height / 2
+  const deltaX = sourceCenterX - targetCenterX
+  const deltaY = sourceCenterY - targetCenterY
+  // Guard against zero-sized targets (degenerate layout) — keep scale at 1
+  // so the element at least renders even if the FLIP isn't a perfect match.
+  const scaleX = target.width > 0 ? source.width / target.width : 1
+  const scaleY = target.height > 0 ? source.height / target.height : 1
+
+  if (shouldSnap(transition, shouldReduceMotion)) {
+    // Skip the visual transition entirely. The element appears at its natural
+    // position; the source rect is discarded.
+    dx.value = 0
+    dy.value = 0
+    sx.value = 1
+    sy.value = 1
+    return
+  }
+
+  const leg = legBuilder(transition)
+  dx.value = leg(deltaX, 0)
+  dy.value = leg(deltaY, 0)
+  sx.value = leg(scaleX, 1)
+  sy.value = leg(scaleY, 1)
+}
+
+/**
+ * Park the source element's carried style values and run the crossfade
+ * progress 1 → 0 on the same transition as the rect FLIP.
+ *
+ * The blend itself happens in the host's worklet, which pulls each carried key
+ * from `snapshot[key]` toward its own resolved value by `progress`. Driving
+ * only a scalar here is what keeps this cheap: one shared value moves, however
+ * many keys are being carried, and colors go through the same
+ * `interpolateColor` branch the gesture cascade already uses.
+ *
+ * A source with nothing to carry leaves both values alone — an element whose
+ * counterpart declared no carried keys behaves exactly as it did before style
+ * carry existed.
+ */
+function applyStyleCarry(args: {
+  snapshot: SharedValue<SharedStyleSnapshot | null>
+  progress: SharedValue<number>
+  styles: SharedStyleSnapshot | undefined
+  transition: TransitionConfig | undefined
+  shouldReduceMotion: boolean
+}): void {
+  const { snapshot, progress, styles, transition, shouldReduceMotion } = args
+  if (!styles) return
+
+  if (shouldSnap(transition, shouldReduceMotion)) {
+    // Matching the rect path: the element arrives wearing its own style rather
+    // than crossfading into it. Clearing the snapshot too means the worklet's
+    // branch stays untaken instead of resting on a dead payload.
+    snapshot.value = null
+    progress.value = 0
+    return
+  }
+
+  snapshot.value = styles
+  progress.value = legBuilder(transition)(1, 0)
+}
+
+/**
  * Hook backing `<Motion.* layoutId="..." />`.
  *
  * Responsibilities, in order:
@@ -352,160 +508,4 @@ export function useSharedLayout(options: {
     }),
     [dx, dy, sx, sy, snapshot, carryProgress, setRef, onLayout],
   )
-}
-
-/**
- * Build the `withSequence(snap, animate)` pair every leg of a shared-element
- * transition uses: jump to `from` instantly, then animate to `to`. The snap leg
- * is what makes the animation start from the source — a plain `withSpring(to)`
- * off the resting base would animate from wherever the value already sat.
- *
- * Returned as a closure so the spring params are converted once and reused
- * across all five legs (four transforms plus the style crossfade), which also
- * guarantees the rect and the style land together.
- *
- * A `delay` wraps the second leg only, so the element still jumps to the
- * source rect at once and waits there. `repeat` does not apply to a FLIP.
- */
-/** The instant first leg of a FLIP: jump to the source rect. */
-const SNAP_LEG = { duration: 0, reduceMotion: DRIVER_REDUCE_MOTION } as const
-
-function legBuilder(
-  transition: TransitionConfig | undefined,
-): (from: number, to: number) => number {
-  if (transition?.type === 'timing') {
-    const duration = transition.duration ?? DEFAULT_LAYOUT_DURATION
-    const easing = ensureWorkletEasing(transition.easing)
-    const delay = transition.delay
-    return (from, to) =>
-      withSequence(
-        DRIVER_REDUCE_MOTION,
-        withTiming(from, SNAP_LEG),
-        applyDelay(
-          easing
-            ? withTiming(to, {
-                duration,
-                easing,
-                reduceMotion: DRIVER_REDUCE_MOTION,
-              })
-            : withTiming(to, { duration, reduceMotion: DRIVER_REDUCE_MOTION }),
-          delay,
-        ) as number,
-      )
-  }
-  // Spring path (default, and the fallback for `'decay'` which doesn't have a
-  // meaningful target value for a FLIP transition).
-  const springCfg: SpringTransition =
-    transition?.type === 'spring'
-      ? { ...DEFAULT_SPRING, ...transition }
-      : { type: 'spring', ...DEFAULT_SPRING }
-  const springParams = {
-    ...springToReanimated(springCfg),
-    reduceMotion: DRIVER_REDUCE_MOTION,
-  }
-  const delay = transition?.type === 'spring' ? transition.delay : undefined
-  return (from, to) =>
-    withSequence(
-      DRIVER_REDUCE_MOTION,
-      withTiming(from, SNAP_LEG),
-      applyDelay(withSpring(to, springParams), delay) as number,
-    )
-}
-
-/**
- * Whether a shared-element transition should play at all, or snap. Reduced
- * motion and an explicit `'no-animation'` transition are the same answer for
- * both the rect and the style halves.
- */
-function shouldSnap(
-  transition: TransitionConfig | undefined,
-  shouldReduceMotion: boolean,
-): boolean {
-  return shouldReduceMotion || transition?.type === 'no-animation'
-}
-
-/**
- * Snap the FLIP shared values so the new element visually overlays its
- * source rect, then animate back to identity.
- */
-function applyFlip(args: {
-  source: SharedRect
-  target: SharedRect
-  dx: SharedValue<number>
-  dy: SharedValue<number>
-  sx: SharedValue<number>
-  sy: SharedValue<number>
-  transition: TransitionConfig | undefined
-  shouldReduceMotion: boolean
-}): void {
-  const { source, target, dx, dy, sx, sy, transition, shouldReduceMotion } =
-    args
-
-  // Compute the delta that would visually place the new element at the
-  // source rect. The transform origin matters: RN scales around the
-  // element's center, so the translation needs to account for the
-  // center-of-source vs center-of-target offset, not the top-left offset.
-  const sourceCenterX = source.x + source.width / 2
-  const sourceCenterY = source.y + source.height / 2
-  const targetCenterX = target.x + target.width / 2
-  const targetCenterY = target.y + target.height / 2
-  const deltaX = sourceCenterX - targetCenterX
-  const deltaY = sourceCenterY - targetCenterY
-  // Guard against zero-sized targets (degenerate layout) — keep scale at 1
-  // so the element at least renders even if the FLIP isn't a perfect match.
-  const scaleX = target.width > 0 ? source.width / target.width : 1
-  const scaleY = target.height > 0 ? source.height / target.height : 1
-
-  if (shouldSnap(transition, shouldReduceMotion)) {
-    // Skip the visual transition entirely. The element appears at its natural
-    // position; the source rect is discarded.
-    dx.value = 0
-    dy.value = 0
-    sx.value = 1
-    sy.value = 1
-    return
-  }
-
-  const leg = legBuilder(transition)
-  dx.value = leg(deltaX, 0)
-  dy.value = leg(deltaY, 0)
-  sx.value = leg(scaleX, 1)
-  sy.value = leg(scaleY, 1)
-}
-
-/**
- * Park the source element's carried style values and run the crossfade
- * progress 1 → 0 on the same transition as the rect FLIP.
- *
- * The blend itself happens in the host's worklet, which pulls each carried key
- * from `snapshot[key]` toward its own resolved value by `progress`. Driving
- * only a scalar here is what keeps this cheap: one shared value moves, however
- * many keys are being carried, and colors go through the same
- * `interpolateColor` branch the gesture cascade already uses.
- *
- * A source with nothing to carry leaves both values alone — an element whose
- * counterpart declared no carried keys behaves exactly as it did before style
- * carry existed.
- */
-function applyStyleCarry(args: {
-  snapshot: SharedValue<SharedStyleSnapshot | null>
-  progress: SharedValue<number>
-  styles: SharedStyleSnapshot | undefined
-  transition: TransitionConfig | undefined
-  shouldReduceMotion: boolean
-}): void {
-  const { snapshot, progress, styles, transition, shouldReduceMotion } = args
-  if (!styles) return
-
-  if (shouldSnap(transition, shouldReduceMotion)) {
-    // Matching the rect path: the element arrives wearing its own style rather
-    // than crossfading into it. Clearing the snapshot too means the worklet's
-    // branch stays untaken instead of resting on a dead payload.
-    snapshot.value = null
-    progress.value = 0
-    return
-  }
-
-  snapshot.value = styles
-  progress.value = legBuilder(transition)(1, 0)
 }

@@ -88,6 +88,16 @@ export interface UseGestureResult {
   pointerHandlers: UseGesturePointerHandlers
 }
 
+// Runs after name resolution, so the `TransitionInput` values on the map form
+// are concrete configs by the time they're read — hence the return cast.
+function layerTransition(
+  layer: LayerName,
+  transition: TransitionConfig | GestureLayerTransitions | undefined,
+): TransitionConfig | undefined {
+  if (!transition) return undefined
+  return transitionForKey(transition, layer) as TransitionConfig | undefined
+}
+
 /**
  * Build a gesture-layer controller. The hook-form of the `gesture` prop —
  * reach for it when you need to drive multiple animated views from the same
@@ -233,14 +243,4 @@ export function useGesture(
   }, [setLayer, pressed, focused, focusVisible, hovered])
 
   return { pressed, focused, focusVisible, hovered, handlers, pointerHandlers }
-}
-
-// Runs after name resolution, so the `TransitionInput` values on the map form
-// are concrete configs by the time they're read — hence the return cast.
-function layerTransition(
-  layer: LayerName,
-  transition: TransitionConfig | GestureLayerTransitions | undefined,
-): TransitionConfig | undefined {
-  if (!transition) return undefined
-  return transitionForKey(transition, layer) as TransitionConfig | undefined
 }

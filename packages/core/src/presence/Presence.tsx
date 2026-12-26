@@ -46,6 +46,102 @@ export interface PresenceProps {
   mode?: 'sync' | 'wait'
 }
 
+function PresenceItem({
+  itemKey,
+  isPresent,
+  initial,
+  onRemove,
+  children,
+}: {
+  itemKey: Key
+  isPresent: boolean
+  initial: false | undefined
+  onRemove: (key: Key) => void
+  children: ReactNode
+}) {
+  const value = useMemo<PresenceContextValue>(
+    () => ({
+      isPresent,
+      safeToRemove: () => onRemove(itemKey),
+      initial,
+    }),
+    [isPresent, itemKey, initial, onRemove],
+  )
+
+  // Released state per registered `Motion.*`. Refs, not state: a release must
+  // not re-render the subtree that is animating out.
+  const releasedRef = useRef(new Map<string, boolean>())
+  // `usePresence()` consumers. They never block a removal, but a child that
+  // has one waits for `safeToRemove` instead of leaving at once.
+  const observersRef = useRef(new Set<string>())
+  const exitingRef = useRef(!isPresent)
+  const itemKeyRef = useRef(itemKey)
+  const onRemoveRef = useRef(onRemove)
+
+  // A layout effect, because the `Motion.*` effects that release are passive
+  // and run after it in the same commit. A child that returns mid-exit starts
+  // the next exit with every release cleared.
+  //
+  // A departing child with no `Motion.*` and no `usePresence()` consumer has
+  // nothing that can call `safeToRemove`, so it is removed here. Both sets
+  // are complete at this point: each participant registers in a passive
+  // effect of the commit that mounted it, and React flushes those effects
+  // before the render that marks the child as departing.
+  useLayoutEffect(() => {
+    exitingRef.current = !isPresent
+    itemKeyRef.current = itemKey
+    onRemoveRef.current = onRemove
+    if (isPresent) {
+      for (const id of releasedRef.current.keys()) {
+        releasedRef.current.set(id, false)
+      }
+    } else if (
+      releasedRef.current.size === 0 &&
+      observersRef.current.size === 0
+    ) {
+      onRemove(itemKey)
+    }
+  }, [isPresent, itemKey, onRemove])
+
+  const registry = useMemo<PresenceRegistry>(() => {
+    const removeIfAllReleased = () => {
+      if (!exitingRef.current) return
+      for (const released of releasedRef.current.values()) {
+        if (!released) return
+      }
+      onRemoveRef.current(itemKeyRef.current)
+    }
+    return {
+      register: (id) => {
+        releasedRef.current.set(id, false)
+        return () => {
+          releasedRef.current.delete(id)
+          removeIfAllReleased()
+        }
+      },
+      release: (id) => {
+        if (!exitingRef.current || !releasedRef.current.has(id)) return
+        releasedRef.current.set(id, true)
+        removeIfAllReleased()
+      },
+      observe: (id) => {
+        observersRef.current.add(id)
+        return () => {
+          observersRef.current.delete(id)
+        }
+      },
+    }
+  }, [])
+
+  return (
+    <PresenceContext.Provider value={value}>
+      <PresenceRegistryContext.Provider value={registry}>
+        {children}
+      </PresenceRegistryContext.Provider>
+    </PresenceContext.Provider>
+  )
+}
+
 /**
  * Wrap a list of children with mount / unmount transitions. When a child is
  * removed from the incoming list it stays in the snapshot until its exit
@@ -269,101 +365,5 @@ export function Presence({
         </PresenceItem>
       ))}
     </>
-  )
-}
-
-function PresenceItem({
-  itemKey,
-  isPresent,
-  initial,
-  onRemove,
-  children,
-}: {
-  itemKey: Key
-  isPresent: boolean
-  initial: false | undefined
-  onRemove: (key: Key) => void
-  children: ReactNode
-}) {
-  const value = useMemo<PresenceContextValue>(
-    () => ({
-      isPresent,
-      safeToRemove: () => onRemove(itemKey),
-      initial,
-    }),
-    [isPresent, itemKey, initial, onRemove],
-  )
-
-  // Released state per registered `Motion.*`. Refs, not state: a release must
-  // not re-render the subtree that is animating out.
-  const releasedRef = useRef(new Map<string, boolean>())
-  // `usePresence()` consumers. They never block a removal, but a child that
-  // has one waits for `safeToRemove` instead of leaving at once.
-  const observersRef = useRef(new Set<string>())
-  const exitingRef = useRef(!isPresent)
-  const itemKeyRef = useRef(itemKey)
-  const onRemoveRef = useRef(onRemove)
-
-  // A layout effect, because the `Motion.*` effects that release are passive
-  // and run after it in the same commit. A child that returns mid-exit starts
-  // the next exit with every release cleared.
-  //
-  // A departing child with no `Motion.*` and no `usePresence()` consumer has
-  // nothing that can call `safeToRemove`, so it is removed here. Both sets
-  // are complete at this point: each participant registers in a passive
-  // effect of the commit that mounted it, and React flushes those effects
-  // before the render that marks the child as departing.
-  useLayoutEffect(() => {
-    exitingRef.current = !isPresent
-    itemKeyRef.current = itemKey
-    onRemoveRef.current = onRemove
-    if (isPresent) {
-      for (const id of releasedRef.current.keys()) {
-        releasedRef.current.set(id, false)
-      }
-    } else if (
-      releasedRef.current.size === 0 &&
-      observersRef.current.size === 0
-    ) {
-      onRemove(itemKey)
-    }
-  }, [isPresent, itemKey, onRemove])
-
-  const registry = useMemo<PresenceRegistry>(() => {
-    const removeIfAllReleased = () => {
-      if (!exitingRef.current) return
-      for (const released of releasedRef.current.values()) {
-        if (!released) return
-      }
-      onRemoveRef.current(itemKeyRef.current)
-    }
-    return {
-      register: (id) => {
-        releasedRef.current.set(id, false)
-        return () => {
-          releasedRef.current.delete(id)
-          removeIfAllReleased()
-        }
-      },
-      release: (id) => {
-        if (!exitingRef.current || !releasedRef.current.has(id)) return
-        releasedRef.current.set(id, true)
-        removeIfAllReleased()
-      },
-      observe: (id) => {
-        observersRef.current.add(id)
-        return () => {
-          observersRef.current.delete(id)
-        }
-      },
-    }
-  }, [])
-
-  return (
-    <PresenceContext.Provider value={value}>
-      <PresenceRegistryContext.Provider value={registry}>
-        {children}
-      </PresenceRegistryContext.Provider>
-    </PresenceContext.Provider>
   )
 }

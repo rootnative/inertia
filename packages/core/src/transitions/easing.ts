@@ -9,6 +9,25 @@ import {
 } from '../types'
 
 /**
+ * Return the easing function behind an `EasingInput`: a Reanimated 4
+ * `EasingFunctionFactory` is unwrapped through `.factory()`, a plain function
+ * passes through. Worklet, so `buildReleaseAnimation` can call it from a
+ * gesture `onEnd` handler on the UI thread.
+ */
+export function unwrapEasingFactory(easing: EasingInput): EasingFunction {
+  'worklet'
+  if (
+    typeof easing === 'object' &&
+    easing !== null &&
+    'factory' in easing &&
+    typeof (easing as { factory: unknown }).factory === 'function'
+  ) {
+    return (easing as EasingFunctionFactory).factory()
+  }
+  return easing as EasingFunction
+}
+
+/**
  * Reanimated 3.9+ validates that easing functions used in nested-transition
  * contexts (variants, sequences, per-property maps) are worklets, and crashes
  * with `[Reanimated] The easing function is not a worklet` otherwise.
@@ -48,23 +67,4 @@ export function ensureWorkletEasing(
     return fn(t)
   }
   return wrapped
-}
-
-/**
- * Return the easing function behind an `EasingInput`: a Reanimated 4
- * `EasingFunctionFactory` is unwrapped through `.factory()`, a plain function
- * passes through. Worklet, so `buildReleaseAnimation` can call it from a
- * gesture `onEnd` handler on the UI thread.
- */
-export function unwrapEasingFactory(easing: EasingInput): EasingFunction {
-  'worklet'
-  if (
-    typeof easing === 'object' &&
-    easing !== null &&
-    'factory' in easing &&
-    typeof (easing as { factory: unknown }).factory === 'function'
-  ) {
-    return (easing as EasingFunctionFactory).factory()
-  }
-  return easing as EasingFunction
 }

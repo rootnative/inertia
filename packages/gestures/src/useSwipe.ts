@@ -147,6 +147,60 @@ const DEFAULT_DIRECTIONS: SwipeDirection[] = ['left', 'right', 'up', 'down']
 const DEFAULT_SNAP_BACK: TransitionConfig = { type: 'spring' }
 
 /**
+ * Decide which (allowed) direction a release commits to, based on the larger
+ * axis of motion. Returns `null` if neither distance nor velocity threshold
+ * is met along the dominant axis or if that direction is disallowed.
+ *
+ * Worklet — runs on the UI thread inside the pan handler.
+ */
+function pickDirection(
+  tx: number,
+  ty: number,
+  vx: number,
+  vy: number,
+  distanceThreshold: number,
+  velocityThreshold: number,
+  allowLeft: boolean,
+  allowRight: boolean,
+  allowUp: boolean,
+  allowDown: boolean,
+): SwipeDirection | null {
+  'worklet'
+  const absX = Math.abs(tx)
+  const absY = Math.abs(ty)
+  if (absX >= absY) {
+    const meets = absX >= distanceThreshold || Math.abs(vx) >= velocityThreshold
+    if (!meets) return null
+    if (tx < 0 && allowLeft) return 'left'
+    if (tx > 0 && allowRight) return 'right'
+    return null
+  }
+  const meets = absY >= distanceThreshold || Math.abs(vy) >= velocityThreshold
+  if (!meets) return null
+  if (ty < 0 && allowUp) return 'up'
+  if (ty > 0 && allowDown) return 'down'
+  return null
+}
+
+/**
+ * Inject the release velocity into a spring snap-back so the reset continues
+ * the finger's momentum. Leaves every other transition type — and a spring
+ * whose config already sets `velocity` — untouched.
+ *
+ * Worklet — runs on the UI thread inside the pan handler.
+ */
+function withReleaseVelocity(
+  cfg: TransitionConfig,
+  velocity: number,
+): TransitionConfig {
+  'worklet'
+  // An omitted `type` means spring — the library default everywhere.
+  if (cfg.type !== 'spring' && cfg.type !== undefined) return cfg
+  if (cfg.velocity !== undefined) return cfg
+  return { ...cfg, velocity }
+}
+
+/**
  * Directional commit-or-snap-back gesture. Tracks live translation while the
  * user drags and fires `onSwipe(direction)` on release if either the distance
  * or velocity threshold is exceeded in an allowed direction.
@@ -368,58 +422,4 @@ export function useSwipe(options: SwipeOptions = {}): UseSwipeResult {
   }, [swipeX, swipeY])
 
   return { gesture, animatedStyle, swipeX, swipeY, isActive, reset }
-}
-
-/**
- * Inject the release velocity into a spring snap-back so the reset continues
- * the finger's momentum. Leaves every other transition type — and a spring
- * whose config already sets `velocity` — untouched.
- *
- * Worklet — runs on the UI thread inside the pan handler.
- */
-function withReleaseVelocity(
-  cfg: TransitionConfig,
-  velocity: number,
-): TransitionConfig {
-  'worklet'
-  // An omitted `type` means spring — the library default everywhere.
-  if (cfg.type !== 'spring' && cfg.type !== undefined) return cfg
-  if (cfg.velocity !== undefined) return cfg
-  return { ...cfg, velocity }
-}
-
-/**
- * Decide which (allowed) direction a release commits to, based on the larger
- * axis of motion. Returns `null` if neither distance nor velocity threshold
- * is met along the dominant axis or if that direction is disallowed.
- *
- * Worklet — runs on the UI thread inside the pan handler.
- */
-function pickDirection(
-  tx: number,
-  ty: number,
-  vx: number,
-  vy: number,
-  distanceThreshold: number,
-  velocityThreshold: number,
-  allowLeft: boolean,
-  allowRight: boolean,
-  allowUp: boolean,
-  allowDown: boolean,
-): SwipeDirection | null {
-  'worklet'
-  const absX = Math.abs(tx)
-  const absY = Math.abs(ty)
-  if (absX >= absY) {
-    const meets = absX >= distanceThreshold || Math.abs(vx) >= velocityThreshold
-    if (!meets) return null
-    if (tx < 0 && allowLeft) return 'left'
-    if (tx > 0 && allowRight) return 'right'
-    return null
-  }
-  const meets = absY >= distanceThreshold || Math.abs(vy) >= velocityThreshold
-  if (!meets) return null
-  if (ty < 0 && allowUp) return 'up'
-  if (ty > 0 && allowDown) return 'down'
-  return null
 }

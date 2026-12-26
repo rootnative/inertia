@@ -2,6 +2,12 @@ import { useMemo, useRef } from 'react'
 import { VARIANT_RUN, type VariantRunChannel } from '../internal/variantRun'
 import { type TransitionToResult, type UseVariantsResult } from '../types'
 
+function settledWith(finished: boolean): TransitionToResult {
+  return { finished: Promise.resolve(finished) }
+}
+
+declare const __DEV__: boolean
+
 /**
  * Build a controller for a variants map. The controller is the imperative
  * escape hatch — pass it to a Motion primitive via `controller={...}` and
@@ -122,9 +128,3 @@ export function useVariants<V extends Readonly<Record<string, object>>>(
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 }
-
-function settledWith(finished: boolean): TransitionToResult {
-  return { finished: Promise.resolve(finished) }
-}
-
-declare const __DEV__: boolean

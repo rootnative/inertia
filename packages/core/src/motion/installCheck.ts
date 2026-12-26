@@ -5,6 +5,12 @@ declare const process: { env?: Record<string, string | undefined> }
 
 let alreadyChecked = false
 
+export const MISSING_PLUGIN_MESSAGE =
+  '[inertia] The worklets Babel plugin did not run on @rootnative/inertia, so no animation can play. ' +
+  "'react-native-worklets/plugin' must run on your app source and on node_modules/@rootnative, node_modules/react-native-reanimated and node_modules/react-native-worklets. " +
+  'Metro: add it last in babel.config.js plugins, then `npx expo start -c`. ' +
+  'Vite or webpack: Babel skips node_modules by default; add those packages to its include.'
+
 /**
  * Surface a clear, actionable error at first `createMotionComponent` call when
  * the consumer's Reanimated install is broken. Repeat calls and Jest test runs
@@ -63,9 +69,3 @@ export function ensureReanimatedInstalled(): void {
     console.error(MISSING_PLUGIN_MESSAGE)
   }
 }
-
-export const MISSING_PLUGIN_MESSAGE =
-  '[inertia] The worklets Babel plugin did not run on @rootnative/inertia, so no animation can play. ' +
-  "'react-native-worklets/plugin' must run on your app source and on node_modules/@rootnative, node_modules/react-native-reanimated and node_modules/react-native-worklets. " +
-  'Metro: add it last in babel.config.js plugins, then `npx expo start -c`. ' +
-  'Vite or webpack: Babel skips node_modules by default; add those packages to its include.'

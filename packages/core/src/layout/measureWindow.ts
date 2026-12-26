@@ -121,6 +121,14 @@ function usable(rect: MeasuredRect): boolean {
   return width !== 0 || height !== 0
 }
 
+/** Tag a raw measurement with its coordinate space. */
+export function toSharedRect(
+  rect: MeasuredRect,
+  space: CoordinateSpace,
+): SharedRect {
+  return { ...rect, space }
+}
+
 /**
  * Measure `node` in window coordinates and tag the result, or return
  * `undefined` when no usable synchronous measurement is available.
@@ -133,14 +141,6 @@ export function measureWindowRect(node: unknown): SharedRect | undefined {
   const measured = measurer(node)
   if (!measured || !usable(measured)) return undefined
   return toSharedRect(measured, 'window')
-}
-
-/** Tag a raw measurement with its coordinate space. */
-export function toSharedRect(
-  rect: MeasuredRect,
-  space: CoordinateSpace,
-): SharedRect {
-  return { ...rect, space }
 }
 
 /**

@@ -16,6 +16,60 @@ const CSS_KEYWORDS: Record<string, readonly [number, number, number, number]> =
 
 const CSS_FUNCTION = /^cubic-bezier\((.*)\)$/
 
+function bezier(
+  x1: number,
+  y1: number,
+  x2: number,
+  y2: number,
+  source: string | undefined,
+): EasingInput {
+  const describe = () =>
+    source !== undefined
+      ? JSON.stringify(source)
+      : `cubicBezier(${x1}, ${y1}, ${x2}, ${y2})`
+  for (const n of [x1, y1, x2, y2]) {
+    if (typeof n !== 'number' || !Number.isFinite(n)) {
+      throw new Error(
+        `[inertia] cubicBezier: ${describe()} — every control point must be ` +
+          `a finite number.`,
+      )
+    }
+  }
+  // CSS (and the underlying bezier solver) require the curve to be a function
+  // of time: x1 / x2 within [0, 1]. y values are unrestricted (overshoot).
+  if (x1 < 0 || x1 > 1 || x2 < 0 || x2 > 1) {
+    throw new Error(
+      `[inertia] cubicBezier: ${describe()} — x1 and x2 must be within ` +
+        `[0, 1] (got x1=${x1}, x2=${x2}).`,
+    )
+  }
+  return Easing.bezier(x1, y1, x2, y2)
+}
+
+function fromCss(input: string): EasingInput {
+  const token = input.trim().toLowerCase()
+  if (token === 'linear') return Easing.linear
+  const keyword = CSS_KEYWORDS[token]
+  if (keyword) return bezier(...keyword, input)
+  const match = CSS_FUNCTION.exec(token)
+  if (!match) {
+    throw new Error(
+      `[inertia] cubicBezier: unsupported easing token ${JSON.stringify(input)}. ` +
+        `Expected four numbers, a 'cubic-bezier(x1, y1, x2, y2)' string, or ` +
+        `one of the CSS keywords 'linear' | 'ease' | 'ease-in' | 'ease-out' ` +
+        `| 'ease-in-out'.`,
+    )
+  }
+  const parts = match[1]!.split(',').map((p) => Number(p.trim()))
+  if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) {
+    throw new Error(
+      `[inertia] cubicBezier: could not parse ${JSON.stringify(input)} — ` +
+        `expected exactly four finite numbers inside cubic-bezier(...).`,
+    )
+  }
+  return bezier(parts[0]!, parts[1]!, parts[2]!, parts[3]!, input)
+}
+
 /**
  * Build a `timing.easing` value from cubic-bezier control points — as four
  * numbers, as a W3C CSS `cubic-bezier(...)` string, or as a CSS easing
@@ -69,58 +123,4 @@ export function cubicBezier(
 ): EasingInput {
   if (typeof first === 'string') return fromCss(first)
   return bezier(first, y1 as number, x2 as number, y2 as number, undefined)
-}
-
-function fromCss(input: string): EasingInput {
-  const token = input.trim().toLowerCase()
-  if (token === 'linear') return Easing.linear
-  const keyword = CSS_KEYWORDS[token]
-  if (keyword) return bezier(...keyword, input)
-  const match = CSS_FUNCTION.exec(token)
-  if (!match) {
-    throw new Error(
-      `[inertia] cubicBezier: unsupported easing token ${JSON.stringify(input)}. ` +
-        `Expected four numbers, a 'cubic-bezier(x1, y1, x2, y2)' string, or ` +
-        `one of the CSS keywords 'linear' | 'ease' | 'ease-in' | 'ease-out' ` +
-        `| 'ease-in-out'.`,
-    )
-  }
-  const parts = match[1]!.split(',').map((p) => Number(p.trim()))
-  if (parts.length !== 4 || parts.some((n) => !Number.isFinite(n))) {
-    throw new Error(
-      `[inertia] cubicBezier: could not parse ${JSON.stringify(input)} — ` +
-        `expected exactly four finite numbers inside cubic-bezier(...).`,
-    )
-  }
-  return bezier(parts[0]!, parts[1]!, parts[2]!, parts[3]!, input)
-}
-
-function bezier(
-  x1: number,
-  y1: number,
-  x2: number,
-  y2: number,
-  source: string | undefined,
-): EasingInput {
-  const describe = () =>
-    source !== undefined
-      ? JSON.stringify(source)
-      : `cubicBezier(${x1}, ${y1}, ${x2}, ${y2})`
-  for (const n of [x1, y1, x2, y2]) {
-    if (typeof n !== 'number' || !Number.isFinite(n)) {
-      throw new Error(
-        `[inertia] cubicBezier: ${describe()} — every control point must be ` +
-          `a finite number.`,
-      )
-    }
-  }
-  // CSS (and the underlying bezier solver) require the curve to be a function
-  // of time: x1 / x2 within [0, 1]. y values are unrestricted (overshoot).
-  if (x1 < 0 || x1 > 1 || x2 < 0 || x2 > 1) {
-    throw new Error(
-      `[inertia] cubicBezier: ${describe()} — x1 and x2 must be within ` +
-        `[0, 1] (got x1=${x1}, x2=${x2}).`,
-    )
-  }
-  return Easing.bezier(x1, y1, x2, y2)
 }
