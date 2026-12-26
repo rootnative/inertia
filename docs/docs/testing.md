@@ -129,6 +129,15 @@ You can't:
 - ❌ Snapshot the gesture-driven UI (`gesture.pressed`) without the matching React Native event first, because the mock doesn't simulate input
 - ❌ Prove that a worklet runs on the UI thread, because the mock calls it as a plain function. If you write your own worklets, define each helper before the worklet that calls it, and run the screen on native and on web
 
+The ESLint rule [`no-use-before-define`](https://eslint.org/docs/latest/rules/no-use-before-define) finds a helper that is defined below its worklet. In a TypeScript project, use the [typescript-eslint version](https://typescript-eslint.io/rules/no-use-before-define/) and turn off the core rule, because it can report correct TypeScript code:
+
+```js
+rules: {
+  'no-use-before-define': 'off',
+  '@typescript-eslint/no-use-before-define': 'error',
+}
+```
+
 ### `focusVisible` in jsdom
 
 In jsdom, `:focus-visible` matches every focused element, so a test that calls `element.focus()` always sees the ring. `fireEvent.focus` moves no focus, so Inertia uses the last input instead. Fire a `keydown` or a `pointerdown` on `document` first to set it.
