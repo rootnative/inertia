@@ -4,6 +4,10 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 
 ## [Unreleased]
 
+### Fixed
+
+- **`useGesture` and `useGestureLayer` use a `transition` that changes.** The handlers kept the transition of the first render, also after a new `transition` or a new set of named transitions on `<MotionConfig>`. Now each press, hover and focus reads the current one. The handlers keep their identity.
+
 ## [0.1.5] - 2026-12-24
 
 ### Added

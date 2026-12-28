@@ -282,6 +282,22 @@ describe('useGestureLayer — transition forwarding', () => {
     expect(lastCall?.[1]).toMatchObject({ duration: 150 })
   })
 
+  it('uses a transition that changed, with the same handlers', () => {
+    const withTiming = jest.spyOn(Reanimated, 'withTiming')
+    const { result, rerender } = renderHook(
+      ({ duration }: { duration: number }) =>
+        useGestureLayer(md3Halo, { transition: { type: 'timing', duration } }),
+      { initialProps: { duration: 150 } },
+    )
+    const { handlers } = result.current
+
+    rerender({ duration: 400 })
+    withTiming.mockClear()
+    act(() => handlers.onHoverIn())
+    expect(withTiming.mock.calls[0]![1]).toMatchObject({ duration: 400 })
+    expect(result.current.handlers).toBe(handlers)
+  })
+
   it('respects MotionConfig reducedMotion="always"', () => {
     const withSpring = jest.spyOn(Reanimated, 'withSpring')
     const withTiming = jest.spyOn(Reanimated, 'withTiming')

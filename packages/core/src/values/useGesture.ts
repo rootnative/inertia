@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useSharedValue, type SharedValue } from 'react-native-reanimated'
 import {
   resolveNamedTransitionProp,
@@ -186,6 +186,14 @@ export function useGesture(
   // the callbacks below only ever see concrete configs.
   const resolved = resolveNamedTransitionProp(transition, useNamedTransitions())
 
+  // The handlers read the transition from a ref, so they use the latest one and
+  // keep their identity: a fresh literal each render must not rebuild the
+  // handler bag, because composing consumers key off it.
+  const resolvedRef = useRef(resolved)
+  useLayoutEffect(() => {
+    resolvedRef.current = resolved
+  }, [resolved])
+
   // The web modality listeners behind `focusVisible` attach on mount — see
   // `focusVisibility.ts` for why mount time is early enough and import time
   // is not an option.
@@ -197,16 +205,10 @@ export function useGesture(
     (sv: SharedValue<number>, layer: LayerName, target: 0 | 1) => {
       const cfg = shouldReduceMotion
         ? ({ type: 'no-animation' } as const)
-        : (layerTransition(layer, resolved) ?? ({ type: 'spring' } as const))
+        : (layerTransition(layer, resolvedRef.current) ??
+          ({ type: 'spring' } as const))
       sv.value = resolveTransition(cfg, target) as never
     },
-    // The transition is intentionally read on every call rather than cooked
-    // into the dep array — a fresh literal each render would otherwise
-    // rebuild the handler bag and break composing consumers that key off
-    // handler identity. `transition` is read inside the callback closure;
-    // shared values are stable so the only dep that matters is the reduce-
-    // motion flag.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
     [shouldReduceMotion],
   )
 

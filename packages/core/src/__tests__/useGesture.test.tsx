@@ -3,6 +3,7 @@ import { type ReactNode } from 'react'
 import * as Reanimated from 'react-native-reanimated'
 import { useGesture } from '../values'
 import { MotionConfig } from '../config'
+import type { TransitionConfig } from '../types'
 
 jest.mock('../gestures', () => ({
   isFocusVisible: jest.fn(() => true),
@@ -187,6 +188,58 @@ describe('useGesture', () => {
     expect(withTiming).toHaveBeenCalledTimes(2)
     expect(withTiming.mock.calls[0]![1]).toMatchObject({ duration: 80 })
     expect(withTiming.mock.calls[1]![1]).toMatchObject({ duration: 200 })
+  })
+
+  // The handlers are the ones of the first render: a memoized child can hold
+  // them, so they have to read the transition that is current at the event.
+  it('uses the transition of the latest render, with the same handlers', () => {
+    const withTiming = jest.spyOn(Reanimated, 'withTiming')
+    const withSpring = jest.spyOn(Reanimated, 'withSpring')
+    const { result, rerender } = renderHook(
+      ({ transition }: { transition: TransitionConfig }) =>
+        useGesture(transition),
+      {
+        initialProps: {
+          transition: { type: 'timing', duration: 150 } as TransitionConfig,
+        },
+      },
+    )
+    const { handlers } = result.current
+
+    rerender({ transition: { type: 'timing', duration: 400 } })
+    withTiming.mockClear()
+    handlers.onPressIn()
+    expect(withTiming.mock.calls[0]![1]).toMatchObject({ duration: 400 })
+
+    rerender({ transition: { type: 'spring' } })
+    withTiming.mockClear()
+    withSpring.mockClear()
+    handlers.onPressOut()
+    expect(withTiming).not.toHaveBeenCalled()
+    expect(withSpring).toHaveBeenCalledTimes(1)
+    expect(result.current.handlers).toBe(handlers)
+  })
+
+  it('uses a named transition that <MotionConfig> registers again', () => {
+    const withTiming = jest.spyOn(Reanimated, 'withTiming')
+    let duration = 100
+    const wrapper = ({ children }: { children: ReactNode }) => (
+      <MotionConfig
+        transitions={{ 'state-press': { type: 'timing', duration } }}
+      >
+        {children}
+      </MotionConfig>
+    )
+    const { result, rerender } = renderHook(() => useGesture('state-press'), {
+      wrapper,
+    })
+    const { handlers } = result.current
+
+    duration = 300
+    rerender({})
+    withTiming.mockClear()
+    handlers.onPressIn()
+    expect(withTiming.mock.calls[0]![1]).toMatchObject({ duration: 300 })
   })
 
   it('falls back to the library default spring when no transition is given', () => {
