@@ -2231,10 +2231,11 @@ A static style next to `animatedStyle` is safe (`[styles.card, swipe.animatedSty
 Build one style from `swipeX` instead of two styles:
 
 ```tsx
-const cardStyle = useInterpolatedStyle(swipe.swipeX, {
-  translateX: [-200, 0, 200],
-  rotate: ['-12deg', '0deg', '12deg'],
-})
+const cardStyle = useInterpolatedStyle(
+  swipe.swipeX,
+  { translateX: [-200, 0, 200], rotate: [-12, 0, 12] },
+  { inputRange: [-200, 0, 200], extrapolate: 'extend' },
+)
 
 return (
   <GestureDetector gesture={swipe.gesture}>
@@ -2242,6 +2243,8 @@ return (
   </GestureDetector>
 )
 ```
+
+`swipeX` is in points, so give an `inputRange` in points: the default range is 0 to 1. With `extrapolate: 'extend'`, the card follows the finger past 200 points, and a commit exit can take it off the screen. The default, `'clamp'`, stops it there.
 
 A nested second `Motion.View` also works, with one view per transform source, when the transforms come from independent drivers.
 
@@ -4567,10 +4570,12 @@ The hook memoizes the map on a signature that keeps the key order, so a new but 
 **The return type follows the map, so a `style` array needs no cast.** A map of view keys gives a fragment that satisfies `StyleProp<ViewStyle>`. The text-metric keys (`fontSize`, `lineHeight`, `letterSpacing`) give one that satisfies `StyleProp<TextStyle>`, and `tintColor` gives one that satisfies `StyleProp<ImageStyle>`. The transform keys collapse into the one `transform` array that the hook emits.
 
 ```tsx
-const card = useInterpolatedStyle(scrollX, {
-  scale: [0.84, 1, 0.84],
-  opacity: [0.45, 1, 0.45],
-})
+// `SLOT` is the width of one card, so each range ends at the next card.
+const card = useInterpolatedStyle(
+  scrollX,
+  { scale: [0.84, 1, 0.84], opacity: [0.45, 1, 0.45] },
+  { inputRange: [(index - 1) * SLOT, index * SLOT, (index + 1) * SLOT] },
+)
 
 // Narrows to ViewStyle — no `as ViewStyle` at the call site.
 <Motion.View style={[styles.slot, card]} />

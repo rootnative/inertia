@@ -198,10 +198,11 @@ A static style next to `animatedStyle` is safe (`[styles.card, swipe.animatedSty
 Build one style from `swipeX` instead of two styles:
 
 ```tsx
-const cardStyle = useInterpolatedStyle(swipe.swipeX, {
-  translateX: [-200, 0, 200],
-  rotate: ['-12deg', '0deg', '12deg'],
-})
+const cardStyle = useInterpolatedStyle(
+  swipe.swipeX,
+  { translateX: [-200, 0, 200], rotate: [-12, 0, 12] },
+  { inputRange: [-200, 0, 200], extrapolate: 'extend' },
+)
 
 return (
   <GestureDetector gesture={swipe.gesture}>
@@ -209,6 +210,8 @@ return (
   </GestureDetector>
 )
 ```
+
+`swipeX` is in points, so give an `inputRange` in points: the default range is 0 to 1. With `extrapolate: 'extend'`, the card follows the finger past 200 points, and a commit exit can take it off the screen. The default, `'clamp'`, stops it there.
 
 A nested second `Motion.View` also works, with one view per transform source, when the transforms come from independent drivers.
 

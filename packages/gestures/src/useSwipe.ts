@@ -229,10 +229,11 @@ function withReleaseVelocity(
  * build one style from `swipeX` instead of stacking two:
  *
  * ```tsx
- * const cardStyle = useInterpolatedStyle(swipe.swipeX, {
- *   translateX: [-200, 0, 200],
- *   rotate: ['-12deg', '0deg', '12deg'],
- * })
+ * const cardStyle = useInterpolatedStyle(
+ *   swipe.swipeX,
+ *   { translateX: [-200, 0, 200], rotate: [-12, 0, 12] },
+ *   { inputRange: [-200, 0, 200], extrapolate: 'extend' },
+ * )
  * return (
  *   <GestureDetector gesture={swipe.gesture}>
  *     <Motion.View style={cardStyle}>...</Motion.View>

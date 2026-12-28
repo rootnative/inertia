@@ -405,10 +405,12 @@ The hook memoizes the map on a signature that keeps the key order, so a new but 
 **The return type follows the map, so a `style` array needs no cast.** A map of view keys gives a fragment that satisfies `StyleProp<ViewStyle>`. The text-metric keys (`fontSize`, `lineHeight`, `letterSpacing`) give one that satisfies `StyleProp<TextStyle>`, and `tintColor` gives one that satisfies `StyleProp<ImageStyle>`. The transform keys collapse into the one `transform` array that the hook emits.
 
 ```tsx
-const card = useInterpolatedStyle(scrollX, {
-  scale: [0.84, 1, 0.84],
-  opacity: [0.45, 1, 0.45],
-})
+// `SLOT` is the width of one card, so each range ends at the next card.
+const card = useInterpolatedStyle(
+  scrollX,
+  { scale: [0.84, 1, 0.84], opacity: [0.45, 1, 0.45] },
+  { inputRange: [(index - 1) * SLOT, index * SLOT, (index + 1) * SLOT] },
+)
 
 // Narrows to ViewStyle — no `as ViewStyle` at the call site.
 <Motion.View style={[styles.slot, card]} />
