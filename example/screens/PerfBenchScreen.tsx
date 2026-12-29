@@ -15,8 +15,13 @@ import { ScreenShell } from './ScreenShell'
 //    Android dropped-frames."
 //
 // Two row implementations sit behind a toggle so the same scroll motion can
-// be repeated against each. See docs/docs/perf-bench.md for the manual
-// run procedure (PerfMonitor + JS profiler readout, dropped-frame count).
+// be repeated against each. Use a release build on a real mid-range Android
+// device:
+//
+//   1. adb shell dumpsys gfxinfo <application id> reset
+//   2. scroll fast for about 10 seconds
+//   3. adb shell dumpsys gfxinfo <application id>, and note "Janky frames"
+//   4. repeat with the other row
 //
 // LIST BACKEND — read before recording numbers.
 //
@@ -31,11 +36,10 @@ import { ScreenShell } from './ScreenShell'
 // canonical reproduction:
 //
 //   1. pnpm --filter @rootnative/inertia-example add @shopify/flash-list
-//   2. npx expo run:android   (a dev client; Expo Go will not work)
+//   2. npx expo run:android --variant release   (Expo Go will not work)
 //   3. flip USE_FLASH_LIST below
 //
-// Record the result in CLAUDE.md's device-validation table either way, and
-// say which backend produced it.
+// With each result, say which backend produced it.
 
 // Flip to true after installing @shopify/flash-list and building a dev
 // client (see the note above). Left as a flag rather than a bare import so

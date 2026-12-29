@@ -131,4 +131,4 @@ Reanimated 4 removed `sharedTransitionTag` and `SharedTransition`. `layoutId` is
 ## Caveats
 
 - The wrapped component must render a native host view. Every `Motion.*` primitive does. If you wrap a custom component with `createMotionComponent(C)`, make sure that `C` renders a host view. Otherwise the prop does nothing.
-- A layout animation on a virtualized list item (a FlatList row) can conflict with the measurement passes of the list. Measure the result before you add `layout` to a row component. Use the [Perf bench](./perf-bench.md) screen to test it.
+- A layout animation on a virtualized list item (a FlatList row) can conflict with the measurement passes of the list. Before you add `layout` to a row component, measure the scroll in a release build on a real Android device.

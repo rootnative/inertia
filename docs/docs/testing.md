@@ -144,7 +144,7 @@ In jsdom, `:focus-visible` matches every focused element, so a test that calls `
 
 ### Frame-level checks
 
-For frame-level correctness, check by hand in the example app. There is a screen per primitive in [`example/screens/`](https://github.com/rootnative/inertia/tree/main/example/screens). Some behavior appears only on real hardware: dropped-frame parity, native `inset` shadow rendering, shared-element measurement, and the reflow cost of the layout keys. Those have a run procedure in [Device validation](./device-validation.md).
+For frame-level correctness, check by hand in the example app. There is a screen per primitive in [`example/screens/`](https://github.com/rootnative/inertia/tree/main/example/screens). Some behavior appears only on real hardware: dropped frames, native `inset` shadow rendering, shared-element measurement, and the reflow cost of the layout keys. Check those on a real device, in a release build.
 
 ## Migrating existing tests
 

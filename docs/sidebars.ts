@@ -50,7 +50,6 @@ const sidebars: SidebarsConfig = {
       items: [
         { type: 'doc', id: 'static-export', label: 'Static export & SSR' },
         { type: 'doc', id: 'testing', label: 'Testing' },
-        { type: 'doc', id: 'perf-bench', label: 'Perf bench' },
         { type: 'doc', id: 'ai', label: 'AI agents & llms.txt' },
       ],
     },
