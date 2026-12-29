@@ -55,7 +55,7 @@ concurrency:
 
 jobs:
   build-test:
-    name: Typecheck, test, size
+    name: Typecheck, test, docs build
     runs-on: ubuntu-latest
     steps:
       - name: Checkout

@@ -16,7 +16,7 @@ Inertia is built on `react-native-reanimated`. Install Reanimated first: Inertia
 - `react-native-reanimated` `4.5.x` on React Native 0.86, `4.7.x` on React Native 0.88, or `4.8.x` on React Native 0.89
 - `react-native-worklets`, the worklet runtime of Reanimated 4: `0.10.x` with Reanimated 4.5, `0.13.x` with Reanimated 4.7, or `0.14.x` with Reanimated 4.8. It's a **peer** of both Reanimated and Inertia. npm and pnpm install a missing peer for you. Yarn doesn't, so with Yarn you add it by hand.
 
-Each release of `@rootnative/inertia` is bundled in an Expo app and in a bare React Native app with no Expo before it's published. Of the adapters, only `@rootnative/inertia-gradients` needs Expo: it runs on the Expo modules runtime. See [Gradients](./gradients.mdx).
+Of the adapters, only `@rootnative/inertia-gradients` needs Expo: it runs on the Expo modules runtime. See [Gradients](./gradients.mdx).
 
 Install the version that matches the Expo SDK of the app. `npx expo install` picks the Reanimated and worklets versions of the SDK for you.
 
@@ -173,7 +173,7 @@ import { MotionPressable } from '@rootnative/inertia/pressable'
 import { MotionScrollView } from '@rootnative/inertia/scroll-view'
 ```
 
-`@rootnative/inertia` is `sideEffects: false`, so a bundler with tree-shaking (Metro 0.79+, Webpack, Rollup) drops the primitives that you don't import. The named imports above tree-shake to within about 0.1 kB of the subpath imports. CI checks this for each primitive.
+`@rootnative/inertia` is `sideEffects: false`, so a bundler with tree-shaking (Metro 0.79+, Webpack, Rollup) drops the primitives that you don't import. A named import from the root, such as `import { MotionView } from '@rootnative/inertia'`, then gives almost the same bundle size as the subpath import.
 
 One caveat: the `Motion` namespace object can't tree-shake. `import { Motion } from '@rootnative/inertia'` followed by `Motion.View` keeps the whole namespace in the bundle, because a bundler can't remove a property access on a literal object. Use the namespace for comfort. Use `import { MotionView } from '@rootnative/inertia'` (or the subpath) when bundle size matters.
 
