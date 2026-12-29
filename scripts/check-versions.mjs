@@ -58,8 +58,8 @@ const REPO_URL = 'https://github.com/rootnative/inertia'
 
 /**
  * Git tags are cut as `core+gestures+gradients+svg@<version>` — one tag for
- * the whole lockstep release, not one per package. Both release workflows
- * build the tag from the package list they published, so the label is the
+ * the whole lockstep release, not one per package. The release workflow
+ * builds the tag from the package list it published, so the label is the
  * `+`-joined set of published package dirs.
  */
 const tagFor = (packageDirs, version) => `${packageDirs.join('+')}@${version}`
@@ -140,7 +140,7 @@ const RELEASE_TAG = tagFor(orderedDirs, VERSION)
  * Upper bound of the adapter peer range: the next minor of `version`. Every
  * adapter ships in lockstep with core, and pre-1.0.0 a minor bump is where a
  * breaking change lands, so an adapter at `0.0.x` must not accept core
- * `0.1.0`. Both release workflows compute the same bound.
+ * `0.1.0`. The release workflow computes the same bound.
  */
 export function peerRangeFor(version) {
   const [major, minor] = version.split('.').map(Number)
@@ -157,7 +157,7 @@ for (const dir of orderedDirs) {
         `All public packages ship in lockstep (every tag in history is the full ` +
         `"${orderedDirs.join('+')}@x.y.z" label). If you deliberately published a ` +
         `subset via release-manual.yml, bring the rest up to ${VERSION} to restore ` +
-        `lockstep, or use release.yml which bumps them together.`,
+        `lockstep.`,
     )
   }
 }

@@ -40,8 +40,14 @@ on:
           - beta
           - rc
 
-# One release at a time, shared with release.yml. No `cancel-in-progress`: a
-# cancelled run can leave a version on npm with no tag.
+# npm accepts a publish only from a workflow file that it trusts, and the
+# trusted publisher of each package names `release-manual.yml`. Before you
+# rename this file or add another release workflow, change the trusted
+# publishers on npm. If you don't, the run pushes the release commit and the
+# tag, and then npm answers with a 404.
+#
+# One release at a time. No `cancel-in-progress`: a cancelled run can leave a
+# version on npm with no tag.
 concurrency:
   group: release
   cancel-in-progress: false
@@ -197,7 +203,7 @@ jobs:
             fi
             # core first, then the adapters in input order. This is the
             # publish order (adapters peer-depend on core) AND the order the
-            # release tag label is built from, the same as release.yml and
+            # release tag label is built from, the same as in
             # scripts/check-versions.mjs.
             if [ "$PKG" = "core" ]; then CORE="core"; else REST="$REST $PKG"; fi
           done
@@ -205,10 +211,9 @@ jobs:
           echo "packages=$VALIDATED" >> "$GITHUB_OUTPUT"
           echo "Validated packages: $VALIDATED"
 
-      # Same quality gates as release.yml. This workflow used to run only
-      # `build` before publishing — and because it is the workflow that
-      # actually cuts releases (every tag in history has its `+`-joined
-      # label), that meant the published path was the *unverified* one.
+      # The quality gates run on the tree that this run publishes. This
+      # workflow used to run only `build` before publishing, so a release
+      # could ship code that no check had seen.
       - name: Lint
         run: pnpm run lint
 
@@ -311,8 +316,8 @@ jobs:
       #
       # NOTE: publishing a SUBSET here takes the packages out of lockstep, and
       # `check:versions` will fail on the packages left behind — by design, so
-      # a partial release is a deliberate, visible act. Bump the rest (or use
-      # release.yml) to restore lockstep.
+      # a partial release is a deliberate, visible act. Bump the rest to
+      # restore lockstep.
       - name: Verify version references
         run: pnpm run check:versions
 
@@ -323,7 +328,9 @@ jobs:
         run: |
           # Build the tag from the VALIDATED, core-first package list, not the
           # raw input. The raw string keeps user spacing and order, so
-          # "gestures, core" produced a label no other tool recognises.
+          # "gestures, core" produced a label no other tool recognises. The
+          # compare links in the CHANGELOG footers have this shape too, so do
+          # not switch the tag to `v<version>`.
           TAG="${PACKAGES// /+}@$VERSION"
 
           git add pnpm-lock.yaml

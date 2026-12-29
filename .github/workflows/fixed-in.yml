@@ -2,7 +2,7 @@ name: Fixed in
 
 on:
   workflow_run:
-    workflows: [Release, Release (Manual)]
+    workflows: [Release (Manual)]
     types: [completed]
   workflow_dispatch:
     inputs:

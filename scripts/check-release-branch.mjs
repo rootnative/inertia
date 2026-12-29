@@ -9,7 +9,7 @@
  * `latest` back. npm rejects a dist-tag that reads as a semver range, so the
  * tag starts with a word: `release-0.1.x`.
  *
- * Both release workflows run this script after the version bump.
+ * The release workflow runs this script after the version bump.
  *
  * Usage:
  *   node scripts/check-release-branch.mjs --version 0.1.3 --dist-tag latest \
