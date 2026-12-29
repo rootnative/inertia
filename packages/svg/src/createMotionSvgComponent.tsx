@@ -18,6 +18,7 @@ import {
 import { startAnimation } from './startAnimation'
 import { SVG_NONE, animatableColor } from './svgColor'
 import { useEntranceMarker, type DataSet } from './useEntranceMarker'
+import { useStaticSync } from './useStaticSync'
 
 const NO_ANIMATION: TransitionConfig = { type: 'no-animation' }
 
@@ -302,6 +303,32 @@ export function createMotionSvgComponent<
         svs.push(useSharedValue<number>(arraySeedOf(k, i)))
       }
       arraySvs[k] = svs
+    }
+
+    const isDriven = (k: string) =>
+      seed?.[k] !== undefined || anim?.[k] !== undefined
+    for (const k of numericKeys) {
+      const value = statics[k] as number | undefined
+      // eslint-disable-next-line react-hooks/rules-of-hooks
+      useStaticSync(value, isDriven(k), () => {
+        numericSvs[k]!.value = value as number
+      })
+    }
+    for (const k of colorKeys) {
+      const value = statics[k] as string | undefined
+      // eslint-disable-next-line react-hooks/rules-of-hooks
+      useStaticSync(value, isDriven(k), () => {
+        colorSvs[k]!.value = animatableColor(value as string)
+      })
+    }
+    for (const k of arrayKeys) {
+      const value = statics[k] as readonly number[] | undefined
+      // eslint-disable-next-line react-hooks/rules-of-hooks
+      useStaticSync(value?.join(','), isDriven(k), () => {
+        arraySvs[k]!.forEach((sv, i) => {
+          sv.value = arraySeedOf(k, i)
+        })
+      })
     }
 
     if (__DEV__) {

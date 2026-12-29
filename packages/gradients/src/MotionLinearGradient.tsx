@@ -21,6 +21,7 @@ import {
 } from '@rootnative/inertia'
 import { nativeGradientView } from './nativeGradientView'
 import { startAnimation } from './startAnimation'
+import { useStaticSync } from './useStaticSync'
 import type {
   GradientPoint,
   LinearGradientAnimate,
@@ -228,6 +229,27 @@ export function MotionLinearGradient(props: MotionLinearGradientProps) {
     // eslint-disable-next-line react-hooks/rules-of-hooks
     locationSvs.push(useSharedValue<number>(seedLocations?.[i] ?? 0))
   }
+
+  const isDriven = (key: keyof LinearGradientAnimate) =>
+    seedSource?.[key] !== undefined || animate?.[key] !== undefined
+  useStaticSync(colors.join('|'), isDriven('colors'), () => {
+    colorSvs.forEach((sv, i) => {
+      sv.value = colors[i] ?? ''
+    })
+  })
+  useStaticSync(`${start.x},${start.y}`, isDriven('start'), () => {
+    startX.value = start.x
+    startY.value = start.y
+  })
+  useStaticSync(`${end.x},${end.y}`, isDriven('end'), () => {
+    endX.value = end.x
+    endY.value = end.y
+  })
+  useStaticSync(locations?.join('|'), isDriven('locations'), () => {
+    locationSvs.forEach((sv, i) => {
+      sv.value = locations?.[i] ?? 0
+    })
+  })
 
   const reduce = useShouldReduceMotion()
   const reducedLastRunRef = useRef(false)

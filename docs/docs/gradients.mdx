@@ -46,6 +46,8 @@ function Hero() {
 
 The static `colors` prop is required. It sets the visual on the first render and **locks the slot count** for the lifetime of the component. To resize the gradient (for example, from 2 stops to 3 stops), remount it with `key={...}`. The component throws in dev if `colors.length` changes between renders.
 
+The static `colors`, `start`, `end` and `locations` can change after mount, for example after a theme change. The gradient shows the new values at once, with no animation. When `initial` or `animate` sets a key one time, the animation owns it from then on, and a change of the static prop has no effect.
+
 ## Animatable props
 
 | Key         | Shape                      | Notes                                                                                                                         |

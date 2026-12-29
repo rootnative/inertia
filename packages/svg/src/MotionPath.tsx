@@ -18,6 +18,7 @@ import {
 import { startAnimation } from './startAnimation'
 import { animatableColor } from './svgColor'
 import { useEntranceMarker, type DataSet } from './useEntranceMarker'
+import { useStaticSync } from './useStaticSync'
 import {
   diffTemplate,
   flattenParams,
@@ -244,16 +245,16 @@ export function MotionPath(props: MotionPathProps) {
   // The JS thread owns the mask and writes it whole, so two effects in one
   // commit can't lose a bit in a read-modify-write of the shared value.
   const engagedRef = useRef<number | null>(null)
+  const statics = {
+    fill,
+    stroke,
+    strokeWidth,
+    strokeOpacity,
+    fillOpacity,
+    opacity,
+    strokeDashoffset,
+  }
   if (engagedRef.current === null) {
-    const statics = {
-      fill,
-      stroke,
-      strokeWidth,
-      strokeOpacity,
-      fillOpacity,
-      opacity,
-      strokeDashoffset,
-    }
     let mask = 0
     for (const k of ENGAGE_KEYS) {
       if (
@@ -272,6 +273,32 @@ export function MotionPath(props: MotionPathProps) {
     if (mask & ENGAGE_BIT[key]) return
     engagedRef.current = mask | ENGAGE_BIT[key]
     engagedSv.value = engagedRef.current
+  }
+
+  const isDriven = (key: 'd' | EngageKey) =>
+    seedSource?.[key] !== undefined || animate?.[key] !== undefined
+  useStaticSync(d, isDriven('d'), () => {
+    const segments = parsePathD(d)
+    if (diffTemplate(template, templateOf(segments))) return
+    flattenParams(segments).forEach((param, i) => {
+      paramSvs[i]!.value = param
+    })
+  })
+  const scalarSvs = {
+    fill: fillSv,
+    stroke: strokeSv,
+    strokeWidth: strokeWidthSv,
+    strokeOpacity: strokeOpacitySv,
+    fillOpacity: fillOpacitySv,
+    opacity: opacitySv,
+    strokeDashoffset: strokeDashoffsetSv,
+  }
+  for (const key of ENGAGE_KEYS) {
+    // eslint-disable-next-line react-hooks/rules-of-hooks
+    useStaticSync(statics[key], isDriven(key), () => {
+      // With no driver, the seed of the key is its static prop.
+      scalarSvs[key].value = seeds[key] as never
+    })
   }
 
   const reduce = useShouldReduceMotion()

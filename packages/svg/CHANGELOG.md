@@ -6,6 +6,10 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+### Fixed
+
+- **A static prop that changes after mount shows its new value.** `MotionPath`, the shapes and each component of `createMotionSvgComponent` kept the value of the first render for a static prop such as `cx`, `fill` or `d`. Now the component shows the new value at once, with no animation. A prop that `initial` or `animate` set one time stays with the animation, as in the core primitives.
+
 ## [0.1.5] - 2026-12-24
 
 ### Changed

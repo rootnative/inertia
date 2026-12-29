@@ -154,6 +154,12 @@ Pass `initial` to override the values of the mount frame, so the component start
 
 If you pass `initial.d`, its template must match the static `d`, the same rule as for `animate.d`.
 
+## Static props that change {#static-props}
+
+A static prop can change after mount, for example `fill` after a theme change. The component shows the new value at once, with no animation. This applies to `MotionPath`, the shapes, and each component that `createMotionSvgComponent` makes.
+
+When `initial` or `animate` sets a prop one time, the animation owns it from then on, and a change of the static prop has no effect. A static prop that you remove after mount keeps its last value.
+
 ## Reduced motion
 
 `MotionPath` follows [`<MotionConfig reducedMotion>`](https://rootnative.org/inertia/motion-config/) the same as the core primitives. When the reduce-motion setting of the OS is on, or you pass `reducedMotion="always"`, a transition resolves as a direct assignment instead of `withSpring` or `withTiming`. When reduced motion turns off again, an endless loop starts again from its first frame: `initial`, or the static props when there is no `initial`.
