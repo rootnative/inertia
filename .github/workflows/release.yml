@@ -196,24 +196,31 @@ jobs:
           echo "packages=$PUBLIC_PKGS" >> "$GITHUB_OUTPUT"
           echo "Discovered public packages: $PUBLIC_PKGS"
 
+      # A script reads an input from `env`, never from an expression in its own
+      # text. The runner puts the value of an expression in the script before
+      # the shell starts, so a quote or a `$(...)` in it would run as code.
       - name: Bump versions
         id: version
+        env:
+          PACKAGES: ${{ steps.packages.outputs.packages }}
+          BUMP: ${{ inputs.version }}
+          PREID: ${{ inputs.preid }}
         run: |
-          VERSION_ARGS="${{ inputs.version }}"
-          if [[ "$VERSION_ARGS" == pre* ]]; then
-            VERSION_ARGS="$VERSION_ARGS --preid ${{ inputs.preid }}"
+          VERSION_ARGS=("$BUMP")
+          if [[ "$BUMP" == pre* ]]; then
+            VERSION_ARGS+=(--preid "$PREID")
           fi
 
           NEW_VERSION=""
-          for PKG_DIR in ${{ steps.packages.outputs.packages }}; do
-            (cd "packages/$PKG_DIR" && npm version $VERSION_ARGS --no-git-tag-version)
+          for PKG_DIR in $PACKAGES; do
+            (cd "packages/$PKG_DIR" && npm version "${VERSION_ARGS[@]}" --no-git-tag-version)
             if [ -z "$NEW_VERSION" ]; then
               NEW_VERSION=$(node -p "require('./packages/$PKG_DIR/package.json').version")
             fi
           done
 
           # Update @rootnative/inertia peer dep in any package that references it
-          for PKG_DIR in ${{ steps.packages.outputs.packages }}; do
+          for PKG_DIR in $PACKAGES; do
             node -e "
               const fs = require('fs');
               const pkgPath = 'packages/$PKG_DIR/package.json';
@@ -264,13 +271,15 @@ jobs:
         run: pnpm run check:versions
 
       - name: Commit and tag
+        env:
+          PACKAGES: ${{ steps.packages.outputs.packages }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           # Tag the whole lockstep release under one `+`-joined label, matching
           # every tag already in git history and the compare links generated
           # into the CHANGELOG footers. Do not switch this to `v<version>` —
           # release-manual.yml and check-versions.mjs both build the same shape.
-          PKGS_LABEL=$(echo "${{ steps.packages.outputs.packages }}" | tr ' ' '+')
-          TAG="${PKGS_LABEL}@${{ steps.version.outputs.version }}"
+          TAG="${PACKAGES// /+}@$VERSION"
 
           git add pnpm-lock.yaml
           git add packages/*/llms.txt docs/static/llms-full.txt
@@ -279,7 +288,7 @@ jobs:
           # the push. `packages/*/README.md` is in the list because the core
           # README carries a status line (it ships as the npm package page).
           git add packages/*/CHANGELOG.md packages/*/README.md README.md docs/docs/index.mdx
-          for PKG_DIR in ${{ steps.packages.outputs.packages }}; do
+          for PKG_DIR in $PACKAGES; do
             git add "packages/$PKG_DIR/package.json"
           done
           # Nothing may be staged: if the bump commit already carried the
@@ -301,10 +310,11 @@ jobs:
           BRANCH: ${{ steps.target.outputs.branch }}
         run: |
           git push origin "HEAD:refs/heads/$BRANCH"
-          git push origin "${{ env.tag }}"
+          git push origin "$tag"
 
       - name: Publish packages
         env:
+          PACKAGES: ${{ steps.packages.outputs.packages }}
           DIST_TAG: ${{ steps.target.outputs.dist_tag }}
         run: |
           # Publish core first (other packages may depend on @rootnative/inertia)
@@ -314,7 +324,7 @@ jobs:
           fi
 
           # Publish remaining packages
-          for PKG_DIR in ${{ steps.packages.outputs.packages }}; do
+          for PKG_DIR in $PACKAGES; do
             if [ "$PKG_DIR" = "core" ]; then continue; fi
             PKG_NAME=$(node -p "require('./packages/$PKG_DIR/package.json').name")
             echo "Publishing $PKG_NAME..."
@@ -324,8 +334,7 @@ jobs:
 
       - name: Create GitHub Release
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          TAG="${{ env.tag }}"
+          TAG="$tag"
           PRERELEASE_FLAG=""
           # A backport from a release branch is a stable release, but not
           # the latest release of the repository.
@@ -345,12 +354,14 @@ jobs:
           # The notes are the CHANGELOG section of this version. A version
           # with no section, such as a prerelease, gets the notes that GitHub
           # writes.
-          if node scripts/release-notes.mjs "$VERSION" ${{ steps.packages.outputs.packages }} > "$RUNNER_TEMP/release-notes.md"; then
+          if node scripts/release-notes.mjs "$VERSION" $PACKAGES > "$RUNNER_TEMP/release-notes.md"; then
             gh release create "$TAG" --title "$VERSION" --target "$BRANCH" --notes-file "$RUNNER_TEMP/release-notes.md" $PRERELEASE_FLAG
           else
             gh release create "$TAG" --title "$VERSION" --target "$BRANCH" --generate-notes $PRERELEASE_FLAG $NOTES_START
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGES: ${{ steps.packages.outputs.packages }}
+          VERSION: ${{ steps.version.outputs.version }}
           BRANCH: ${{ steps.target.outputs.branch }}
           DIST_TAG: ${{ steps.target.outputs.dist_tag }}

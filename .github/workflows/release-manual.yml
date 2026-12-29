@@ -162,17 +162,25 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      # A script reads an input from `env`, never from an expression in its own
+      # text. The runner puts the value of an expression in the script before
+      # the shell starts, so a quote or a `$(...)` in it would run as code.
       - name: Validate inputs
+        env:
+          BUMP: ${{ inputs.version }}
+          CUSTOM_VERSION: ${{ inputs.custom_version }}
         run: |
-          if [ -z "${{ inputs.custom_version }}" ] && [ "${{ inputs.version }}" = "skip" ]; then
+          if [ -z "$CUSTOM_VERSION" ] && [ "$BUMP" = "skip" ]; then
             echo "::error::Either set a custom_version or select a version bump type."
             exit 1
           fi
 
       - name: Validate packages exist and are public
         id: packages
+        env:
+          PACKAGES_INPUT: ${{ inputs.packages }}
         run: |
-          IFS=',' read -ra PKGS <<< "${{ inputs.packages }}"
+          IFS=',' read -ra PKGS <<< "$PACKAGES_INPUT"
           CORE=""
           REST=""
           for PKG in "${PKGS[@]}"; do
@@ -220,11 +228,15 @@ jobs:
 
       - name: Bump versions
         id: version
+        env:
+          PACKAGES: ${{ steps.packages.outputs.packages }}
+          BUMP: ${{ inputs.version }}
+          CUSTOM_VERSION: ${{ inputs.custom_version }}
+          PREID: ${{ inputs.preid }}
         run: |
-          CUSTOM_VERSION="${{ inputs.custom_version }}"
           NEW_VERSION=""
 
-          for PKG_DIR in ${{ steps.packages.outputs.packages }}; do
+          for PKG_DIR in $PACKAGES; do
             if [ -n "$CUSTOM_VERSION" ]; then
               # `--allow-same-version` because the CHANGELOG entry and the
               # version bump are prepared in one commit before the release is
@@ -233,24 +245,24 @@ jobs:
               (cd "packages/$PKG_DIR" && npm version "$CUSTOM_VERSION" --no-git-tag-version --allow-same-version)
               NEW_VERSION="$CUSTOM_VERSION"
             else
-              VERSION_ARGS="${{ inputs.version }}"
-              if [[ "$VERSION_ARGS" == pre* ]]; then
-                VERSION_ARGS="$VERSION_ARGS --preid ${{ inputs.preid }}"
+              VERSION_ARGS=("$BUMP")
+              if [[ "$BUMP" == pre* ]]; then
+                VERSION_ARGS+=(--preid "$PREID")
               fi
-              (cd "packages/$PKG_DIR" && npm version $VERSION_ARGS --no-git-tag-version)
+              (cd "packages/$PKG_DIR" && npm version "${VERSION_ARGS[@]}" --no-git-tag-version)
               NEW_VERSION=$(node -p "require('./packages/$PKG_DIR/package.json').version")
             fi
           done
 
           # Update @rootnative/inertia peer dep in selected packages if core was bumped
           CORE_BUMPED=false
-          for PKG_DIR in ${{ steps.packages.outputs.packages }}; do
+          for PKG_DIR in $PACKAGES; do
             if [ "$PKG_DIR" = "core" ]; then CORE_BUMPED=true; break; fi
           done
 
           if [ "$CORE_BUMPED" = true ]; then
             CORE_VERSION=$(node -p "require('./packages/core/package.json').version")
-            for PKG_DIR in ${{ steps.packages.outputs.packages }}; do
+            for PKG_DIR in $PACKAGES; do
               node -e "
                 const fs = require('fs');
                 const pkgPath = 'packages/$PKG_DIR/package.json';
@@ -305,12 +317,14 @@ jobs:
         run: pnpm run check:versions
 
       - name: Commit and tag
+        env:
+          PACKAGES: ${{ steps.packages.outputs.packages }}
+          VERSION: ${{ steps.version.outputs.version }}
         run: |
           # Build the tag from the VALIDATED, core-first package list, not the
           # raw input. The raw string keeps user spacing and order, so
           # "gestures, core" produced a label no other tool recognises.
-          PKGS_LABEL=$(echo "${{ steps.packages.outputs.packages }}" | tr ' ' '+')
-          TAG="${PKGS_LABEL}@${{ steps.version.outputs.version }}"
+          TAG="${PACKAGES// /+}@$VERSION"
 
           git add pnpm-lock.yaml
           git add packages/*/llms.txt docs/static/llms-full.txt
@@ -319,7 +333,7 @@ jobs:
           # the push. `packages/*/README.md` is in the list because the core
           # README carries a status line (it ships as the npm package page).
           git add packages/*/CHANGELOG.md packages/*/README.md README.md docs/docs/index.mdx
-          for PKG_DIR in ${{ steps.packages.outputs.packages }}; do
+          for PKG_DIR in $PACKAGES; do
             git add "packages/$PKG_DIR/package.json"
           done
           # Nothing may be staged: if the bump commit already carried the
@@ -341,14 +355,15 @@ jobs:
           BRANCH: ${{ steps.target.outputs.branch }}
         run: |
           git push origin "HEAD:refs/heads/$BRANCH"
-          git push origin "${{ env.tag }}"
+          git push origin "$tag"
 
       - name: Publish packages
         env:
+          PACKAGES: ${{ steps.packages.outputs.packages }}
           DIST_TAG: ${{ steps.target.outputs.dist_tag }}
         run: |
           # Publish core first if included (other packages may depend on @rootnative/inertia)
-          for PKG_DIR in ${{ steps.packages.outputs.packages }}; do
+          for PKG_DIR in $PACKAGES; do
             if [ "$PKG_DIR" = "core" ]; then
               echo "Publishing @rootnative/inertia..."
               (cd packages/core && pnpm publish --provenance --access public --tag "$DIST_TAG" --no-git-checks)
@@ -357,7 +372,7 @@ jobs:
           done
 
           # Publish remaining packages
-          for PKG_DIR in ${{ steps.packages.outputs.packages }}; do
+          for PKG_DIR in $PACKAGES; do
             if [ "$PKG_DIR" = "core" ]; then continue; fi
             PKG_NAME=$(node -p "require('./packages/$PKG_DIR/package.json').name")
             echo "Publishing $PKG_NAME..."
@@ -367,8 +382,7 @@ jobs:
 
       - name: Create GitHub Release
         run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          TAG="${{ env.tag }}"
+          TAG="$tag"
           PRERELEASE_FLAG=""
           # A backport from a release branch is a stable release, but not
           # the latest release of the repository.
@@ -388,12 +402,14 @@ jobs:
           # The notes are the CHANGELOG section of this version. A version
           # with no section, such as a prerelease, gets the notes that GitHub
           # writes.
-          if node scripts/release-notes.mjs "$VERSION" ${{ steps.packages.outputs.packages }} > "$RUNNER_TEMP/release-notes.md"; then
+          if node scripts/release-notes.mjs "$VERSION" $PACKAGES > "$RUNNER_TEMP/release-notes.md"; then
             gh release create "$TAG" --title "$VERSION" --target "$BRANCH" --notes-file "$RUNNER_TEMP/release-notes.md" $PRERELEASE_FLAG
           else
             gh release create "$TAG" --title "$VERSION" --target "$BRANCH" --generate-notes $PRERELEASE_FLAG $NOTES_START
           fi
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PACKAGES: ${{ steps.packages.outputs.packages }}
+          VERSION: ${{ steps.version.outputs.version }}
           BRANCH: ${{ steps.target.outputs.branch }}
           DIST_TAG: ${{ steps.target.outputs.dist_tag }}
