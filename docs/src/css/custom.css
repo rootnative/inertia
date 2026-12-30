@@ -1,3 +1,27 @@
+/* Inter comes from Google Fonts with `display=swap`. Until it loads, the
+   text shows in this face: Arial, scaled to the width of Inter, so the lines
+   break at the same words and the page does not jump. The numbers are
+   measured: Inter is 106.68% of the width of Arial, and 102.35% in bold. */
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 100 500;
+  src: local('Arial');
+  size-adjust: 106.68%;
+  ascent-override: 90.81%;
+  descent-override: 22.61%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 501 900;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 102.35%;
+  ascent-override: 94.65%;
+  descent-override: 23.57%;
+  line-gap-override: 0%;
+}
+
 :root {
   --ifm-color-primary: #0a0a0a;
   --ifm-color-primary-dark: #0a0a0a;
@@ -8,8 +32,8 @@
   --ifm-color-primary-lightest: #404040;
 
   --ifm-font-family-base:
-    'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif;
+    'Inter', 'Inter Fallback', system-ui, -apple-system, BlinkMacSystemFont,
+    'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   --ifm-font-family-monospace:
     'JetBrains Mono', ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas,
     'Liberation Mono', monospace;
