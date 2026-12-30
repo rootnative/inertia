@@ -6,6 +6,7 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 
 ### Fixed
 
+- **`useHideOnScroll` no longer returns `NaN` when `distance` is 0 and the offset does not move.** During an overscroll bounce at the end, `delta` is 0 and the hook divided 0 by 0. It now keeps the progress it had before the division, so a bar stays hidden through the bounce and comes back only on a real scroll up.
 - **`useGesture` and `useGestureLayer` use a `transition` that changes.** The handlers kept the transition of the first render, also after a new `transition` or a new set of named transitions on `<MotionConfig>`. Now each press, hover and focus reads the current one. The handlers keep their identity.
 
 ## [0.1.5] - 2026-12-24
