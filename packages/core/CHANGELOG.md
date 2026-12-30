@@ -6,6 +6,7 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
 
 ### Fixed
 
+- **`<Presence>` keeps two lists with the same keys apart.** React asks a key to be unique only within its own list, while `<Presence>` kept every child under one key, so two sibling lists that numbered their children the same way collided and the earlier list did not render. Children are now namespaced by the list they come from.
 - **`useGesture` and `useGestureLayer` use a `transition` that changes.** The handlers kept the transition of the first render, also after a new `transition` or a new set of named transitions on `<MotionConfig>`. Now each press, hover and focus reads the current one. The handlers keep their identity.
 
 ## [0.1.5] - 2026-12-24
