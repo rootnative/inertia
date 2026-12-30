@@ -170,9 +170,24 @@ export function Presence({
   mode = 'sync',
 }: PresenceProps) {
   const incoming = useMemo(() => {
+    // React asks a key to be unique only within its own list, while the maps
+    // below key every child of `<Presence>` together: two sibling lists that
+    // number their children the same way collided, and the later list won
+    // each key. `Children.toArray` writes the list a child came from into
+    // its key (`.0:$1`), so those keys are unique again, and these are the
+    // elements that render.
+    //
+    // The keyless warning still reads the children as they were written:
+    // `toArray` hands a key to a child that has none, so it cannot tell one
+    // from the other. `forEach` also visits `null` and `false`, which
+    // `toArray` leaves out, so only the valid elements of each line the two
+    // up.
+    const namespaced = Children.toArray(children).filter(isValidElement)
     const out: ReactElement[] = []
+    let index = 0
     Children.forEach(children, (child) => {
       if (!isValidElement(child)) return
+      const element = namespaced[index++]
       if (child.key === null) {
         warnOnce(
           'presence-keyless-child',
@@ -180,7 +195,7 @@ export function Presence({
         )
         return
       }
-      out.push(child)
+      if (element) out.push(element)
     })
     return out
   }, [children])
