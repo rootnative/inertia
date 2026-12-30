@@ -108,10 +108,13 @@ export function useHideOnScroll(
         progress.value = 0
         return
       }
-      progress.value = Math.min(
-        1,
-        Math.max(0, progress.value + delta / distance),
-      )
+      // A `distance` of 0 or less leaves no scroll length to divide by, and
+      // 0 / 0 is NaN, which would stick in the progress from then on. Move
+      // the whole way at once instead, the limit a vanishing distance
+      // approaches, and hold the progress still while the offset does not
+      // move.
+      const step = distance > 0 ? delta / distance : Math.sign(delta)
+      progress.value = Math.min(1, Math.max(0, progress.value + step))
     },
   )
 

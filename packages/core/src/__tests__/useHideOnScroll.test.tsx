@@ -125,6 +125,14 @@ describe('useHideOnScroll', () => {
     expect(probe.progress!.value).toBeCloseTo(0.75)
   })
 
+  it('moves the whole way at once when distance is 0', () => {
+    const { probe, scrollTo } = mount(0)
+    scrollTo(10)
+    expect(probe.progress!.value).toBe(1)
+    scrollTo(5)
+    expect(probe.progress!.value).toBe(0)
+  })
+
   it('clamps at 1 on a long scroll down', () => {
     const { probe, scrollTo } = mount(80)
     scrollTo(500)
