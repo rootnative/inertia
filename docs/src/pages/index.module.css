@@ -254,8 +254,13 @@
   position: relative;
   width: calc(var(--frame-w) * 1px);
   height: calc(var(--frame-h) * 1px);
-  padding: calc(var(--bezel) * 1px);
+  /* One declaration for each side, no `padding` shorthand: a session replay
+     reads the rule from the CSSOM, and a shorthand with `var()` under a
+     longhand comes back with three empty sides. */
   padding-top: calc((var(--bezel) + var(--status-h)) * 1px);
+  padding-right: calc(var(--bezel) * 1px);
+  padding-bottom: calc(var(--bezel) * 1px);
+  padding-left: calc(var(--bezel) * 1px);
   border-radius: 44px;
   background: #101012;
   box-shadow:
