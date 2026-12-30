@@ -64,6 +64,10 @@ html[data-theme='dark'] {
   --ifm-color-primary-light: #fff;
   --ifm-color-primary-lighter: #fff;
   --ifm-color-primary-lightest: #fff;
+
+  /* The search plugin paints the selected result with the primary colour
+     and writes white text on it. The dark primary is near white. */
+  --search-local-hit-active-color: #0a0a0a;
   --ifm-background-color: #0a0a0a;
   --ifm-background-surface-color: #0f0f0f;
   --ifm-navbar-background-color: hsla(0, 0%, 4%, 0.7);
