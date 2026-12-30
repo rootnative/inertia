@@ -133,6 +133,15 @@ describe('useHideOnScroll', () => {
     expect(probe.progress!.value).toBe(1)
   })
 
+  it('keeps progress through a bottom bounce when distance is zero', () => {
+    const { probe, scrollTo } = mount(0, 400)
+    const progress = [200, 400, 430, 400, 300, 0].map((offset) => {
+      scrollTo(offset)
+      return probe.progress!.value
+    })
+    expect(progress).toEqual([1, 1, 1, 1, 0, 0])
+  })
+
   it('falls with a scroll up from anywhere, not only from the top', () => {
     const { probe, scrollTo } = mount(80)
     scrollTo(500)
