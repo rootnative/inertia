@@ -1,0 +1,49 @@
+diff --git a/packages/core/CHANGELOG.md b/packages/core/CHANGELOG.md
+index 4d60829..b39ee0b 100644
+--- a/packages/core/CHANGELOG.md
++++ b/packages/core/CHANGELOG.md
+@@ -6,6 +6,7 @@ All notable changes to `@rootnative/inertia` are documented here. The format fol
+ 
+ ### Fixed
+ 
++- **`useHideOnScroll` no longer returns `NaN` when `distance` is 0 and the offset does not move.** During an overscroll bounce at the end, `delta` is 0 and the hook divided 0 by 0. It now keeps the progress it had before the division, so a bar stays hidden through the bounce and comes back only on a real scroll up.
+ - **`useGesture` and `useGestureLayer` use a `transition` that changes.** The handlers kept the transition of the first render, also after a new `transition` or a new set of named transitions on `<MotionConfig>`. Now each press, hover and focus reads the current one. The handlers keep their identity.
+ 
+ ## [0.1.5] - 2026-12-24
+diff --git a/packages/core/src/__tests__/useHideOnScroll.test.tsx b/packages/core/src/__tests__/useHideOnScroll.test.tsx
+index b24bd5e..bba9732 100644
+--- a/packages/core/src/__tests__/useHideOnScroll.test.tsx
++++ b/packages/core/src/__tests__/useHideOnScroll.test.tsx
+@@ -163,6 +163,22 @@ describe('useHideOnScroll', () => {
+     expect(probe.progress!.value).toBeCloseTo(0.5)
+   })
+ 
++  it('keeps the progress when the distance is 0 and the offset does not move', () => {
++    const { probe, scrollTo } = mount(0, 400)
++    scrollTo(200)
++    expect(probe.progress!.value).toBe(1)
++    scrollTo(400)
++    expect(probe.progress!.value).toBe(1)
++    scrollTo(430)
++    expect(probe.progress!.value).toBe(1)
++    scrollTo(400)
++    expect(probe.progress!.value).toBe(1)
++    scrollTo(300)
++    expect(probe.progress!.value).toBe(0)
++    scrollTo(0)
++    expect(probe.progress!.value).toBe(0)
++  })
++
+   it('reads the end of the content from a useScroll offset', () => {
+     const { probe, scrollTo } = mountScroll()
+     scrollTo(400)
+@@ -108,6 +108,9 @@ export function useHideOnScroll(
+         progress.value = 0
+         return
+       }
++      // A distance of 0 gives 0 / 0 when the offset does not move, for
++      // example during the bounce at the end. Keep the progress as it is.
++      if (delta === 0) return
+       progress.value = Math.min(
+         1,
+         Math.max(0, progress.value + delta / distance),
