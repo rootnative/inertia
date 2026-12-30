@@ -1,0 +1,25 @@
+name: apply-patch
+on: push
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: fix/hide-on-scroll-zero-distance
+      - run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          path = Path('packages/core/CHANGELOG.md')
+          text = path.read_text(encoding='utf-8')
+          line = '- **`useHideOnScroll` no longer returns `NaN` when `distance` is 0 and the offset does not move.** During an overscroll bounce at the end, `delta` is 0 and the hook divided 0 by 0. It now keeps the progress it had before the division, so a bar stays hidden through the bounce and comes back only on a real scroll up.'
+          if line not in text:
+              path.write_text(text.replace('### Fixed\n\n', '### Fixed\n\n' + line + '\n', 1), encoding='utf-8')
+          PY
+          rm -f changes.patch
+          rm .github/workflows/apply-patch.yml
+          git add -A
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Keep progress defined when useHideOnScroll distance is 0"
+          git push

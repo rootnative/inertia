@@ -163,6 +163,22 @@ describe('useHideOnScroll', () => {
     expect(probe.progress!.value).toBeCloseTo(0.5)
   })
 
+  it('keeps the progress when the distance is 0 and the offset does not move', () => {
+    const { probe, scrollTo } = mount(0, 400)
+    scrollTo(200)
+    expect(probe.progress!.value).toBe(1)
+    scrollTo(400)
+    expect(probe.progress!.value).toBe(1)
+    scrollTo(430)
+    expect(probe.progress!.value).toBe(1)
+    scrollTo(400)
+    expect(probe.progress!.value).toBe(1)
+    scrollTo(300)
+    expect(probe.progress!.value).toBe(0)
+    scrollTo(0)
+    expect(probe.progress!.value).toBe(0)
+  })
+
   it('reads the end of the content from a useScroll offset', () => {
     const { probe, scrollTo } = mountScroll()
     scrollTo(400)
