@@ -244,9 +244,18 @@ article table tr:last-child td {
 }
 
 /* Navbar */
-.navbar {
+/* On .navbar itself, the blur makes the phone menu only as tall as the bar. */
+.navbar::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
   backdrop-filter: saturate(180%) blur(10px);
   -webkit-backdrop-filter: saturate(180%) blur(10px);
+}
+
+.navbar-sidebar {
+  background-color: var(--ifm-background-color);
 }
 
 .navbar__title {
