@@ -14,11 +14,23 @@
 
 @font-face {
   font-family: 'Inter Fallback';
-  font-weight: 501 900;
+  font-weight: 501 700;
   src: local('Arial Bold'), local('Arial-BoldMT');
   size-adjust: 102.35%;
   ascent-override: 94.65%;
   descent-override: 23.57%;
+  line-gap-override: 0%;
+}
+
+/* The hero title is extra bold. At 105% it breaks into the same lines as
+   Inter on a phone; at the bold value it needs one line less. */
+@font-face {
+  font-family: 'Inter Fallback';
+  font-weight: 701 900;
+  src: local('Arial Bold'), local('Arial-BoldMT');
+  size-adjust: 105%;
+  ascent-override: 92.26%;
+  descent-override: 22.97%;
   line-gap-override: 0%;
 }
 

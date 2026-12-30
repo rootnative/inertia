@@ -108,7 +108,9 @@
   letter-spacing: -0.04em;
   line-height: 1.05;
   margin: 0 0 1.25rem;
-  max-width: 16ch;
+  /* `em`, not `ch`: the width of `ch` changes when the web font loads. This
+     is 16ch of Inter. */
+  max-width: 11.07em;
 }
 
 .heroTagline {
@@ -116,7 +118,8 @@
   font-size: 1.15rem;
   line-height: 1.6;
   margin-bottom: 2rem;
-  max-width: 52ch;
+  /* 52ch of Inter, in `em` for the same reason as the title. */
+  max-width: 32.8em;
 }
 
 .inlineCode {
