@@ -108,6 +108,7 @@ export function useHideOnScroll(
         progress.value = 0
         return
       }
+      if (delta === 0) return
       progress.value = Math.min(
         1,
         Math.max(0, progress.value + delta / distance),
