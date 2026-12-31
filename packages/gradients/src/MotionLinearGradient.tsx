@@ -4,12 +4,15 @@ import {
   Platform,
   StyleSheet,
   View,
+  type LayoutChangeEvent,
   type StyleProp,
+  type ViewProps,
   type ViewStyle,
 } from 'react-native'
 import Animated, {
   processColor,
   useAnimatedProps,
+  useAnimatedStyle,
   useSharedValue,
   type SharedValue,
 } from 'react-native-reanimated'
@@ -79,6 +82,77 @@ function borderRadiiOf(style: StyleProp<ViewStyle>) {
     bottomLeft,
     bottomLeft,
   ]
+}
+
+// On the web, the expo-linear-gradient component is a function component.
+// Reanimated cannot write animated props to it: it has no `setNativeProps`
+// and no style, so each frame throws and the gradient keeps its first
+// colours. The web host below draws the gradient itself, as a CSS
+// `background-image` in an animated style, which Reanimated can write.
+const DRAWS_CSS_GRADIENT = Platform.OS === 'web'
+
+interface WebGradientProps extends ViewProps {
+  colorSvs: SharedValue<string>[]
+  locationSvs: SharedValue<number>[]
+  hasLocations: boolean
+  startX: SharedValue<number>
+  startY: SharedValue<number>
+  endX: SharedValue<number>
+  endY: SharedValue<number>
+}
+
+function WebGradient({
+  colorSvs,
+  locationSvs,
+  hasLocations,
+  startX,
+  startY,
+  endX,
+  endY,
+  style,
+  onLayout,
+  ...viewProps
+}: WebGradientProps) {
+  // The angle of a CSS gradient depends on the size of the box, as in the
+  // web view of expo-linear-gradient. 1 by 1 is its size before the layout.
+  const width = useSharedValue(1)
+  const height = useSharedValue(1)
+
+  const gradientStyle = useAnimatedStyle(() => {
+    'worklet'
+    const stops = new Array<string>(colorSvs.length)
+    for (let i = 0; i < colorSvs.length; i++) {
+      const color = colorSvs[i]!.value
+      if (hasLocations) {
+        const location = Math.max(0, Math.min(1, locationSvs[i]!.value))
+        stops[i] = `${color} ${location * 100}%`
+      } else {
+        stops[i] = color
+      }
+    }
+    const px = (endX.value - startX.value) * width.value
+    const py = (endY.value - startY.value) * height.value
+    const angle = 90 + (Math.atan2(py, px) * 180) / Math.PI
+    // `backgroundImage` is a web style. React Native's `ViewStyle` has no
+    // key for it.
+    return {
+      backgroundImage: `linear-gradient(${angle}deg, ${stops.join(', ')})`,
+    } as ViewStyle
+  })
+
+  const handleLayout = (event: LayoutChangeEvent) => {
+    width.value = event.nativeEvent.layout.width
+    height.value = event.nativeEvent.layout.height
+    onLayout?.(event)
+  }
+
+  return (
+    <Animated.View
+      {...viewProps}
+      onLayout={handleLayout}
+      style={[style, gradientStyle]}
+    />
+  )
 }
 
 const NO_ANIMATION: TransitionConfig = { type: 'no-animation' }
@@ -355,6 +429,23 @@ export function MotionLinearGradient(props: MotionLinearGradientProps) {
     }
     return out
   })
+
+  if (DRAWS_CSS_GRADIENT) {
+    // `dither` is an Android option of the native view.
+    const { dither: _dither, ...viewProps } = rest
+    return (
+      <WebGradient
+        {...viewProps}
+        colorSvs={colorSvs}
+        locationSvs={locationSvs}
+        hasLocations={hasLocations}
+        startX={startX}
+        startY={startY}
+        endX={endX}
+        endY={endY}
+      />
+    )
+  }
 
   if (AnimatedNativeLinearGradient) {
     const { style, children, dither, ...viewProps } = rest

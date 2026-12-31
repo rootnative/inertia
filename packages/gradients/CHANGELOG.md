@@ -9,6 +9,7 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 ### Fixed
 
 - **A static `colors`, `start`, `end` or `locations` that changes after mount shows its new value.** `MotionLinearGradient` kept the values of the first render, so a gradient with theme colors ignored a theme change. Now it shows the new values at once, with no animation. A key that `initial` or `animate` set one time stays with the animation, as in the core primitives.
+- **`MotionLinearGradient` animates on the web.** On the web the gradient kept the colors of its first render, and each frame of an animation threw `Cannot read properties of undefined (reading 'setAttribute')`. Reanimated cannot write animated props to the web component of `expo-linear-gradient`. On the web, `MotionLinearGradient` now draws the gradient itself, as a CSS `background-image` in an animated style. iOS and Android do not change.
 
 ## [0.1.5] - 2026-12-24
 
