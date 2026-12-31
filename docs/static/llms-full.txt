@@ -2274,6 +2274,7 @@ export function TripScreen() {
 - **The height.** `SHEET_HEIGHT` is the size of the sheet and the distance of the slide. Keep the two equal.
 - **The feel.** `SLIDE` is the spring of the entrance and the exit. Try the numbers in the [spring playground](https://rootnative.org/inertia/spring-playground/).
 - **When it closes.** `CLOSE_DISTANCE` is in points, and `CLOSE_VELOCITY` is in points for each second.
+- **The bottom inset.** The sheet goes to the bottom edge of the screen, under the home indicator of an iPhone. When your content reaches the bottom of the sheet, add the bottom inset as padding below it. `useSafeAreaInsets()` of `react-native-safe-area-context` gives that number.
 - **Above a navigator.** The sheet fills its parent. To cover a tab bar or a header, render it in a view that covers them.
 
 ## Limits
