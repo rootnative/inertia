@@ -469,8 +469,8 @@ function BottomCta() {
           <Link className={styles.ctaPrimary} to="/introduction">
             Get Started
           </Link>
-          <Link className={styles.ctaSecondary} to="/installation">
-            Installation Guide
+          <Link className={styles.ctaSecondary} to="/recipes">
+            Browse recipes
           </Link>
         </div>
       </div>

@@ -1,0 +1,180 @@
+---
+sidebar_position: 4
+description: A tab bar with one indicator that springs to the active tab and takes the width of its label.
+---
+
+import RunnableExample from '@site/src/components/RunnableExample'
+
+# Tab bar
+
+A row of tabs with one indicator behind the labels. A press moves the indicator to the tab, and the indicator takes the width of that tab.
+
+<RunnableExample screen="recipe-tab-bar" height={560} />
+
+This recipe uses only the core package.
+
+## The code
+
+```tsx
+import { useState } from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
+import { Motion, type TransitionConfig } from '@rootnative/inertia'
+
+type Tab<K extends string> = { key: K; label: string }
+type TabLayout = { x: number; width: number }
+
+const INDICATOR: TransitionConfig = {
+  type: 'spring',
+  tension: 300,
+  friction: 28,
+}
+const LABEL: TransitionConfig = { type: 'timing', duration: 150 }
+
+const ACTIVE_COLOR = '#111827'
+const IDLE_COLOR = '#6b7280'
+
+export function TabBar<K extends string>({
+  tabs,
+  value,
+  onChange,
+}: {
+  tabs: ReadonlyArray<Tab<K>>
+  value: K
+  onChange: (key: K) => void
+}) {
+  const [layouts, setLayouts] = useState<Partial<Record<K, TabLayout>>>({})
+  const active = layouts[value]
+
+  const measure = (key: K, x: number, width: number) => {
+    setLayouts((current) => {
+      const known = current[key]
+      if (known && known.x === x && known.width === width) return current
+      return { ...current, [key]: { x, width } }
+    })
+  }
+
+  return (
+    <View accessibilityRole="tablist" style={styles.bar}>
+      {/* `initial={false}`: the first indicator shows in its place. It moves
+          only when the active tab changes. */}
+      {active ? (
+        <Motion.View
+          initial={false}
+          animate={{ translateX: active.x, width: active.width }}
+          transition={INDICATOR}
+          style={styles.indicator}
+        />
+      ) : null}
+      {tabs.map((tab) => {
+        const selected = tab.key === value
+        return (
+          <Pressable
+            key={tab.key}
+            accessibilityRole="tab"
+            aria-selected={selected}
+            onPress={() => onChange(tab.key)}
+            onLayout={(event) => {
+              const { x, width } = event.nativeEvent.layout
+              measure(tab.key, x, width)
+            }}
+            style={styles.tab}
+          >
+            <Motion.Text
+              initial={false}
+              animate={{ color: selected ? ACTIVE_COLOR : IDLE_COLOR }}
+              transition={LABEL}
+              style={styles.label}
+            >
+              {tab.label}
+            </Motion.Text>
+          </Pressable>
+        )
+      })}
+    </View>
+  )
+}
+
+const BAR_PADDING = 4
+
+const styles = StyleSheet.create({
+  bar: {
+    flexDirection: 'row',
+    padding: BAR_PADDING,
+    borderRadius: 12,
+    backgroundColor: '#f3f4f6',
+  },
+  indicator: {
+    position: 'absolute',
+    top: BAR_PADDING,
+    bottom: BAR_PADDING,
+    left: 0,
+    borderRadius: 8,
+    backgroundColor: '#ffffff',
+    boxShadow: '0 1px 3px rgba(0, 0, 0, 0.12)',
+  },
+  tab: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: '600',
+  },
+})
+```
+
+## Use it
+
+```tsx
+const TABS = [
+  { key: 'overview', label: 'Overview' },
+  { key: 'activity', label: 'Activity' },
+  { key: 'settings', label: 'Settings' },
+] as const
+
+type TabKey = (typeof TABS)[number]['key']
+
+export function Profile() {
+  const [tab, setTab] = useState<TabKey>('overview')
+
+  return (
+    <View>
+      <TabBar tabs={TABS} value={tab} onChange={setTab} />
+      <Presence mode="wait">
+        <Motion.View
+          key={tab}
+          initial={{ opacity: 0, translateY: 8 }}
+          animate={{ opacity: 1, translateY: 0 }}
+          exit={{ opacity: 0, transition: { type: 'timing', duration: 100 } }}
+          transition={{ type: 'timing', duration: 180 }}
+        >
+          <Panel tab={tab} />
+        </Motion.View>
+      </Presence>
+    </View>
+  )
+}
+```
+
+The `Presence` with `mode="wait"` fades the old panel out before the new panel comes in. The `key` of the panel is the tab, so a change of tab is an exit and an entrance.
+
+## How it works
+
+- **Each tab reports its place.** `onLayout` gives the `x` and the `width` of a tab in the bar, and the bar keeps them in state.
+- **One indicator animates to the active tab.** `animate={{ translateX, width }}` gets the numbers of the active tab. When `value` changes, the two keys spring to the new numbers.
+- **The indicator waits for the first measure.** It doesn't render until the bar knows the active tab. `initial={false}` then shows it in its place, so it doesn't slide in from the left edge on load.
+- **The labels fade between two colours.** Each label is a `Motion.Text` with a `color` in `animate`. `initial={false}` starts each label at its colour.
+- **The indicator is the first child of the bar**, so it draws below the labels.
+
+## Change it
+
+- **The feel.** `INDICATOR` is the spring of the indicator. Try the numbers in the [spring playground](../spring-playground.mdx).
+- **An underline.** Give the indicator a `height` of `2` and `bottom: 0`, and remove its `top`.
+- **Tabs of equal width.** Add `flex: 1` to the `tab` style. The measure still gives the correct numbers.
+
+## Limits
+
+- `width` isn't a transform, so each frame of the slide is a layout pass of the indicator. The indicator has no children, so the cost is small.
+- The bar doesn't scroll. For more tabs than the screen can show, put the bar in a horizontal `Motion.ScrollView`.
+- The recipe has no arrow-key steps between the tabs. Add them for a web app.
+- The `boxShadow` of the indicator needs the New Architecture on iOS and Android.

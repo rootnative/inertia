@@ -1,0 +1,161 @@
+---
+sidebar_position: 3
+description: A card whose body grows to the height of its content when you press it, with no fixed height in the code.
+---
+
+import RunnableExample from '@site/src/components/RunnableExample'
+
+# Expandable card
+
+A card with a title and a body. A press opens the body to the height of its content, and the cards below move down with it.
+
+<RunnableExample screen="recipe-expandable-card" height={640} />
+
+This recipe uses only the core package.
+
+## The code
+
+```tsx
+import { useState, type ReactNode } from 'react'
+import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { Motion } from '@rootnative/inertia'
+
+export function ExpandableCard({
+  title,
+  open,
+  onToggle,
+  children,
+}: {
+  title: string
+  open: boolean
+  onToggle: () => void
+  children: ReactNode
+}) {
+  const [bodyHeight, setBodyHeight] = useState(0)
+
+  return (
+    <View style={styles.card}>
+      <Pressable
+        accessibilityRole="button"
+        aria-expanded={open}
+        onPress={onToggle}
+        style={styles.header}
+      >
+        <Text style={styles.title}>{title}</Text>
+        <Motion.Text
+          animate={{ rotate: open ? 45 : 0 }}
+          transition={{ type: 'spring', tension: 300, friction: 20 }}
+          style={styles.icon}
+        >
+          +
+        </Motion.Text>
+      </Pressable>
+      <Motion.View
+        aria-hidden={!open}
+        pointerEvents={open ? 'auto' : 'none'}
+        animate={{ height: open ? bodyHeight : 0, opacity: open ? 1 : 0 }}
+        transition={{
+          height: { type: 'spring', tension: 260, friction: 28 },
+          opacity: { type: 'timing', duration: 150 },
+        }}
+        style={styles.clip}
+      >
+        {/* The body is out of the flow, so it keeps its full height while
+            the clip view is closed, and `onLayout` can measure it. */}
+        <View
+          onLayout={(event) => setBodyHeight(event.nativeEvent.layout.height)}
+          style={styles.body}
+        >
+          {children}
+        </View>
+      </Motion.View>
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  card: {
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: '#e5e7eb',
+    backgroundColor: '#ffffff',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    padding: 16,
+  },
+  title: {
+    flex: 1,
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#111827',
+  },
+  icon: {
+    fontSize: 22,
+    lineHeight: 24,
+    color: '#4f46e5',
+  },
+  clip: {
+    overflow: 'hidden',
+  },
+  body: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    paddingHorizontal: 16,
+    paddingBottom: 16,
+  },
+})
+```
+
+## Use it
+
+The card doesn't hold its own state, so the parent decides how many cards can be open. This list keeps one open:
+
+```tsx
+export function Questions({ questions }: Props) {
+  const [openId, setOpenId] = useState<string | null>(null)
+
+  return (
+    <View style={styles.list}>
+      {questions.map((question) => (
+        <ExpandableCard
+          key={question.id}
+          title={question.title}
+          open={openId === question.id}
+          onToggle={() =>
+            setOpenId((current) =>
+              current === question.id ? null : question.id,
+            )
+          }
+        >
+          <Text style={styles.answer}>{question.answer}</Text>
+        </ExpandableCard>
+      ))}
+    </View>
+  )
+}
+```
+
+## How it works
+
+- **The body measures itself.** The body view is `position: 'absolute'`, so it keeps its full height while the card is closed. `onLayout` gives that height.
+- **A clip view animates `height`** between `0` and the measured height, with `overflow: 'hidden'`. The height is a real layout change, so the cards below move with no code of their own.
+- **Each key has its own transition.** The `height` is a spring. The `opacity` is a short timing, so the text doesn't show through the cards below while it leaves.
+- **The icon is a `Motion.Text`.** It turns 45 degrees, so the `+` becomes a `×`.
+- **A closed body is out of reach.** `aria-hidden` hides it from a screen reader, and `pointerEvents="none"` stops a press on a link in it.
+
+## Change it
+
+- **The feel.** Change the `height` spring. Try the numbers in the [spring playground](../spring-playground.mdx).
+- **Open at the start.** Pass `open` as `true`. The body opens with an animation after the first layout, because the height is `0` until then.
+- **More than one open.** Keep a `Set` of ids in the parent in place of one id.
+
+## Limits
+
+- `height` isn't a transform, so each frame of the animation is a layout pass. This is fine for some cards on a screen. In a long list, measure the scroll on a real Android phone first.
+- A change of size that you know before, such as `56` to `96`, needs no measure. Use the [`layout`](../layout.md) prop for that.

@@ -40,6 +40,17 @@ const sidebars: SidebarsConfig = {
     },
     {
       type: 'category',
+      label: 'Recipes',
+      collapsed: false,
+      items: [
+        'recipes/index',
+        'recipes/bottom-sheet',
+        'recipes/expandable-card',
+        'recipes/tab-bar',
+      ],
+    },
+    {
+      type: 'category',
       label: 'Adapters',
       collapsed: false,
       items: [

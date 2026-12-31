@@ -212,6 +212,8 @@ const config: Config = {
             { label: 'Installation', to: '/installation' },
             { label: 'Transitions', to: '/transitions' },
             { label: 'Variants', to: '/variants' },
+            { label: 'Spring playground', to: '/spring-playground' },
+            { label: 'Recipes', to: '/recipes' },
           ],
         },
         {

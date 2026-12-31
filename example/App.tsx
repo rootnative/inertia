@@ -32,6 +32,9 @@ import { PathMorphScreen } from './screens/PathMorphScreen'
 import { PerfBenchScreen } from './screens/PerfBenchScreen'
 import { PresenceScreen } from './screens/PresenceScreen'
 import { PressableScreen } from './screens/PressableScreen'
+import { RecipeBottomSheetScreen } from './screens/RecipeBottomSheetScreen'
+import { RecipeExpandableCardScreen } from './screens/RecipeExpandableCardScreen'
+import { RecipeTabBarScreen } from './screens/RecipeTabBarScreen'
 import { ScrollViewScreen } from './screens/ScrollViewScreen'
 import { SequenceScreen } from './screens/SequenceScreen'
 import { BoxShadowScreen } from './screens/BoxShadowScreen'
@@ -98,6 +101,9 @@ type Route =
   | 'layout'
   | 'shared-element'
   | 'md3-switch'
+  | 'recipe-bottom-sheet'
+  | 'recipe-expandable-card'
+  | 'recipe-tab-bar'
   | 'motion-config'
   | 'perf-bench'
 
@@ -150,6 +156,9 @@ const SCREENS = {
   layout: LayoutScreen,
   'shared-element': SharedElementScreen,
   'md3-switch': MD3SwitchScreen,
+  'recipe-bottom-sheet': RecipeBottomSheetScreen,
+  'recipe-expandable-card': RecipeExpandableCardScreen,
+  'recipe-tab-bar': RecipeTabBarScreen,
   'motion-config': MotionConfigScreen,
   'perf-bench': PerfBenchScreen,
 } satisfies Record<Exclude<Route, 'home'>, ScreenComponent>
@@ -400,6 +409,28 @@ const SECTIONS: ReadonlyArray<HomeSection> = [
         route: 'pan',
         label: 'Pan',
         description: 'pan with momentum via withDecay',
+      },
+    ],
+  },
+  {
+    title: 'Recipes',
+    blurb:
+      'App patterns built from the primitives. Copy the code from the docs.',
+    links: [
+      {
+        route: 'recipe-bottom-sheet',
+        label: 'Bottom sheet',
+        description: 'Presence slide-in, backdrop, drag down to close',
+      },
+      {
+        route: 'recipe-expandable-card',
+        label: 'Expandable card',
+        description: 'a body that grows to the height of its content',
+      },
+      {
+        route: 'recipe-tab-bar',
+        label: 'Tab bar',
+        description: 'one indicator that springs to the active tab',
       },
     ],
   },
