@@ -61,6 +61,7 @@ const sidebars: SidebarsConfig = {
         'migrations/from-reanimated',
         'migrations/from-moti',
         'migrations/from-react-spring',
+        'migrations/from-framer-motion',
       ],
     },
     {
