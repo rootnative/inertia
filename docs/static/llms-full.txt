@@ -2613,7 +2613,7 @@ The `Presence` with `mode="wait"` fades the old panel out before the new panel c
 ## Limits
 
 - `width` isn't a transform, so each frame of the slide is a layout pass of the indicator. The indicator has no children, so the cost is small.
-- The bar doesn't scroll. For more tabs than the screen can show, put the bar in a horizontal `Motion.ScrollView`.
+- The bar doesn't scroll, so it can get wider than the screen. That occurs with many tabs, and with three tabs when the text size of the phone is 200%. For such a bar, put it in a horizontal `Motion.ScrollView`.
 - The recipe has no arrow-key steps between the tabs. Add them for a web app.
 - The `boxShadow` of the indicator needs the New Architecture on iOS and Android.
 
