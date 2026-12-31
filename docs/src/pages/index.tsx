@@ -5,7 +5,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext'
 import Layout from '@theme/Layout'
 import styles from './index.module.css'
 
-const INSTALL_COMMAND = 'npm install @rootnative/inertia'
+const INSTALL_COMMAND = 'npx expo install @rootnative/inertia'
 
 const HIDE_SCROLLBAR_CSS = `
   ::-webkit-scrollbar { width: 0 !important; height: 0 !important; display: none !important; }
@@ -166,8 +166,10 @@ const steps = [
   {
     number: '01',
     title: 'Install',
-    description: 'Add Inertia and Reanimated, then enable the Babel plugin.',
-    command: 'yarn add @rootnative/inertia react-native-reanimated',
+    description:
+      'Add Inertia, Reanimated and Worklets. Expo sets up the Babel plugin.',
+    command:
+      'npx expo install @rootnative/inertia react-native-reanimated react-native-worklets',
   },
   {
     number: '02',

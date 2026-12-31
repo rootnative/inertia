@@ -218,6 +218,14 @@
   font-family: inherit;
   font-size: inherit;
   color: var(--inertia-fg);
+  text-align: left;
+}
+
+/* The command stays on one line on a phone that is 390 wide. */
+@media (max-width: 480px) {
+  .copyCommand {
+    font-size: 0.78rem;
+  }
 }
 
 .copyIcon {
@@ -460,8 +468,7 @@
   color: var(--inertia-fg);
   font-family: var(--ifm-font-family-monospace);
   border: 1px solid var(--inertia-border);
-  overflow-x: auto;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 /* ===== Features ===== */
