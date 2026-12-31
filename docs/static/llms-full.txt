@@ -870,6 +870,8 @@ An unknown name warns in development and falls back to the default spring. See [
 
 A spring uses the react-spring vocabulary. The library converts it to Reanimated internally. The raw `stiffness` and `damping` names never appear in the public API.
 
+To find the numbers for a spring, use the [spring playground](https://rootnative.org/inertia/spring-playground/).
+
 ```tsx
 transition={{
   type: 'spring',
@@ -1020,6 +1022,53 @@ transition={{ type: 'spring', delay: 200 }}
 | timing | `easing`   | `Easing.inOut(Easing.ease)` |
 
 The source of truth for the spring rows is `DEFAULT_SPRING` in `packages/core/src/transitions/spring.ts`. The source of truth for the timing rows is `packages/core/src/transitions/resolve.ts`.
+
+---
+
+# Spring playground
+
+Move a slider to tune a spring. The ball replays the spring after each change. When the motion is correct, copy the `transition` into your component.
+
+
+
+The same screen is in the example app, so you can also try it on a phone.
+
+## What each key does
+
+| Key        | What it does                                 | When you increase it                             |
+| ---------- | -------------------------------------------- | ------------------------------------------------ |
+| `tension`  | How hard the spring pulls to the target.     | The motion gets faster.                          |
+| `friction` | How fast the spring loses its energy.        | The motion overshoots less and stops earlier.    |
+| `mass`     | How heavy the element is.                    | The motion gets slower and overshoots more.      |
+
+The defaults are `tension: 170`, `friction: 26` and `mass: 1`.
+
+## Overshoot
+
+A spring overshoots when its `friction` is below `2 * Math.sqrt(tension * mass)`. The playground shows that number for the current spring.
+
+More `friction` than that number changes nothing. To make a spring with no overshoot slower, decrease the `tension`.
+
+## Use the result
+
+Paste the line that you copied into a Motion primitive:
+
+```tsx
+import { Motion } from '@rootnative/inertia'
+
+export const Card = () => (
+  <Motion.View
+    initial={{ opacity: 0, translateY: 20 }}
+    animate={{ opacity: 1, translateY: 0 }}
+    transition={{ type: 'spring', tension: 180, friction: 12 }}
+    style={styles.card}
+  />
+)
+```
+
+To use one spring in many components, give it a name. See [Named transitions](https://rootnative.org/inertia/motion-config/#named-transitions).
+
+For the other transition types, see [Transitions](https://rootnative.org/inertia/transitions/).
 
 ---
 

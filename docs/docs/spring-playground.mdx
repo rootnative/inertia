@@ -1,0 +1,51 @@
+---
+sidebar_position: 4
+description: Tune the tension, friction and mass of a spring in a live demo, then copy the transition into your component.
+---
+
+import RunnableExample from '@site/src/components/RunnableExample'
+
+# Spring playground
+
+Move a slider to tune a spring. The ball replays the spring after each change. When the motion is correct, copy the `transition` into your component.
+
+<RunnableExample screen="spring-playground" height={820} />
+
+The same screen is in the example app, so you can also try it on a phone.
+
+## What each key does
+
+| Key        | What it does                                 | When you increase it                             |
+| ---------- | -------------------------------------------- | ------------------------------------------------ |
+| `tension`  | How hard the spring pulls to the target.     | The motion gets faster.                          |
+| `friction` | How fast the spring loses its energy.        | The motion overshoots less and stops earlier.    |
+| `mass`     | How heavy the element is.                    | The motion gets slower and overshoots more.      |
+
+The defaults are `tension: 170`, `friction: 26` and `mass: 1`.
+
+## Overshoot
+
+A spring overshoots when its `friction` is below `2 * Math.sqrt(tension * mass)`. The playground shows that number for the current spring.
+
+More `friction` than that number changes nothing. To make a spring with no overshoot slower, decrease the `tension`.
+
+## Use the result
+
+Paste the line that you copied into a Motion primitive:
+
+```tsx
+import { Motion } from '@rootnative/inertia'
+
+export const Card = () => (
+  <Motion.View
+    initial={{ opacity: 0, translateY: 20 }}
+    animate={{ opacity: 1, translateY: 0 }}
+    transition={{ type: 'spring', tension: 180, friction: 12 }}
+    style={styles.card}
+  />
+)
+```
+
+To use one spring in many components, give it a name. See [Named transitions](./motion-config.md#named-transitions).
+
+For the other transition types, see [Transitions](./transitions.md).

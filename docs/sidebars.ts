@@ -24,6 +24,11 @@ const sidebars: SidebarsConfig = {
       collapsed: false,
       items: [
         { type: 'doc', id: 'transitions', label: 'Transitions' },
+        {
+          type: 'doc',
+          id: 'spring-playground',
+          label: 'Spring playground',
+        },
         { type: 'doc', id: 'sequences', label: 'Sequences & repeat' },
         { type: 'doc', id: 'variants', label: 'Variants' },
         { type: 'doc', id: 'gestures', label: 'Gestures' },

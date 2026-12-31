@@ -39,6 +39,7 @@ import { LayoutKeysScreen } from './screens/LayoutKeysScreen'
 import { ShadowScreen } from './screens/ShadowScreen'
 import { SharedElementScreen } from './screens/SharedElementScreen'
 import { SliderScreen } from './screens/SliderScreen'
+import { SpringPlaygroundScreen } from './screens/SpringPlaygroundScreen'
 import { SwipeScreen } from './screens/SwipeScreen'
 import { StaggerScreen } from './screens/StaggerScreen'
 import { TextScreen } from './screens/TextScreen'
@@ -67,6 +68,7 @@ type Route =
   | 'shadow'
   | 'box-shadow'
   | 'layout-keys'
+  | 'spring-playground'
   | 'variants'
   | 'sequence'
   | 'decay'
@@ -118,6 +120,7 @@ const SCREENS = {
   shadow: ShadowScreen,
   'box-shadow': BoxShadowScreen,
   'layout-keys': LayoutKeysScreen,
+  'spring-playground': SpringPlaygroundScreen,
   variants: VariantsScreen,
   sequence: SequenceScreen,
   decay: DecayScreen,
@@ -261,6 +264,11 @@ const SECTIONS: ReadonlyArray<HomeSection> = [
     title: 'Animation patterns',
     blurb: 'Declarative shapes layered on top of the primitives.',
     links: [
+      {
+        route: 'spring-playground',
+        label: 'Spring playground',
+        description: 'tune tension, friction, mass and copy the config',
+      },
       {
         route: 'variants',
         label: 'Variants',

@@ -69,6 +69,8 @@ An unknown name warns in development and falls back to the default spring. See [
 
 A spring uses the react-spring vocabulary. The library converts it to Reanimated internally. The raw `stiffness` and `damping` names never appear in the public API.
 
+To find the numbers for a spring, use the [spring playground](./spring-playground.mdx).
+
 ```tsx
 transition={{
   type: 'spring',

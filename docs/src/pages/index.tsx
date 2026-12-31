@@ -105,6 +105,9 @@ function Hero() {
             <Link className={styles.ctaSecondary} to="/primitives">
               Browse Primitives
             </Link>
+            <Link className={styles.ctaSecondary} to="/spring-playground">
+              Tune a spring
+            </Link>
           </div>
           <CopyCommand />
         </div>
