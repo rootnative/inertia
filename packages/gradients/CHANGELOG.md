@@ -6,6 +6,8 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-31
+
 ### Fixed
 
 - **A static `colors`, `start`, `end` or `locations` that changes after mount shows its new value.** `MotionLinearGradient` kept the values of the first render, so a gradient with theme colors ignored a theme change. Now it shows the new values at once, with no animation. A key that `initial` or `animate` set one time stays with the animation, as in the core primitives.
@@ -216,7 +218,8 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 **First stable release**, in lockstep with `@rootnative/inertia@0.0.1`. `MotionLinearGradient` over `expo-linear-gradient`, with the `initial` / `animate` / `transition` shape of the core `Motion.*` primitives. It animates `colors`, `start`, `end`, and `locations`.
 
-[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.5...HEAD
+[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.6...HEAD
+[0.1.6]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.6
 [0.1.5]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.5
 [0.1.4]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.4
 [0.1.3]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.3

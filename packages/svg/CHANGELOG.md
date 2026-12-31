@@ -6,6 +6,8 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-31
+
 ### Fixed
 
 - **A static prop that changes after mount shows its new value.** `MotionPath`, the shapes and each component of `createMotionSvgComponent` kept the value of the first render for a static prop such as `cx`, `fill` or `d`. Now the component shows the new value at once, with no animation. A prop that `initial` or `animate` set one time stays with the animation, as in the core primitives.
@@ -227,7 +229,8 @@ This package ships in lockstep with `@rootnative/inertia` — version numbers tr
 
 **First stable release**, in lockstep with `@rootnative/inertia@0.0.1`. `MotionPath` over `react-native-svg` animates `d` (on paths with the same commands), `fill`, `stroke`, `strokeWidth`, the opacities, and `strokeDashoffset`. The `createMotionSvgComponent` factory gives any `react-native-svg` element the same surface, and `MotionCircle`, `MotionRect`, and `MotionLine` are built on it.
 
-[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.5...HEAD
+[unreleased]: https://github.com/rootnative/inertia/compare/core+gestures+gradients+svg@0.1.6...HEAD
+[0.1.6]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.6
 [0.1.5]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.5
 [0.1.4]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.4
 [0.1.3]: https://github.com/rootnative/inertia/releases/tag/core+gestures+gradients+svg@0.1.3
