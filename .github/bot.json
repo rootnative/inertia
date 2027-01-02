@@ -1,5 +1,13 @@
 {
   "issue": {
     "version": { "package": "@rootnative/inertia" }
+  },
+  "pr": {
+    "template": { "optional": ["Proof"] },
+    "assignee": { "since": "2027-01-03" },
+    "proof": {
+      "paths": ["packages/*/src/**", "example/**/*.tsx"],
+      "except": ["**/__tests__/**", "**/__type-tests__/**", "**/*.test.*"]
+    }
   }
 }
